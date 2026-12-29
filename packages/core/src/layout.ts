@@ -4,9 +4,11 @@ import type {
   GridWindow,
   RecordKey,
   Row,
+  Group,
   WindowColumn,
   WindowRow,
 } from './types.js';
+import { arrangeRows } from './groups.js';
 
 export const DEFAULT_COLUMN_WIDTH = 150;
 export const DEFAULT_ROW_HEIGHT = 32;
@@ -18,13 +20,15 @@ export interface LayoutInput<T extends object> {
   rows: readonly Row[];
   keys: readonly RecordKey[];
   viewport: GridViewport;
+  isCollapsed: (group: Group) => boolean;
 }
 
 type PlacedRow = Omit<WindowRow, 'top' | 'index' | 'pinned'>;
 
 const clamp = (value: number, min = 0, max = Infinity) => Math.min(Math.max(value, min), max);
 
-export function computeWindow<T extends object>({ options, rows, keys, viewport }: LayoutInput<T>): GridWindow<T> {
+export function computeWindow<T extends object>(input: LayoutInput<T>): GridWindow<T> {
+  const { options, rows, keys, viewport, isCollapsed } = input;
   const { defaultDimensions = {}, headerDimensions = {} } = options;
   const headerWidth = clamp(
     headerDimensions.initialPixelWidth ?? DEFAULT_HEADER_WIDTH,
@@ -46,17 +50,42 @@ export function computeWindow<T extends object>({ options, rows, keys, viewport 
     );
   };
 
-  const placed: PlacedRow[] = rows.map((row) => ({
-    kind: 'field',
-    id: `field:${row.dataField}`,
-    dataField: row.dataField,
-    caption: row.caption ?? row.dataField,
-    height: heightOf(row),
-  }));
+  const placed: PlacedRow[] = [];
+  let pinnedCount = 0;
+  for (const section of arrangeRows(rows, options.groups ?? [], options.fixedGroups ?? [])) {
+    const { group } = section;
+    const collapsed = group !== undefined && isCollapsed(group);
+    if (group) {
+      placed.push({
+        kind: 'group',
+        id: `group:${group.name}`,
+        group: group.name,
+        collapsed,
+        caption: group.caption ?? group.name,
+        height: heightOf(),
+      });
+    }
+    if (!collapsed) {
+      for (const row of section.rows) {
+        placed.push({
+          kind: 'field',
+          id: `field:${row.dataField}`,
+          dataField: row.dataField,
+          caption: row.caption ?? row.dataField,
+          height: heightOf(row),
+        });
+      }
+    }
+    if (section.fixed) pinnedCount = placed.length;
+  }
+
+  // Pinned rows taking more than half of the area would leave nothing to scroll.
+  const fixedHeight = placed.slice(0, pinnedCount).reduce((sum, row) => sum + row.height, 0);
+  if (fixedHeight > viewport.height / 2) pinnedCount = 0;
 
   let offset = 0;
   const all: WindowRow[] = placed.map((row, index) => {
-    const positioned = { ...row, top: offset, index, pinned: false };
+    const positioned = { ...row, top: offset, index, pinned: index < pinnedCount };
     offset += row.height;
     return positioned;
   });
@@ -69,10 +98,13 @@ export function computeWindow<T extends object>({ options, rows, keys, viewport 
 
   // Scroll positions are clamped: items may have shrunk since the last scroll.
   const scrollTop = clamp(viewport.scrollTop, 0, Math.max(0, totalHeight - height));
-  const firstInView = all.findIndex((row) => row.top + row.height > scrollTop);
-  const firstBelow = all.findIndex((row) => row.top >= scrollTop + height);
+  const pinned = all.slice(0, pinnedCount);
+  const scrolling = all.slice(pinnedCount);
+  const pinnedHeight = pinned.reduce((sum, row) => sum + row.height, 0);
+  const firstInView = scrolling.findIndex((row) => row.top + row.height > scrollTop + pinnedHeight);
+  const firstBelow = scrolling.findIndex((row) => row.top >= scrollTop + height);
   const rowStart = Math.max(0, firstInView - OVERSCAN);
-  const rowEnd = firstBelow === -1 ? all.length : firstBelow + OVERSCAN;
+  const rowEnd = firstBelow === -1 ? scrolling.length : firstBelow + OVERSCAN;
 
   const dataWidth = Math.max(1, width - headerWidth);
   const scrollLeft = clamp(viewport.scrollLeft, 0, Math.max(0, keys.length * columnWidth - dataWidth));
@@ -90,5 +122,5 @@ export function computeWindow<T extends object>({ options, rows, keys, viewport 
     });
   }
 
-  return { rows: all.slice(rowStart, rowEnd), columns, ...empty };
+  return { rows: [...pinned, ...scrolling.slice(rowStart, rowEnd)], columns, ...empty };
 }

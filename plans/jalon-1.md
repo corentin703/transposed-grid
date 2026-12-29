@@ -6,7 +6,7 @@ Référence : `BIBLE.md` §2 et §3. Une case = une tâche = un commit `J1-<id>:
 - [x] J1-B1 : premier modèle du cœur (`createGrid`), remplacé par J1-T1
 - [x] J1-T1 : cœur, données et clés — preuve : `packages/core/src/grid.ts`, `grid.spec.ts`
 - [x] J1-T2 : cœur, virtualisation — preuve : `packages/core/src/layout.ts`, `layout.spec.ts`
-- [ ] J1-T3 : cœur, groupes et lignes épinglées
+- [x] J1-T3 : cœur, groupes et lignes épinglées — preuve : `packages/core/src/groups.ts`, `groups.spec.ts`
 - [ ] J1-T4 : web component
 - [ ] J1-T5 : adaptateur React
 - [ ] J1-T6 : adaptateur Angular
