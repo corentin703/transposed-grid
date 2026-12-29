@@ -1,14 +1,20 @@
-import type { CellTemplateProps, CellTemplateResult, Row } from '../../types.js';
+import type { CellTemplateResult } from '../../types.js';
 
 export interface TemplatedCell {
   host: HTMLElement;
-  template: NonNullable<Row['cellTemplate']>;
-  props: CellTemplateProps;
+  template: (props: never) => CellTemplateResult;
+  props: {
+    value?: unknown;
+    data?: unknown;
+    /** Anything else shown: the cell is built again when it changes. */
+    state?: string;
+  };
 }
 
 interface Mounted {
   template: TemplatedCell['template'];
-  data: CellTemplateProps['data'];
+  data: unknown;
+  state: string | undefined;
   destructor?: () => void;
 }
 
@@ -34,7 +40,9 @@ export class CellTemplates {
 
     for (const cell of cells) {
       const current = this.mounted.get(cell.host);
-      if (current?.template === cell.template && current.data === cell.props.data) continue;
+      if (current?.template === cell.template && current.data === cell.props.data && current.state === cell.props.state) {
+        continue;
+      }
       this.unmount(cell.host);
       this.mount(cell);
     }
@@ -45,8 +53,8 @@ export class CellTemplates {
   }
 
   private mount({ host, template, props }: TemplatedCell) {
-    const result: CellTemplateResult = safely(() => template(props));
-    const entry: Mounted = { template, data: props.data };
+    const result: CellTemplateResult = safely(() => template(props as never));
+    const entry: Mounted = { template, data: props.data, state: props.state };
     this.mounted.set(host, entry);
 
     if (!result) {

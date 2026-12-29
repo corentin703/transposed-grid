@@ -29,6 +29,12 @@ export function applyAttributes(element: HTMLElement, attributes: ElementAttribu
   applied.set(element, next);
 }
 
+/** Whether a click was meant for a control inside the cell, not for the cell itself. */
+export function isControl(target: EventTarget | null, cell: EventTarget | null): boolean {
+  const control = target instanceof Element && target.closest('a, button, input, select, textarea, label, summary');
+  return Boolean(control) && control !== cell && (cell as Element).contains(control as Element);
+}
+
 function rowId(target: EventTarget | null): string | undefined {
   const row = target instanceof Element ? target.closest<HTMLElement>('[role="row"]') : null;
   if (!row) return undefined;

@@ -23,7 +23,7 @@ function Grid(options: UseTransposedGridOptions<Pump>) {
         {grid.visibleRows.map((row) => (
           <div key={row.id} {...grid.rowProps(row)}>
             <div {...grid.headerProps(row)}>
-              {row.kind === 'group' ? (
+              {row.kind === 'selection' ? null : row.kind === 'group' ? (
                 <button onClick={() => grid.toggleGroup(row.group)}>{row.caption}</button>
               ) : row.sortable ? (
                 <button onClick={() => grid.toggleSort(row.dataField)}>{row.caption}</button>
@@ -126,5 +126,18 @@ describe('useTransposedGrid', () => {
     act(() => getByText('Name').click());
 
     expect(cells(container)).toEqual(['a', 'b']);
+  });
+  it('selects on a click, except on a control', () => {
+    const { container } = render(
+      <Grid rows={[{ dataField: 'name' }]} items={many.slice(0, 2)} primaryKey="ref" selection={{ mode: 'multiple' }} />,
+    );
+    const cell = () => container.querySelector<HTMLElement>('[role="gridcell"]')!;
+    act(() => cell().click());
+
+    expect(cell().getAttribute('aria-selected')).toBe('true');
+    const button = document.createElement('button');
+    cell().append(button);
+    act(() => button.click());
+    expect(cell().getAttribute('aria-selected')).toBe('true');
   });
 });

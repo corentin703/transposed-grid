@@ -27,6 +27,10 @@ protected readonly grid = injectTransposedGrid<Pump>(() => ({ rows, items: this.
 La zone de défilement doit avoir une hauteur (CSS). Vos classes et vos styles sont conservés. Options propres à
 l'adaptateur : `striped` (une colonne sur deux porte `cell-striped`), `onGroupToggled`.
 
+Sélection : passer l'option `selection`, dessiner la ligne `row.kind === 'selection'` avec vos cases
+(`column.selected`, `row.status`), puis appeler `toggleSelection(key, coché)` et `selectAll(coché)`. Le clic sur une
+cellule est déjà branché (contrôles exclus).
+
 Comparaison : passer l'option `comparison` ; `cellProps` / `tgCell` posent les classes `cell-reference` et
 `cell-different`, à styler.
 

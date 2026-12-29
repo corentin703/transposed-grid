@@ -44,6 +44,32 @@ export interface GroupToggledEvent {
   collapsed: boolean;
 }
 
+export type SelectionMode = 'none' | 'single' | 'multiple';
+export type SelectAction = 'checkboxOnly' | 'click' | 'doubleClick';
+export type SelectionStatus = 'all' | 'some' | 'none';
+
+export interface SelectionState<T = Record<string, unknown>> {
+  mode: SelectionMode;
+  /** In the order the items were given. */
+  selectedItems: T[];
+  areAllSelected: boolean;
+  status: SelectionStatus;
+}
+
+export type SelectionEvent<T = Record<string, unknown>> = SelectionState<T> & {
+  /** Set it to refuse the change. */
+  canceled?: boolean;
+};
+
+export interface SelectionOptions<T = Record<string, unknown>> {
+  mode?: SelectionMode;
+  /** In multiple mode; true by default. */
+  allowSelectAll?: boolean;
+  /** What selects an item besides its checkbox; a click by default. */
+  selectAction?: SelectAction;
+  onSelectionChange?: (event: SelectionEvent<T>) => void;
+}
+
 export interface ComparisonOptions {
   /** Key of the item the others are compared to; the first one when absent or unknown. */
   reference?: RecordKey;
@@ -61,6 +87,8 @@ export interface GridOptions<T extends object = Record<string, unknown>> {
   fixedGroups?: readonly Group[];
   /** For inferred rows: whether they can be sorted. */
   allowSorting?: boolean;
+  /** Adds a row of checkboxes on top. */
+  selection?: SelectionOptions<T>;
   /** Marks what differs from a reference item. */
   comparison?: ComparisonOptions;
   defaultDimensions?: DimensionSettings;
@@ -100,6 +128,22 @@ export interface FieldWindowRow extends RowBox {
   referenceItem?: object;
 }
 
+/** The checkboxes, pinned above every field. */
+export interface SelectionWindowRow extends RowBox {
+  kind: 'selection';
+  dataField?: undefined;
+  group?: undefined;
+  collapsed?: undefined;
+  sortable?: undefined;
+  sort?: undefined;
+  comparable?: undefined;
+  referenceKey?: undefined;
+  referenceItem?: undefined;
+  mode: SelectionMode;
+  status: SelectionStatus;
+  allowSelectAll: boolean;
+}
+
 export interface GroupWindowRow extends RowBox {
   kind: 'group';
   dataField?: undefined;
@@ -113,7 +157,7 @@ export interface GroupWindowRow extends RowBox {
 }
 
 /** Narrow on `kind` to read `dataField` or `group`. */
-export type WindowRow = FieldWindowRow | GroupWindowRow;
+export type WindowRow = FieldWindowRow | GroupWindowRow | SelectionWindowRow;
 
 export interface WindowColumn<T> {
   key: RecordKey;
@@ -122,6 +166,8 @@ export interface WindowColumn<T> {
   left: number;
   width: number;
   index: number;
+  /** Absent without selection. */
+  selected?: boolean;
 }
 
 export interface GridWindow<T> {
@@ -144,5 +190,11 @@ export interface TransposedGrid<T extends object> {
   toggleGroup(name: string): void;
   /** Orders the items by a field: ascending first, then alternating. */
   toggleSort(dataField: string): void;
+  getSelection(): SelectionState<T>;
+  /** Selects or deselects an item; the opposite of its current state when not told which. */
+  toggleSelection(key: RecordKey, selected?: boolean): void;
+  selectAll(selected: boolean): void;
+  /** A click or double click on an item: selects it if the options say this action does. */
+  activate(key: RecordKey, action: 'click' | 'doubleClick'): void;
   subscribe(listener: () => void): () => void;
 }

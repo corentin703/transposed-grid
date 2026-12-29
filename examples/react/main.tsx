@@ -1,7 +1,7 @@
 import { useTransposedGrid } from '@transposed-grid/react';
 import { useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getComparison, subscribeComparison } from '../shared/comparison';
+import { getComparison, selection, shownItems, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
 import '../shared/grid.css';
 import { announce, mountNavigation } from '../shared/navigation';
@@ -35,11 +35,13 @@ function CellContent({ field, pump }: { field: string; pump: Pump }) {
 
 function PumpComparison() {
   const comparison = useSyncExternalStore(subscribeComparison, getComparison);
+  const items = useSyncExternalStore(subscribeComparison, () => shownItems(pumps));
   const grid = useTransposedGrid<Pump>({
     rows: demo.rows,
     groups: demo.groups,
     fixedGroups: demo.fixedGroups,
-    items: pumps,
+    items,
+    selection: demo.compares ? selection : undefined,
     comparison: demo.compares ? comparison : undefined,
     primaryKey: 'ref',
   });
@@ -51,7 +53,18 @@ function PumpComparison() {
         {grid.visibleRows.map((row) => (
           <div key={row.id} {...grid.rowProps(row)}>
             <div {...grid.headerProps(row)} onClick={row.sortable ? () => grid.toggleSort(row.dataField) : undefined}>
-              {row.kind === 'group' ? (
+              {row.kind === 'selection' ? (
+                <>
+                  <input
+                    type="checkbox"
+                    aria-label="Select all"
+                    checked={row.status === 'all'}
+                    ref={(box) => void (box && (box.indeterminate = row.status === 'some'))}
+                    onChange={(event) => grid.selectAll(event.target.checked)}
+                  />
+                  {row.caption}
+                </>
+              ) : row.kind === 'group' ? (
                 <button type="button" aria-expanded={!row.collapsed} onClick={() => grid.toggleGroup(row.group)}>
                   {row.collapsed ? '▸' : '▾'} {row.caption}
                 </button>
@@ -68,6 +81,17 @@ function PumpComparison() {
               grid.visibleColumns.map((column) => (
                 <div key={column.key} {...grid.cellProps(row, column)}>
                   <CellContent field={row.dataField} pump={column.item} />
+                </div>
+              ))}
+            {row.kind === 'selection' &&
+              grid.visibleColumns.map((column) => (
+                <div key={column.key} {...grid.cellProps(row, column)}>
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${column.key}`}
+                    checked={column.selected}
+                    onChange={(event) => grid.toggleSelection(column.key, event.target.checked)}
+                  />
                 </div>
               ))}
           </div>

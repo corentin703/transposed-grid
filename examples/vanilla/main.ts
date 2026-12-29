@@ -1,5 +1,5 @@
 import { defineCustomElements, type Components, type Row } from '@transposed-grid/element';
-import { getComparison, subscribeComparison } from '../shared/comparison';
+import { getComparison, select, shownItems, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
 import { announce, mountNavigation } from '../shared/navigation';
 import '../shared/page.css';
@@ -32,8 +32,14 @@ grid.primaryKey = 'ref';
 grid.rows = demo.rows.map((row) => ({ ...row, cellTemplate: templates[row.dataField] }));
 grid.groups = demo.groups;
 grid.fixedGroups = demo.fixedGroups;
-grid.items = demo.makeItems();
+const items = demo.makeItems();
+grid.items = items;
 if (demo.compares) {
   grid.comparison = getComparison();
-  subscribeComparison(() => (grid.comparison = getComparison()));
+  grid.selection = { mode: 'multiple' };
+  grid.addEventListener('itemSelectionChange', (event) => select((event as CustomEvent).detail.selectedItems));
+  subscribeComparison(() => {
+    grid.comparison = getComparison();
+    grid.items = shownItems(items) as typeof items;
+  });
 }

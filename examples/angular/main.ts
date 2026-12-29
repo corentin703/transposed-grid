@@ -1,7 +1,7 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { injectTransposedGrid, TransposedGridDirectives } from '@transposed-grid/angular';
-import { getComparison, subscribeComparison } from '../shared/comparison';
+import { getComparison, selection, shownItems, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
 import '../shared/grid.css';
 import { announce, mountNavigation } from '../shared/navigation';
@@ -20,7 +20,16 @@ const pumps = demo.makeItems();
         @for (row of grid.visibleRows(); track row.id) {
           <div [tgRow]="row">
             <div tgHeader (click)="row.sortable && grid.toggleSort(row.dataField)">
-              @if (row.kind === 'group') {
+              @if (row.kind === 'selection') {
+                <input
+                  type="checkbox"
+                  aria-label="Select all"
+                  [checked]="row.status === 'all'"
+                  [indeterminate]="row.status === 'some'"
+                  (change)="grid.selectAll($any($event.target).checked)"
+                />
+                {{ row.caption }}
+              } @else if (row.kind === 'group') {
                 <button type="button" [attr.aria-expanded]="!row.collapsed" (click)="grid.toggleGroup(row.group)">
                   {{ row.collapsed ? '▸' : '▾' }} {{ row.caption }}
                 </button>
@@ -32,6 +41,18 @@ const pumps = demo.makeItems();
                 {{ row.caption }}
               }
             </div>
+            @if (row.kind === 'selection') {
+              @for (column of grid.visibleColumns(); track column.key) {
+                <div [tgCell]="column">
+                  <input
+                    type="checkbox"
+                    [attr.aria-label]="'Select ' + column.key"
+                    [checked]="column.selected"
+                    (change)="grid.toggleSelection(column.key, $any($event.target).checked)"
+                  />
+                </div>
+              }
+            }
             @if (row.kind === 'field') {
               @for (column of grid.visibleColumns(); track column.key) {
                 <div [tgCell]="column">
@@ -65,17 +86,22 @@ const pumps = demo.makeItems();
 class PumpComparison {
   protected readonly theme = demo.theme ?? '';
   private readonly comparison = signal(getComparison());
+  private readonly items = signal(shownItems(pumps));
   protected readonly grid = injectTransposedGrid<Pump>(() => ({
     rows: demo.rows,
     groups: demo.groups,
     fixedGroups: demo.fixedGroups,
-    items: pumps,
+    items: this.items(),
+    selection: demo.compares ? selection : undefined,
     comparison: demo.compares ? this.comparison() : undefined,
     primaryKey: 'ref',
   }));
 
   constructor() {
-    subscribeComparison(() => this.comparison.set(getComparison()));
+    subscribeComparison(() => {
+      this.comparison.set(getComparison());
+      this.items.set(shownItems(pumps));
+    });
   }
 
   protected open(pump: Pump) {

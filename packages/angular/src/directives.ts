@@ -9,7 +9,7 @@ import {
   type WindowColumn,
   type WindowRow,
 } from '@transposed-grid/core';
-import { applyAttributes } from '@transposed-grid/core/dom';
+import { applyAttributes, isControl } from '@transposed-grid/core/dom';
 import type { GridHandle } from './inject-transposed-grid';
 
 function bindAttributes(attributes: () => ElementAttributes): void {
@@ -59,13 +59,21 @@ export class TgHeader {
   }
 }
 
-@Directive({ selector: '[tgCell]' })
+@Directive({
+  selector: '[tgCell]',
+  host: { '(click)': 'activate($event, "click")', '(dblclick)': 'activate($event, "doubleClick")' },
+})
 export class TgCell {
   readonly tgCell = input.required<WindowColumn<unknown>>();
+  private readonly row = inject(TgRow);
 
   constructor() {
-    const row = inject(TgRow);
-    bindAttributes(() => cellAttributes(row.tgRow(), this.tgCell(), row.viewport.tgViewport().striped()));
+    bindAttributes(() => cellAttributes(this.row.tgRow(), this.tgCell(), this.row.viewport.tgViewport().striped()));
+  }
+
+  protected activate(event: Event, action: 'click' | 'doubleClick'): void {
+    if (isControl(event.target, event.currentTarget)) return;
+    this.row.viewport.tgViewport().activate(this.tgCell().key, action);
   }
 }
 

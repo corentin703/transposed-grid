@@ -17,6 +17,7 @@ export function viewportAttributes<T>(window: GridWindow<T>): ElementAttributes 
     role: 'grid',
     'aria-rowcount': window.rowCount,
     'aria-colcount': window.columnCount + 1,
+    'aria-multiselectable': window.rows.some((row) => row.kind === 'selection' && row.mode === 'multiple') || undefined,
     tabIndex: 0,
     className: 'table_container',
     style: { overflow: 'auto', position: 'relative' },
@@ -39,7 +40,7 @@ export function rowAttributes<T>(window: GridWindow<T>, row: WindowRow): Element
   return {
     role: 'row',
     'aria-rowindex': row.index + 1,
-    className: row.kind === 'group' ? 'grid_row group' : 'grid_row',
+    className: row.kind === 'field' ? 'grid_row' : `grid_row ${row.kind}`,
     ...(row.kind === 'group' ? { 'data-group-name': row.group } : { 'data-data-field': row.dataField }),
     style: { ...style, width: px(window.totalWidth), height: px(row.height) },
   };
@@ -50,7 +51,7 @@ export function headerAttributes<T>(window: GridWindow<T>, row: WindowRow): Elem
     role: 'rowheader',
     'aria-colindex': 1,
     'aria-sort': row.sort && (row.sort === 'asc' ? 'ascending' : 'descending'),
-    className: row.kind === 'group' ? 'group_header' : 'cell_header',
+    className: { field: 'cell_header', group: 'group_header', selection: 'cell_header selection_header' }[row.kind],
     style: {
       position: 'sticky',
       left: '0px',
@@ -75,13 +76,15 @@ function comparisonState<T>(row: WindowRow, column: WindowColumn<T>): 'reference
 
 export function cellAttributes<T>(row: WindowRow, column: WindowColumn<T>, striped = true): ElementAttributes {
   const comparison = comparisonState(row, column);
-  const classes = ['cell', 'cell_record'];
-  if (striped && column.index % 2 !== 0) classes.push('cell-striped');
+  const classes = ['cell', row.kind === 'selection' ? 'cell_selection' : 'cell_record'];
+  if (column.selected) classes.push('cell-selected');
+  else if (striped && column.index % 2 !== 0) classes.push('cell-striped');
   if (comparison) classes.push(`cell-${comparison}`);
 
   return {
     role: 'gridcell',
     'aria-colindex': column.index + 2,
+    'aria-selected': column.selected,
     className: classes.join(' '),
     // Said as well as coloured.
     'aria-description':

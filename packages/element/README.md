@@ -22,6 +22,10 @@ grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
 - Comparaison : `grid.comparison = { reference: 'A', onlyDifferences: true }` (un nouvel objet à chaque
   changement). `row.comparable: false` exclut un champ d'identité. Couleurs : `--transposed-table-reference-bg`, `--transposed-table-difference-bg`,
   `--transposed-table-difference-color`.
+- Sélection : `grid.selection = { mode: 'multiple' }` ; `selectAction` vaut `click` (défaut), `doubleClick` ou
+  `checkboxOnly`. `checkboxTemplate` (types `CheckBoxTemplate`, `CheckBoxTemplateProps`) dessine vos cases ;
+  variables `--transposed-table-selected-bg` et `-color`. Types `SelectionOptions`, `SelectionState`.
+  Évènements `itemSelectionChange` (annulable), `itemClick` (annulable : empêche la sélection), `itemDoubleClick`.
 - Tri : `allowSorting` (lignes déduites) ou `row.allowSorting`, ordre initial par `row.orderedBy`.
 - Évènements : `groupToggled` (annulable), `headerClick` (annulable : empêche le tri), `contentRendered`. Méthode : `redraw()`.
 - Le rendu est asynchrone : `await grid.redraw()` avant de lire le DOM.

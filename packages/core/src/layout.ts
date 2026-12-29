@@ -6,6 +6,7 @@ import type {
   Row,
   SortOrder,
   Group,
+  SelectionWindowRow,
   WindowColumn,
   WindowRow,
 } from './types.js';
@@ -29,6 +30,7 @@ export interface LayoutInput<T extends object> {
   reference?: { key: RecordKey; item: T };
   /** Given to show only these fields. */
   differing?: ReadonlySet<string>;
+  selection?: Pick<SelectionWindowRow, 'mode' | 'status' | 'allowSelectAll'> & { keys: ReadonlySet<string> };
 }
 
 type Unplaced<R> = R extends WindowRow ? Omit<R, 'top' | 'index' | 'pinned'> : never;
@@ -37,7 +39,7 @@ type PlacedRow = Unplaced<WindowRow>;
 const clamp = (value: number, min = 0, max = Infinity) => Math.min(Math.max(value, min), max);
 
 export function computeWindow<T extends object>(input: LayoutInput<T>): GridWindow<T> {
-  const { options, items, rows, keys, viewport, isCollapsed, keptRow, sort, isSortable, reference, differing } = input;
+  const { options, items, rows, keys, viewport, isCollapsed, keptRow, sort, isSortable, reference, differing, selection } = input;
   const { defaultDimensions = {}, headerDimensions = {} } = options;
   const headerWidth = clamp(
     headerDimensions.initialPixelWidth ?? DEFAULT_HEADER_WIDTH,
@@ -60,7 +62,13 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
   };
 
   const placed: PlacedRow[] = [];
-  let pinnedCount = 0;
+  if (selection) {
+    const { mode, status, allowSelectAll } = selection;
+    const height = heightOf();
+    placed.push({ kind: 'selection', id: 'selection', caption: 'Selection', height, mode, status, allowSelectAll });
+  }
+  const toolRows = placed.length;
+  let pinnedCount = toolRows;
   for (const section of arrangeRows(rows, options.groups ?? [], options.fixedGroups ?? [])) {
     const { group } = section;
     const fields = differing ? section.rows.filter((row) => differing.has(row.dataField)) : section.rows;
@@ -98,7 +106,7 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
 
   // Pinned rows taking more than half of the area would leave nothing to scroll.
   const fixedHeight = placed.slice(0, pinnedCount).reduce((sum, row) => sum + row.height, 0);
-  if (fixedHeight > viewport.height / 2) pinnedCount = 0;
+  if (fixedHeight > viewport.height / 2) pinnedCount = toolRows;
 
   let offset = 0;
   const all: WindowRow[] = placed.map((row, index) => {
@@ -136,6 +144,7 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
       left: headerWidth + index * columnWidth,
       width: columnWidth,
       index,
+      selected: selection?.keys.has(String(keys[index])),
     });
   }
 

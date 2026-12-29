@@ -112,6 +112,21 @@ test('compares the items to a reference and can show only what differs', async (
   await expect(power).toHaveClass(/cell-reference/);
 });
 
+test('selects items and compares only those', async ({ page }) => {
+  await page.goto('/?demo=comparison');
+  const box = (name: string) => page.getByRole('checkbox', { name, exact: true });
+  await box('Select P3').check();
+  await cell(page, 'P5', 'power').click();
+  await expect(box('Select P5')).toBeChecked();
+  await expect(box('Select all')).toHaveJSProperty('indeterminate', true);
+
+  await box('Selected only').check();
+  await expect(page.getByRole('grid')).toHaveAttribute('aria-colcount', '3');
+  // Its column leaves the filtered view, so there is no state left to read.
+  await box('Select P3').click();
+  await expect(page.getByRole('grid')).toHaveAttribute('aria-colcount', '2');
+});
+
 test('keeps the keyboard in place while scrolling', async ({ page }) => {
   const toggle = page.getByRole('button', { name: 'Group 1' });
   await toggle.focus();

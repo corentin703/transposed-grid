@@ -10,8 +10,15 @@ import {
   type WindowColumn,
   type WindowRow,
 } from '@transposed-grid/core';
-import { observeViewport } from '@transposed-grid/core/dom';
-import { useCallback, useEffect, useState, useSyncExternalStore, type HTMLAttributes } from 'react';
+import { isControl, observeViewport } from '@transposed-grid/core/dom';
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type HTMLAttributes,
+  type MouseEvent,
+} from 'react';
 
 export type UseTransposedGridOptions<T extends object> = GridOptions<T> & {
   /** Set to false to remove the class on every other column. */
@@ -48,10 +55,20 @@ export function useTransposedGrid<T extends object>(options: UseTransposedGridOp
     visibleColumns: window.columns,
     toggleGroup: grid.toggleGroup,
     toggleSort: grid.toggleSort,
+    toggleSelection: grid.toggleSelection,
+    selectAll: grid.selectAll,
     viewportProps: () => ({ ...toProps(viewportAttributes(window)), ref: setViewport }),
     canvasProps: () => toProps(canvasAttributes(window)),
     rowProps: (row: WindowRow) => toProps(rowAttributes(window, row)),
     headerProps: (row: WindowRow) => toProps(headerAttributes(window, row)),
-    cellProps: (row: WindowRow, column: WindowColumn<T>) => toProps(cellAttributes(row, column, options.striped ?? true)),
+    cellProps: (row: WindowRow, column: WindowColumn<T>): GridElementProps => {
+      const props = toProps(cellAttributes(row, column, options.striped ?? true));
+      if (column.selected === undefined) return props;
+
+      const activate = (action: 'click' | 'doubleClick') => (event: MouseEvent) => {
+        if (!isControl(event.target, event.currentTarget)) grid.activate(column.key, action);
+      };
+      return { ...props, onClick: activate('click'), onDoubleClick: activate('doubleClick') };
+    },
   };
 }

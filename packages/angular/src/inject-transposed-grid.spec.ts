@@ -25,7 +25,9 @@ const many: Pump[] = Array.from({ length: 100 }, (_, i) => ({ ref: `P${i}`, name
         @for (row of grid.visibleRows(); track row.id) {
           <div [tgRow]="row">
             <div tgHeader>
-              @if (row.kind === 'group') {
+              @if (row.kind === 'selection') {
+                {{ row.caption }}
+              } @else if (row.kind === 'group') {
                 <button (click)="grid.toggleGroup(row.group)">{{ row.caption }}</button>
               } @else if (row.sortable) {
                 <button (click)="grid.toggleSort(row.dataField)">{{ row.caption }}</button>
@@ -49,12 +51,14 @@ class Grid {
   readonly grouped = input(false);
   readonly striped = input(true);
   readonly sortable = input(false);
+  readonly selecting = input(false);
   protected readonly grid = injectTransposedGrid<Pump>(() => ({
     rows: [{ dataField: 'name', caption: 'Name', group: this.grouped() ? 'g' : undefined, allowSorting: this.sortable() }],
     groups: [{ name: 'g', caption: 'General', collapsed: false }],
     items: this.pumps(),
     primaryKey: 'ref',
     striped: this.striped(),
+    selection: this.selecting() ? { mode: 'multiple' as const } : undefined,
   }));
 }
 
@@ -129,5 +133,15 @@ describe('injectTransposedGrid', () => {
     await fixture.whenStable();
 
     expect(cells()).toEqual(['a', 'b']);
+  });
+  it('selects on a click', async () => {
+    const { fixture, host } = await mount(many);
+    fixture.componentRef.setInput('selecting', true);
+    await fixture.whenStable();
+    const cell = () => host.querySelector<HTMLElement>('[role="gridcell"]')!;
+    cell().click();
+    await fixture.whenStable();
+
+    expect(cell().getAttribute('aria-selected')).toBe('true');
   });
 });

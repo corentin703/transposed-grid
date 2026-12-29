@@ -3,7 +3,7 @@
 Chaque case : cœur, puis les deux adaptateurs, les trois exemples et le scénario commun (parité).
 
 - [x] J2-A : tri des enregistrements — preuve : `packages/core/src/sort.ts`, `sort.spec.ts`, `e2e/grid.spec.ts`
-- [ ] J2-B : sélection, cases à cocher personnalisables comprises
+- [x] J2-B : sélection, cases à cocher personnalisables comprises — preuve : `packages/core/src/selection.ts`, `selection.spec.ts`, `e2e/grid.spec.ts`
 - [ ] J2-C : édition en cellule et validation
 - [x] J2-D : rendu personnalisé des cellules — preuve : `packages/element/src/components/transposed-grid/cell-templates.ts`, `e2e/grid.spec.ts`
 - [ ] J2-E : clavier et accessibilité

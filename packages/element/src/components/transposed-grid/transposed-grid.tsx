@@ -13,14 +13,38 @@ import {
   type GridWindow,
   type Group,
   type GroupToggledEvent,
+  type RecordKey,
+  type SelectionOptions,
+  type SelectionState,
+  type SelectionWindowRow,
   type TransposedGrid,
+  type WindowColumn,
   type WindowRow,
 } from '@transposed-grid/core';
-import { observeViewport } from '@transposed-grid/core/dom';
-import type { Row } from '../../types.js';
+import { isControl, observeViewport } from '@transposed-grid/core/dom';
+import type { CheckBoxTemplate, Row } from '../../types.js';
 import { CellTemplates, type TemplatedCell } from './cell-templates';
 
 type Item = Record<string, unknown>;
+
+interface ItemEvent {
+  item: Item;
+  /** Position on screen, sorting included. */
+  itemIdx: number;
+  primaryKey: string;
+  primaryKeyValue: RecordKey;
+  row?: Row;
+}
+
+interface CheckBoxSpec {
+  label: string;
+  data?: Item;
+  isSelected: boolean;
+  indeterminate: boolean;
+  onCheckChange: (selected: boolean) => void;
+  /** What the grid holds now, for this box. */
+  current: () => SelectionState['status'];
+}
 
 /** JSX names the class attribute `class`. */
 const toProps = ({ className, ...attributes }: ElementAttributes) => ({ ...attributes, class: className });
@@ -41,6 +65,10 @@ export class TransposedGridComponent {
   @Prop() allowSorting?: boolean;
   /** Marks what differs from a reference item. */
   @Prop() comparison?: ComparisonOptions;
+  /** Adds a row of checkboxes on top. */
+  @Prop() selection?: SelectionOptions;
+  /** Draws the checkboxes instead of the native ones. */
+  @Prop() checkboxTemplate?: CheckBoxTemplate;
   @Prop() defaultDimensions?: DimensionSettings;
   @Prop() headerDimensions?: DimensionSettings;
   @Prop() height?: string;
@@ -55,6 +83,12 @@ export class TransposedGridComponent {
   @Event() contentRendered!: EventEmitter<void>;
   /** Cancel it to keep the click from sorting. */
   @Event() headerClick!: EventEmitter<{ row: Row }>;
+
+  /** Cancel it to keep the click from selecting. */
+  @Event() itemClick!: EventEmitter<ItemEvent>;
+  @Event() itemDoubleClick!: EventEmitter<ItemEvent>;
+  /** Cancel it to keep the selection as it was. */
+  @Event() itemSelectionChange!: EventEmitter<SelectionState>;
 
   /** Bumped when the visible part of the grid changes, to render again. */
   @State() revision = 0;
@@ -114,6 +148,13 @@ export class TransposedGridComponent {
       fixedGroups: this.fixedGroups,
       allowSorting: this.allowSorting,
       comparison: this.comparison,
+      selection: this.selection && {
+        ...this.selection,
+        onSelectionChange: (event: SelectionState & { canceled?: boolean }) => {
+          this.selection?.onSelectionChange?.(event);
+          if (this.itemSelectionChange.emit(event).defaultPrevented) event.canceled = true;
+        },
+      },
       defaultDimensions: this.defaultDimensions,
       headerDimensions: this.headerDimensions,
       onGroupToggled: (event: GroupToggledEvent) => this.announceToggle(event),
@@ -202,11 +243,23 @@ export class TransposedGridComponent {
           {this.renderHeader(row)}
         </div>
         {row.kind === 'field' && this.renderCells(window, row)}
+        {row.kind === 'selection' && this.renderCheckboxes(window, row)}
       </div>
     );
   }
 
   private renderHeader(row: WindowRow) {
+    if (row.kind === 'selection') {
+      if (!row.allowSelectAll) return row.caption;
+      const all = {
+        label: 'Select all',
+        isSelected: row.status === 'all',
+        indeterminate: row.status === 'some',
+        onCheckChange: (selected: boolean) => this.grid?.selectAll(selected),
+        current: () => this.grid?.getSelection().status ?? 'none',
+      };
+      return [this.renderCheckbox(all), ' ', row.caption];
+    }
     if (row.kind === 'group') {
       return (
         <button type="button" aria-expanded={String(!row.collapsed)} onClick={() => this.grid?.toggleGroup(row.group)}>
@@ -229,13 +282,82 @@ export class TransposedGridComponent {
     if (!this.headerClick.emit({ row }).defaultPrevented) this.grid?.toggleSort(dataField);
   }
 
+  private renderCheckboxes(window: GridWindow<Item>, row: SelectionWindowRow) {
+    return window.columns.map((column) => (
+      <div key={column.key} {...this.cellProps(row, column)}>
+        {this.renderCheckbox({
+          label: `Select ${column.key}`,
+          data: column.item,
+          isSelected: column.selected ?? false,
+          indeterminate: false,
+          onCheckChange: (selected: boolean) => this.grid?.toggleSelection(column.key, selected),
+          current: () => (this.isSelected(column.key) ? 'all' : 'none'),
+        })}
+      </div>
+    ));
+  }
+
+  private renderCheckbox({ label, current, ...props }: CheckBoxSpec) {
+    if (this.checkboxTemplate) {
+      const state = `${props.isSelected}:${props.indeterminate}`;
+      const index = this.templated.push({ template: this.checkboxTemplate, props: { ...props, state } }) - 1;
+      return <span key={`template:${label}`} data-template={index} />;
+    }
+
+    return (
+      <input
+        key={label}
+        type="checkbox"
+        aria-label={label}
+        checked={props.isSelected}
+        ref={(input) => {
+          if (input) input.indeterminate = props.indeterminate;
+        }}
+        onChange={(event) => {
+          const input = event.target as HTMLInputElement;
+          props.onCheckChange(input.checked);
+          // At once, what the grid accepted: a refused change must not stay on screen until a rendering.
+          input.checked = current() === 'all';
+          input.indeterminate = current() === 'some';
+        }}
+      />
+    );
+  }
+
+  private isSelected(key: RecordKey) {
+    return this.grid?.getWindow().columns.find((column) => column.key === key)?.selected ?? false;
+  }
+
+  private cellProps(row: WindowRow, column: WindowColumn<Item>) {
+    return {
+      ...toProps(cellAttributes(row, column, this.striped)),
+      onClick: (event: MouseEvent) => this.onItemAction(event, row, column, 'click'),
+      onDblClick: (event: MouseEvent) => this.onItemAction(event, row, column, 'doubleClick'),
+    };
+  }
+
+  private onItemAction(event: MouseEvent, row: WindowRow, column: WindowColumn<Item>, action: 'click' | 'doubleClick') {
+    const inControl = isControl(event.target, event.currentTarget);
+    const detail: ItemEvent = {
+      item: column.item,
+      itemIdx: column.index,
+      primaryKey: this.primaryKey ?? '',
+      primaryKeyValue: column.key,
+      row: this.rows?.find((candidate) => candidate.dataField === row.dataField),
+    };
+    // A checkbox is not the item: it reports through the selection event alone.
+    if (row.kind === 'selection' && inControl) return;
+    const emitter = action === 'click' ? this.itemClick : this.itemDoubleClick;
+    if (!emitter.emit(detail).defaultPrevented && !inControl) this.grid?.activate(column.key, action);
+  }
+
   private renderCells(window: GridWindow<Item>, row: FieldWindowRow) {
     const source = this.rows?.find((candidate) => candidate.dataField === row.dataField);
     const template = source?.cellTemplate;
     const group = [...(this.fixedGroups ?? []), ...(this.groups ?? [])].find(({ name }) => name === source?.group);
 
     return window.columns.map((column) => {
-      const attributes = toProps(cellAttributes(row, column, this.striped));
+      const attributes = this.cellProps(row, column);
       const value = column.item[row.dataField];
       if (!source || !template) {
         // Values are rendered as text nodes: data is never interpreted as markup.

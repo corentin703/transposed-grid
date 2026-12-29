@@ -2,6 +2,7 @@ import { differingFields } from './comparison.js';
 import { readKeys, readRows } from './data.js';
 import { sameWindow } from './equal.js';
 import { computeWindow } from './layout.js';
+import { describeSelection, keepSelectable } from './selection.js';
 import { sortPositions } from './sort.js';
 import type { Group, GridOptions, GridViewport, GridWindow, RecordKey, Row, SortOrder, TransposedGrid } from './types.js';
 
@@ -70,7 +71,38 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
     return differences.found;
   };
 
+  let selected = new Set<string>();
+  const selectionMode = () => options.selection?.mode ?? 'none';
+  const currentSelection = (keysOfSelected: ReadonlySet<string> = selected) =>
+    describeSelection(selectionMode(), items, keys, keysOfSelected);
+  const changeSelection = (next: Set<string>) => {
+    if (next.size === selected.size && [...next].every((key) => selected.has(key))) return;
+    const event = { ...currentSelection(next), canceled: false };
+    options.selection?.onSelectionChange?.(event);
+    if (event.canceled) return;
+    selected = next;
+    update();
+  };
+  const toggleSelection = (key: RecordKey, wanted = !selected.has(String(key))) => {
+    const mode = selectionMode();
+    if (mode === 'none' || !keys.some((candidate) => String(candidate) === String(key))) return;
+    const next = new Set(mode === 'single' && wanted ? [] : selected);
+    if (wanted) next.add(String(key));
+    else next.delete(String(key));
+    changeSelection(next);
+  };
+
   const compute = () => {
+    const mode = selectionMode();
+    const selection =
+      mode === 'none'
+        ? undefined
+        : {
+            mode,
+            status: currentSelection().status,
+            allowSelectAll: mode === 'multiple' && (options.selection?.allowSelectAll ?? true),
+            keys: selected,
+          };
     const reference = findReference();
     const differing = reference && options.comparison?.onlyDifferences ? findDifferences(reference.item) : undefined;
     const sort = currentSort();
@@ -87,6 +119,7 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       isSortable,
       reference,
       differing,
+      selection,
     });
   };
   let current: GridWindow<T> = compute();
@@ -109,6 +142,7 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       options = next;
       keys = nextKeys;
       rows = nextRows;
+      selected = keepSelectable(selectionMode(), keys, selected);
       if (userSort && userSort.from !== requestedSort(rows).signature) userSort = undefined;
       // Once the options disagree with what a toggle was made from, the application has taken over.
       for (const group of [...(next.fixedGroups ?? []), ...(next.groups ?? [])]) {
@@ -140,6 +174,14 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       const order = current?.dataField === dataField && current.order === 'asc' ? 'desc' : 'asc';
       userSort = { from: requestedSort(rows).signature, sort: { dataField, order } };
       update();
+    },
+    getSelection: () => currentSelection(),
+    toggleSelection,
+    selectAll(wanted) {
+      if (selectionMode() === 'multiple') changeSelection(new Set(wanted ? keys.map(String) : []));
+    },
+    activate(key, action) {
+      if ((options.selection?.selectAction ?? 'click') === action) toggleSelection(key);
     },
     subscribe(listener) {
       listeners.add(listener);

@@ -4,7 +4,7 @@ Référence : l'ancien composant Stencil (`transposed-grid` 1.x, commit `97d8c06
 
 ## Pas encore disponible (jalon 2)
 
-Ne pas migrer si vous en dépendez : sélection, édition, templates de case à cocher et d'édition,
+Ne pas migrer si vous en dépendez : édition et ses templates,
 barre d'outils, redimensionnement des colonnes, et les évènements et méthodes associés.
 
 ## Changements cassants
@@ -26,7 +26,6 @@ Le rendu est asynchrone : attendre `redraw()` ou l'évènement `contentRendered`
 stricte, fournir un nonce (voir `packages/element/README.md`).
 
 Les attributs `primary-key`, `height`, `striped` et `table-class` restent acceptés. Les variables
-`--transposed-table-*` des fonctions présentes sont lues ; celles de la sélection, des cellules modifiées et des
-cases à cocher reviendront au jalon 2.
+`--transposed-table-*` des fonctions présentes sont lues ; celles des cellules modifiées reviendront au jalon 2.
 
 Une donnée invalide ne lève plus d'exception dans la page : elle est signalée par `console.error`.

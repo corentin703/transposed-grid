@@ -238,4 +238,57 @@ describe('<transposed-grid>', () => {
     await vi.waitFor(() => expect(element.querySelector('.cell-reference')).toBeNull());
     expect(element.querySelector('[aria-description]')).toBeNull();
   });
+  describe('selection', () => {
+    const boxes = (element: Element) => [...element.querySelectorAll<HTMLInputElement>('.selection input')];
+    const open = (more = {}) => mount({ selection: { mode: 'multiple' }, ...more });
+
+    it('selects from the checkboxes and announces it', async () => {
+      const element = await open();
+      const changed = vi.fn();
+      element.addEventListener('itemSelectionChange', changed);
+      expect(boxes(element).map((box) => box.getAttribute('aria-label'))).toEqual(['Select all', 'Select A', 'Select B']);
+
+      boxes(element)[1]!.click();
+      expect(boxes(element)[1]!.checked).toBe(true);
+      await vi.waitFor(() => expect(element.querySelector('.cell-selected')).not.toBeNull());
+      expect(boxes(element)[0]!.indeterminate).toBe(true);
+      expect((changed.mock.calls[0]![0] as CustomEvent).detail.selectedItems).toEqual([items[0]]);
+    });
+
+    it('keeps the checkbox unchanged when the event is cancelled', async () => {
+      const element = await open();
+      element.addEventListener('itemSelectionChange', (event) => event.preventDefault());
+      boxes(element)[1]!.click();
+      await element.redraw();
+
+      expect(boxes(element)[1]!.checked).toBe(false);
+    });
+
+    it('selects on a cell click, unless itemClick is cancelled or a control was clicked', async () => {
+      const element = await open({
+        rows: [{ dataField: 'name', cellTemplate: () => document.createElement('button') }],
+      });
+      element.querySelector<HTMLElement>('.cell_record button')!.click();
+      element.addEventListener('itemClick', (event) => event.preventDefault(), { once: true });
+      element.querySelector<HTMLElement>('[data-template]')!.click();
+      await element.redraw();
+      expect(element.querySelector('.cell-selected')).toBeNull();
+
+      element.querySelector<HTMLElement>('[data-template]')!.click();
+      await vi.waitFor(() => expect(element.querySelector('.cell-selected')).not.toBeNull());
+    });
+
+    it('draws custom checkboxes', async () => {
+      const checkboxTemplate = ({ isSelected, onCheckChange }: { isSelected: boolean; onCheckChange(value: boolean): void }) => {
+        const button = document.createElement('button');
+        button.textContent = isSelected ? 'on' : 'off';
+        button.onclick = () => onCheckChange(!isSelected);
+        return button;
+      };
+      const element = await open({ checkboxTemplate });
+      element.querySelectorAll<HTMLButtonElement>('.selection button')[2]!.click();
+
+      await vi.waitFor(() => expect(texts(element, '.selection button')).toEqual(['off', 'off', 'on']));
+    });
+  });
 });

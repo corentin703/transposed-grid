@@ -2,6 +2,7 @@
 .pumps { font-size: 0.875rem; background: var(--transposed-table-bg, #fff); }
 .cell_header,
 .cell_record,
+.cell_selection,
 .group_header {
   padding: 0 8px;
   overflow: hidden;
@@ -15,6 +16,8 @@
 .cell_header { background: var(--transposed-table-header-bg, #f5f5f5); }
 .cell-striped { background: var(--transposed-table-striped-bg, #f5f5f5); }
 .cell_header { font-weight: 500; }
+.selection .cell_selection, .selection_header { display: flex; align-items: center; gap: 0.5rem; }
+.cell.cell-selected { background: var(--transposed-table-selected-bg, #dbe7fb); color: var(--transposed-table-selected-color, inherit); }
 .cell_record.cell-reference { background: var(--transposed-table-reference-bg, #e8eaf6); }
 /* A bar and a heavier weight: the colour alone would not be seen by everyone. */
 .cell_record.cell-different {

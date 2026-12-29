@@ -25,6 +25,18 @@ export type CellTemplateResult =
       focus?: () => void;
     };
 
+/** What a checkbox template receives. */
+export interface CheckBoxTemplateProps {
+  isSelected: boolean;
+  /** Only on the "select all" box, when some items are selected. */
+  indeterminate: boolean;
+  onCheckChange: (isSelected: boolean) => void;
+  /** Absent on the "select all" box. */
+  data?: Record<string, unknown>;
+}
+
+export type CheckBoxTemplate = (props: CheckBoxTemplateProps) => CellTemplateResult;
+
 export interface Row extends CoreRow {
   cellTemplate?: (props: CellTemplateProps) => CellTemplateResult;
 }

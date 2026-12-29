@@ -24,6 +24,10 @@ const grid = useTransposedGrid({ rows, items, primaryKey: 'ref' });
 La zone de défilement doit avoir une hauteur (CSS). Un en-tête de groupe a `kind: 'group'` ; `toggleGroup(row.group)`
 le replie.
 
+Sélection : passer l'option `selection`, dessiner la ligne `row.kind === 'selection'` avec vos cases
+(`column.selected`, `row.status`), puis appeler `toggleSelection(key, coché)` et `selectAll(coché)`. Le clic sur une
+cellule est déjà branché (contrôles exclus).
+
 Comparaison : passer l'option `comparison` ; `cellProps` / `tgCell` posent les classes `cell-reference` et
 `cell-different`, à styler.
 

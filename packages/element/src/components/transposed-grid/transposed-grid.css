@@ -18,6 +18,7 @@ transposed-grid .table_container {
 
 transposed-grid .cell_header,
 transposed-grid .cell_record,
+transposed-grid .cell_selection,
 transposed-grid .group_header {
   padding: 0 8px;
   overflow: hidden;
@@ -55,6 +56,18 @@ transposed-grid .cell-striped {
 transposed-grid .cell_record:hover {
   color: var(--transposed-table-hover-color, var(--transposed-table-color, #222));
   background: var(--transposed-table-hover-bg, #eee);
+}
+
+transposed-grid .selection .cell_selection,
+transposed-grid .selection_header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+transposed-grid .cell.cell-selected {
+  background: var(--transposed-table-selected-bg, #dbe7fb);
+  color: var(--transposed-table-selected-color, inherit);
 }
 
 transposed-grid .cell_record.cell-reference {

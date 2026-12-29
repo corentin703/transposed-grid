@@ -3,6 +3,7 @@ import {
   createTransposedGrid,
   type GridOptions,
   type GridWindow,
+  type RecordKey,
   type TransposedGrid,
   type WindowColumn,
   type WindowRow,
@@ -20,6 +21,7 @@ export interface GridHandle {
   readonly striped: () => boolean;
   /** Starts observing the scrolling element. Returns how to stop. */
   attach(element: HTMLElement): () => void;
+  activate(key: RecordKey, action: 'click' | 'doubleClick'): void;
 }
 
 export interface AngularTransposedGrid<T extends object> extends GridHandle {
@@ -28,6 +30,8 @@ export interface AngularTransposedGrid<T extends object> extends GridHandle {
   readonly visibleColumns: Signal<WindowColumn<T>[]>;
   toggleGroup(name: string): void;
   toggleSort(dataField: string): void;
+  toggleSelection(key: RecordKey, selected?: boolean): void;
+  selectAll(selected: boolean): void;
 }
 
 const EMPTY: GridWindow<never> = {
@@ -78,6 +82,9 @@ export function injectTransposedGrid<T extends object>(
     striped: striped.asReadonly(),
     toggleGroup: (name) => grid?.toggleGroup(name),
     toggleSort: (dataField) => grid?.toggleSort(dataField),
+    toggleSelection: (key, selected) => grid?.toggleSelection(key, selected),
+    selectAll: (selected) => grid?.selectAll(selected),
+    activate: (key, action) => grid?.activate(key, action),
     attach(target) {
       element = target;
       connect();
