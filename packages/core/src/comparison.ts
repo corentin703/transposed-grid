@@ -26,16 +26,17 @@ export function sameValue(a: unknown, b: unknown, depth = 0): boolean {
   );
 }
 
-/** The fields on which at least one item differs from the reference. */
+/** The fields to keep: those on which an item differs from the reference, and those not compared. */
 export function differingFields<T extends object>(items: readonly T[], rows: readonly Row[], reference: T): Set<string> {
   const read = (item: T, field: string) => (item as Record<string, unknown>)[field];
 
   return new Set(
     rows
-      .map((row) => row.dataField)
-      .filter((field) => {
+      .filter(({ dataField: field, comparable }) => {
+        if (comparable === false) return true;
         const expected = read(reference, field);
         return items.some((item) => !sameValue(read(item, field), expected));
-      }),
+      })
+      .map((row) => row.dataField),
   );
 }

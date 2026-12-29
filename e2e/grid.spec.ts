@@ -100,11 +100,13 @@ test('compares the items to a reference and can show only what differs', async (
   const power = cell(page, 'P2', 'power');
   await expect(cell(page, 'P1', 'power')).toHaveClass(/cell-reference/);
   await expect(power).toHaveClass(/cell-different/);
+  await expect(cell(page, 'P2', 'name')).not.toHaveClass(/cell-different/);
   await expect(cell(page, 'P1', 'voltage')).toBeVisible();
 
   await page.getByRole('checkbox', { name: 'Only differences' }).check();
   await expect(cell(page, 'P1', 'voltage')).toHaveCount(0);
   await expect(power).toBeVisible();
+  await expect(cell(page, 'P1', 'name')).toBeVisible();
 
   await page.getByRole('combobox', { name: 'Reference' }).selectOption('P2');
   await expect(power).toHaveClass(/cell-reference/);

@@ -87,6 +87,7 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
           height: heightOf(row),
           sortable: isSortable(row),
           sort: sort?.dataField === row.dataField ? sort.order : undefined,
+          comparable: row.comparable !== false,
           referenceKey: reference?.key,
           referenceItem: reference?.item,
         });

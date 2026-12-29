@@ -21,6 +21,8 @@ export interface Row {
   dataField: string;
   /** With explicit rows, only those saying so can be sorted. */
   allowSorting?: boolean;
+  /** `false` for identity fields: a comparison never marks nor hides them. */
+  comparable?: boolean;
   /** Order applied until the user chooses another one. */
   orderedBy?: SortOrder;
   caption?: string;
@@ -92,6 +94,7 @@ export interface FieldWindowRow extends RowBox {
   sortable: boolean;
   /** Set on the row the items are ordered by. */
   sort?: SortOrder;
+  comparable: boolean;
   /** Set while comparing. */
   referenceKey?: RecordKey;
   referenceItem?: object;
@@ -104,6 +107,7 @@ export interface GroupWindowRow extends RowBox {
   collapsed: boolean;
   sortable?: undefined;
   sort?: undefined;
+  comparable?: undefined;
   referenceKey?: undefined;
   referenceItem?: undefined;
 }

@@ -106,4 +106,20 @@ describe('comparison', () => {
 
     expect(sameValue(loop(), loop())).toBe(false);
   });
+  it('leaves identity fields out: never marked as different, never hidden', () => {
+    const fields = (comparable?: boolean) => [{ dataField: 'id', comparable }, { dataField: 'power' }, { dataField: 'seal' }];
+    const grid = open({ rows: fields(false), comparison: { onlyDifferences: true } });
+
+    expect(classes(grid, 'id')).toEqual(['cell-reference', '', '']);
+    expect(rows(grid)).toEqual(['id', 'power']);
+
+    grid.setOptions(options({ rows: fields(), comparison: { onlyDifferences: true } }));
+    expect(classes(grid, 'id')).toEqual(['cell-reference', 'cell-different', 'cell-different']);
+  });
+
+  it('keeps an identity field even when all its values are the same', () => {
+    const grid = open({ rows: [{ dataField: 'seal', comparable: false }, { dataField: 'power' }], comparison: { onlyDifferences: true } });
+
+    expect(rows(grid)).toEqual(['seal', 'power']);
+  });
 });

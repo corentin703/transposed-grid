@@ -20,7 +20,7 @@ grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
   nomment la grille).
 - Un tableau `items` modifié sur place n'est pas détecté : en affecter un nouveau.
 - Comparaison : `grid.comparison = { reference: 'A', onlyDifferences: true }` (un nouvel objet à chaque
-  changement). Couleurs : `--transposed-table-reference-bg`, `--transposed-table-difference-bg`,
+  changement). `row.comparable: false` exclut un champ d'identité. Couleurs : `--transposed-table-reference-bg`, `--transposed-table-difference-bg`,
   `--transposed-table-difference-color`.
 - Tri : `allowSorting` (lignes déduites) ou `row.allowSorting`, ordre initial par `row.orderedBy`.
 - Évènements : `groupToggled` (annulable), `headerClick` (annulable : empêche le tri), `contentRendered`. Méthode : `redraw()`.

@@ -5,6 +5,7 @@ export interface DemoRow {
   caption: string;
   group?: string;
   allowSorting?: boolean;
+  comparable?: boolean;
   dimensions?: { pixelHeight: number };
 }
 
@@ -111,7 +112,7 @@ export const demos: [Demo, ...Demo[]] = [
     id: 'comparison',
     title: 'Comparison',
     rows: [
-      name,
+      { ...name, comparable: false },
       spec('model', 'Model', 'performance'),
       spec('power', 'Power (kW)', 'performance'),
       spec('flow', 'Flow (m³/h)', 'performance'),

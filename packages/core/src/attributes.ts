@@ -67,6 +67,8 @@ function comparisonState<T>(row: WindowRow, column: WindowColumn<T>): 'reference
   if (row.kind !== 'field' || !row.referenceItem) return undefined;
   if (column.key === row.referenceKey) return 'reference';
 
+  if (!row.comparable) return undefined;
+
   const read = (item: unknown) => (item as Record<string, unknown>)[row.dataField];
   return sameValue(read(column.item), read(row.referenceItem)) ? undefined : 'different';
 }

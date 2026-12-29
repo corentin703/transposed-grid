@@ -63,7 +63,7 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
   // Reading every value is only worth it when the items, the fields or the reference change.
   let differences: { items: readonly T[]; fields: string; reference: T; found: Set<string> } | undefined;
   const findDifferences = (reference: T) => {
-    const fields = rows.map((row) => row.dataField).join('\n');
+    const fields = rows.map((row) => `${row.dataField}:${row.comparable !== false}`).join('\n');
     if (differences?.items !== items || differences.fields !== fields || differences.reference !== reference) {
       differences = { items, fields, reference, found: differingFields(items, rows, reference) };
     }
