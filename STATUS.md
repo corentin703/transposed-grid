@@ -13,6 +13,7 @@
 - Mesure locale du défilement (2026-12-29, Chromium sans affichage, 8 cœurs, 10 000 items × 201 champs,
   240 images) : aucune tâche > 50 ms sur les trois exemples, 95 % des images en 16,8 ms au plus, 338 cellules.
 - La CI GitHub n'a encore jamais tourné (rien n'est poussé).
+- Web component écrit avec Stencil 4 (demande du 2026-12-29 : lisibilité).
 - TypeScript figé en 6.0 (exigence d'Angular 22).
 - Ancien code (Stencil, wrapper React, `exemples/`) supprimé le 2026-12-29. Il reste la référence des fonctions à
   porter : `git show 97d8c06:transposed-grid/src/…`.

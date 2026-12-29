@@ -7,17 +7,21 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./index.d.ts",
+      "default": "./dist/components/index.js"
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "index.d.ts"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "stencil build"
   },
   "dependencies": {
     "@transposed-grid/core": "0.0.0"
+  },
+  "devDependencies": {
+    "@stencil/core": "^4.45.8"
   }
 }

@@ -1,0 +1,186 @@
+import { Component, Element, Event, h, Host, Method, Prop, State, type EventEmitter } from '@stencil/core';
+import {
+  canvasAttributes,
+  cellAttributes,
+  createTransposedGrid,
+  headerAttributes,
+  rowAttributes,
+  viewportAttributes,
+  type DimensionSettings,
+  type ElementAttributes,
+  type GridWindow,
+  type Group,
+  type GroupToggledEvent,
+  type Row,
+  type TransposedGrid,
+  type WindowRow,
+} from '@transposed-grid/core';
+import { observeViewport } from '@transposed-grid/core/dom';
+
+type Item = Record<string, unknown>;
+
+/** JSX names the class attribute `class`. */
+const toProps = ({ className, ...attributes }: ElementAttributes) => ({ ...attributes, class: className });
+
+@Component({
+  tag: 'transposed-grid',
+  styleUrl: 'transposed-grid.css',
+})
+export class TransposedGridComponent {
+  @Element() host!: HTMLElement;
+
+  @Prop() rows?: Row[];
+  @Prop() items?: Record<string, unknown>[];
+  @Prop() primaryKey?: string;
+  @Prop() groups?: Group[];
+  @Prop() fixedGroups?: Group[];
+  @Prop() defaultDimensions?: DimensionSettings;
+  @Prop() headerDimensions?: DimensionSettings;
+  @Prop() height?: string;
+  @Prop() striped = true;
+  @Prop() tableClass?: string;
+  /** The label names the inner grid, which is what gets the focus. */
+  @Prop({ attribute: 'aria-label' }) label?: string;
+  @Prop({ attribute: 'aria-labelledby' }) labelledBy?: string;
+
+  /** Cancel it to keep the group as it was. */
+  @Event() groupToggled!: EventEmitter<GroupToggledEvent>;
+  @Event() contentRendered!: EventEmitter<void>;
+
+  /** Bumped when the visible part of the grid changes, to render again. */
+  @State() revision = 0;
+
+  private grid?: TransposedGrid<Item>;
+  private viewport?: HTMLElement;
+  private stopObserving?: () => void;
+  private applyingOptions = false;
+  private stale = false;
+  private waitingForRender: (() => void)[] = [];
+
+  connectedCallback() {
+    this.observe();
+  }
+
+  disconnectedCallback() {
+    this.stopObserving?.();
+    this.stopObserving = undefined;
+  }
+
+  componentWillRender() {
+    this.stale = false;
+    this.applyOptions();
+  }
+
+  componentDidRender() {
+    this.observe();
+    // Measuring the viewport may have asked for another pass: callers wait for that one.
+    if (!this.stale) this.waitingForRender.splice(0).forEach((resolve) => resolve());
+    if (this.grid) this.contentRendered.emit();
+  }
+
+  /** Renders again and resolves once done. */
+  @Method()
+  redraw(): Promise<void> {
+    return new Promise((resolve) => {
+      this.waitingForRender.push(resolve);
+      this.renderAgain();
+    });
+  }
+
+  private applyOptions() {
+    if (!this.primaryKey && !this.items?.length) return;
+    const options = {
+      rows: this.rows,
+      items: this.items ?? [],
+      primaryKey: this.primaryKey ?? '',
+      groups: this.groups,
+      fixedGroups: this.fixedGroups,
+      defaultDimensions: this.defaultDimensions,
+      headerDimensions: this.headerDimensions,
+      onGroupToggled: (event: GroupToggledEvent) => this.announceToggle(event),
+    };
+
+    // We are already rendering: the grid must not ask for another pass.
+    this.applyingOptions = true;
+    try {
+      if (this.grid) {
+        this.grid.setOptions(options);
+      } else {
+        this.grid = createTransposedGrid<Item>(options);
+        this.grid.subscribe(() => {
+          if (!this.applyingOptions) this.renderAgain();
+        });
+      }
+    } catch (error) {
+      // Invalid data must not break the host page: keep the last valid state.
+      console.error(error);
+    } finally {
+      this.applyingOptions = false;
+    }
+  }
+
+  private renderAgain() {
+    this.stale = true;
+    this.revision++;
+  }
+
+  private observe() {
+    if (this.grid && this.viewport && this.host.isConnected) {
+      this.stopObserving ??= observeViewport(this.viewport, this.grid);
+    }
+  }
+
+  private announceToggle(event: GroupToggledEvent) {
+    const before = !event.collapsed;
+    if (this.groupToggled.emit(event).defaultPrevented) event.collapsed = before;
+  }
+
+  render() {
+    const window = this.grid?.getWindow();
+
+    return (
+      <Host style={this.height ? { height: this.height } : {}}>
+        {window && this.renderGrid(window)}
+      </Host>
+    );
+  }
+
+  private renderGrid(window: GridWindow<Item>) {
+    const viewport = toProps(viewportAttributes(window));
+
+    return (
+      <div
+        {...viewport}
+        class={`${viewport.class} ${this.tableClass ?? ''}`}
+        aria-label={this.label}
+        aria-labelledby={this.labelledBy}
+        ref={(element) => (this.viewport = element)}
+      >
+        <div {...toProps(canvasAttributes(window))}>{window.rows.map((row) => this.renderRow(window, row))}</div>
+      </div>
+    );
+  }
+
+  private renderRow(window: GridWindow<Item>, row: WindowRow) {
+    return (
+      <div key={row.id} {...toProps(rowAttributes(window, row))}>
+        <div {...toProps(headerAttributes(window, row))}>
+          {row.kind === 'group' ? (
+            <button type="button" aria-expanded={String(!row.collapsed)} onClick={() => this.grid?.toggleGroup(row.group)}>
+              {row.collapsed ? '▸' : '▾'} {row.caption}
+            </button>
+          ) : (
+            row.caption
+          )}
+        </div>
+        {row.kind === 'field' &&
+          window.columns.map((column) => (
+            // Values are rendered as text nodes: data is never interpreted as markup.
+            <div key={column.key} {...toProps(cellAttributes(row, column, this.striped))}>
+              {String(column.item[row.dataField] ?? '')}
+            </div>
+          ))}
+      </div>
+    );
+  }
+}

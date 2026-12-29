@@ -33,7 +33,7 @@ son HTML ou son style ; une rupture d'API absente du guide de migration.
 ## 4. Architecture
 
 ```
-core ── element   <transposed-grid>, TypeScript sans dépendance, prêt à l'emploi
+core ── element   <transposed-grid>, Stencil, runtime inclus, prêt à l'emploi
      ├─ react     hook, l'utilisateur écrit le HTML
      └─ angular   fonction d'injection et directives, l'utilisateur écrit le HTML
 ```
@@ -100,8 +100,9 @@ vocabulaire : **il est à remplacer**. Ses règles sur les clés (absentes, inva
 - **Enregistrement** : `defineCustomElements()`.
 - **Templates** : mêmes signatures, avec `constructor`, `destructor`, `focus`. Ils sont appelés à chaque entrée
   d'une cellule dans la fenêtre, donc plus souvent qu'avant.
-- **Style** : pas de Shadow DOM ; feuille constructible (`adoptedStyleSheets`), ajoutée une fois à la racine qui
-  contient l'élément, pour rester compatible avec une politique de sécurité de contenu stricte. Les variables
+- **Écrit avec Stencil** (décidé le 2026-12-29, pour la lisibilité du code).
+- **Style** : pas de Shadow DOM ; balise `<style>` insérée par Stencil. Une politique de sécurité de contenu
+  stricte demande un nonce (`setNonce` ou `<meta name="csp-nonce">`). Les variables
   `--transposed-table-*` et les classes principales (`.cell_header`, `.cell-selected`, `.cell-striped`,
   `.cell-updated`, `.group_header`, `.table_container`) sont conservées.
 

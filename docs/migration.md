@@ -21,6 +21,9 @@ barre d'outils, redimensionnement des colonnes, et les évènements et méthodes
 | Type global `HTMLTransposedGridElement` | `TransposedGridElement`, exporté par le paquet | changer le type |
 | Tableau `items` copié à chaque rendu | modifié sur place, il n'est pas relu | affecter un nouveau tableau |
 
+Le rendu est asynchrone : attendre `redraw()` ou l'évènement `contentRendered` avant de lire le DOM. Avec une CSP
+stricte, fournir un nonce (voir `packages/element/README.md`).
+
 Les attributs `primary-key`, `height`, `striped` et `table-class` restent acceptés. Les variables
 `--transposed-table-*` des fonctions présentes sont lues ; celles de la sélection, des cellules modifiées et des
 cases à cocher reviendront au jalon 2.

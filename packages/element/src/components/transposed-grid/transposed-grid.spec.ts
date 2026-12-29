@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { defineCustomElements, type TransposedGridElement } from './index.js';
-import { CSS_TEXT } from './style.js';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+// The built package: what an application would load.
+import { defineCustomElements } from '../../../dist/components/index.js';
+import type { Components } from '../../components.js';
+
+type TransposedGridElement = HTMLElement & Components.TransposedGrid;
+const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'transposed-grid.css'), 'utf8');
 
 const size = { width: 800, height: 400 };
 let resize: () => void = () => {};
@@ -73,7 +80,7 @@ describe('<transposed-grid>', () => {
     Object.assign(size, { width: 800, height: 400 });
     resize();
 
-    expect(element.querySelectorAll('.cell_record')).toHaveLength(2);
+    await vi.waitFor(() => expect(element.querySelectorAll('.cell_record')).toHaveLength(2));
   });
 
   it('follows new items', async () => {
@@ -94,7 +101,7 @@ describe('<transposed-grid>', () => {
     element.querySelector<HTMLButtonElement>('.group_header button')!.click();
 
     expect(toggled).toHaveBeenCalledWith(true);
-    expect(element.querySelector('.cell_record')).toBeNull();
+    await vi.waitFor(() => expect(element.querySelector('.cell_record')).toBeNull());
     expect(element.querySelector('.group_header button')?.getAttribute('aria-expanded')).toBe('false');
   });
 
@@ -175,7 +182,7 @@ describe('<transposed-grid>', () => {
     });
     element.addEventListener('contentRendered', rendered);
     element.items = [{ ref: 'C', name: 'Pump C' }];
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 100));
 
     expect(rendered).toHaveBeenCalledTimes(1);
   });
@@ -187,6 +194,6 @@ describe('<transposed-grid>', () => {
       'group-header-padding', 'group-header-font-family',
     ];
 
-    expect(variables.filter((name) => !CSS_TEXT.includes(`var(--transposed-table-${name},`))).toEqual([]);
+    expect(variables.filter((name) => !css.includes(`var(--transposed-table-${name},`))).toEqual([]);
   });
 });
