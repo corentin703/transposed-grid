@@ -28,7 +28,7 @@ import {
   type WindowRow,
 } from '@transposed-grid/core';
 import { fillEditor, handleEditorKey, isControl, observeViewport, readEditor } from '@transposed-grid/core/dom';
-import type { CheckBoxTemplate, Row } from '../../types.js';
+import type { CheckBoxTemplate, Row, ToolbarOptions, ToolbarTemplate } from '../../types.js';
 import { CellTemplates, type TemplatedCell } from './cell-templates';
 
 type Item = Record<string, unknown>;
@@ -73,6 +73,10 @@ export class TransposedGridComponent {
   @Prop() comparison?: ComparisonOptions;
   /** What can be edited, and how. */
   @Prop() editing?: EditingOptions;
+  /** Buttons above the grid; save and cancel join them when values can be edited. */
+  @Prop() toolbar?: ToolbarOptions;
+  /** Draws the toolbar instead of the default buttons. */
+  @Prop() toolbarTemplate?: ToolbarTemplate;
   /** Adds a row of checkboxes on top. */
   @Prop() selection?: SelectionOptions;
   /** Draws the checkboxes instead of the native ones. */
@@ -107,6 +111,11 @@ export class TransposedGridComponent {
   /** Cancel it to keep the pending changes. */
   @Event() cancel!: EventEmitter<EditionCancelEvent>;
 
+  @Event() itemHovering!: EventEmitter<ItemEvent>;
+  /** Cancel it to keep the menu of the browser closed. */
+  @Event() itemContextMenu!: EventEmitter<ItemEvent>;
+  @Event() headerContextMenu!: EventEmitter<{ row: Row | undefined }>;
+
   /** Bumped when the visible part of the grid changes, to render again. */
   @State() revision = 0;
 
@@ -119,6 +128,7 @@ export class TransposedGridComponent {
   private readonly templates = new CellTemplates();
   /** Templated cells of the current rendering, in the order of their `data-template` attribute. */
   private templated: Omit<TemplatedCell, 'host'>[] = [];
+  private hovered?: RecordKey;
 
   connectedCallback() {
     this.observe();
@@ -240,7 +250,7 @@ export class TransposedGridComponent {
   }
 
   private mountTemplates() {
-    const hosts = this.viewport?.querySelectorAll<HTMLElement>('[data-template]') ?? [];
+    const hosts = this.host.querySelectorAll<HTMLElement>('[data-template]');
     this.templates.sync(
       Array.from(hosts, (host) => ({
         host,
@@ -271,8 +281,49 @@ export class TransposedGridComponent {
 
     return (
       <Host style={this.height ? { height: this.height } : {}}>
+        {window && this.renderToolbar()}
         {window && this.renderGrid(window)}
       </Host>
+    );
+  }
+
+  private renderToolbar() {
+    const { left, center, right = [] } = this.toolbar ?? {};
+    const actions: ToolbarOptions['right'] = [...right];
+    if (this.editing?.allowUpdating) {
+      const { save = 'Save', cancel = 'Cancel' } = this.editing.texts ?? {};
+      for (const [caption, run] of [
+        [save, () => this.grid?.saveEdit()],
+        [cancel, () => this.grid?.cancelEdit()],
+      ] as const) {
+        const own = actions.findIndex((button) => button.caption === caption);
+        const action = { caption, onClick: () => void run() };
+        if (own === -1) actions.push(action);
+        else actions[own] = action;
+      }
+    }
+    const parts = { left, center, right: actions };
+    if (!this.toolbarTemplate && !left?.length && !center?.length && !actions.length) return null;
+
+    if (this.toolbarTemplate) {
+      const state = [left, center, actions].map((part) => part?.map((button) => button.caption).join()).join('|');
+      const props = { ...parts, data: this.toolbar, state };
+      const index = this.templated.push({ template: this.toolbarTemplate, props }) - 1;
+      return <div key="custom-toolbar" class="toolbar" data-template={index} />;
+    }
+
+    return (
+      <div key="toolbar" class="toolbar" role="group" aria-label="Toolbar">
+        {[left, center, actions].map((part) => (
+          <div class="toolbar__part">
+            {part?.map((button) => (
+              <button type="button" key={button.caption} onClick={() => button.onClick?.()}>
+                {button.caption}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
     );
   }
 
@@ -281,6 +332,7 @@ export class TransposedGridComponent {
 
     return (
       <div
+        key="viewport"
         {...viewport}
         class={`${viewport.class} ${this.tableClass ?? ''}`}
         aria-label={this.label}
@@ -299,6 +351,10 @@ export class TransposedGridComponent {
           {...toProps(headerAttributes(window, row))}
           // The click of the sort button bubbles up to here, keyboard included.
           onClick={row.kind === 'field' ? () => this.onHeaderClick(row.dataField) : undefined}
+          onContextMenu={(event: MouseEvent) => {
+            const source = this.rows?.find((candidate) => candidate.dataField === row.dataField);
+            if (this.headerContextMenu.emit({ row: source }).defaultPrevented) event.preventDefault();
+          }}
         >
           {this.renderHeader(row)}
         </div>
@@ -393,18 +449,30 @@ export class TransposedGridComponent {
       ...toProps(cellAttributes(row, column, this.striped)),
       onClick: (event: MouseEvent) => this.onItemAction(event, row, column, 'click'),
       onDblClick: (event: MouseEvent) => this.onItemAction(event, row, column, 'doubleClick'),
+      onMouseEnter: () => {
+        if (this.hovered === column.key) return;
+        this.hovered = column.key;
+        this.itemHovering.emit(this.itemEvent(row, column));
+      },
+      onContextMenu: (event: MouseEvent) => {
+        if (this.itemContextMenu.emit(this.itemEvent(row, column)).defaultPrevented) event.preventDefault();
+      },
     };
   }
 
-  private onItemAction(event: MouseEvent, row: WindowRow, column: WindowColumn<Item>, action: 'click' | 'doubleClick') {
-    const inControl = isControl(event.target, event.currentTarget);
-    const detail: ItemEvent = {
+  private itemEvent(row: WindowRow, column: WindowColumn<Item>): ItemEvent {
+    return {
       item: column.item,
       itemIdx: column.index,
       primaryKey: this.primaryKey ?? '',
       primaryKeyValue: column.key,
       row: this.rows?.find((candidate) => candidate.dataField === row.dataField),
     };
+  }
+
+  private onItemAction(event: MouseEvent, row: WindowRow, column: WindowColumn<Item>, action: 'click' | 'doubleClick') {
+    const inControl = isControl(event.target, event.currentTarget);
+    const detail = this.itemEvent(row, column);
     // A checkbox is not the item: it reports through the selection event alone.
     if (row.kind === 'selection' && inControl) return;
     const emitter = action === 'click' ? this.itemClick : this.itemDoubleClick;

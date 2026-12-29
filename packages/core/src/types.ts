@@ -64,6 +64,8 @@ export interface EditingOptions<T = Record<string, unknown>> {
   onEnd?: (result: EditionResult<T>) => void;
   onSave?: (result: EditionResult<T>) => void;
   onCancel?: (event: EditionCancelEvent<T>) => void;
+  /** Captions of the buttons a renderer adds. */
+  texts?: { save?: string; cancel?: string };
 }
 
 /** The open editor. A new object each time what it shows must change. */

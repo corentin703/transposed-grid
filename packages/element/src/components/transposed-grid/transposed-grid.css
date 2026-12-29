@@ -144,3 +144,25 @@ transposed-grid [role='rowheader']:focus-visible {
   outline: 2px solid var(--transposed-table-focus-color, #0d47a1);
   outline-offset: -2px;
 }
+
+transposed-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+transposed-grid > .table_container {
+  flex: 1;
+  min-height: 0;
+}
+
+transposed-grid .toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
+transposed-grid .toolbar__part {
+  display: flex;
+  gap: 0.5rem;
+}

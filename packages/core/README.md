@@ -36,7 +36,7 @@ grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
   modifiés ; les colonnes portent `item` (avec les changements), `original`, `draft` et `editing`. Méthodes
   `startEdit`, `setEditValue`, `commitEdit`, `revertEdit`, `undoEdit`, `editNext`, `getChanges`, `saveEdit`,
   `cancelEdit`. `editorAttributes` et, dans `core/dom`, `fillEditor`, `readEditor`, `handleEditorKey` branchent un
-  champ (type `EditorActions`). Types `EditingOptions`, `StartEditAction`, `EditorType`, `CellEdit`, `EditEvent`,
+  champ (type `EditorActions`). `editing.texts` nomme les boutons qu'un rendu ajoute. Types `EditingOptions`, `StartEditAction`, `EditorType`, `CellEdit`, `EditEvent`,
   `EditionResult`, `EditionValidationEvent`, `EditionCancelEvent`. Après enregistrement, les valeurs restent
   affichées jusqu'à ce que l'application fournisse un nouveau tableau d'items.
 - Clavier : `observeViewport` (`core/dom`) applique le motif « grid » d'ARIA sans rien demander au rendu : une seule

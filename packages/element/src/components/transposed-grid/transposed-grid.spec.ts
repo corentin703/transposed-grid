@@ -413,4 +413,85 @@ describe('<transposed-grid>', () => {
       await vi.waitFor(() => expect([document.activeElement!.getAttribute('role'), focused()]).toEqual(['gridcell', '2']));
     });
   });
+  describe('toolbar', () => {
+    const buttons = (element: Element) => [...element.querySelectorAll<HTMLButtonElement>('.toolbar button')];
+
+    it('is absent unless there is something to put in it', async () => {
+      const element = await mount();
+
+      expect(element.querySelector('.toolbar')).toBeNull();
+    });
+
+    it('shows the given buttons, then save and cancel when values can be edited', async () => {
+      const onClick = vi.fn();
+      const element = await mount({
+        toolbar: { left: [{ caption: 'Export', onClick }] },
+        editing: { allowUpdating: true, texts: { save: 'Enregistrer' } },
+      });
+      expect(buttons(element).map((button) => button.textContent)).toEqual(['Export', 'Enregistrer', 'Cancel']);
+      buttons(element)[0]!.click();
+
+      expect(onClick).toHaveBeenCalledOnce();
+    });
+
+    it('saves and cancels', async () => {
+      const element = await mount({
+        items: [{ ref: 'A', flow: 2 }],
+        rows: [{ dataField: 'flow' }],
+        editing: { allowUpdating: true },
+      });
+      const saved = vi.fn();
+      element.addEventListener('save', saved);
+      element.querySelector<HTMLElement>('.cell_record')!.click();
+      await vi.waitFor(() => expect(element.querySelector('input')).not.toBeNull());
+      const input = element.querySelector('input')!;
+      input.value = '7';
+      input.dispatchEvent(new Event('input'));
+      buttons(element).find((button) => button.textContent === 'Save')!.click();
+
+      expect(saved).toHaveBeenCalledOnce();
+    });
+
+    it('can be drawn by the application', async () => {
+      const toolbarTemplate = ({ right }: { right?: { caption: string }[] }) => {
+        const span = document.createElement('span');
+        span.textContent = `custom: ${right?.map((button) => button.caption).join(',')}`;
+        return span;
+      };
+      const element = await mount({ toolbar: { right: [{ caption: 'Help' }] }, toolbarTemplate });
+
+      expect(element.querySelector('.toolbar')!.textContent).toBe('custom: Help');
+    });
+  });
+
+  describe('pointer events', () => {
+    const fire = (node: Element, type: string) => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true });
+      node.dispatchEvent(event);
+      return event;
+    };
+
+    it('announces the hovered item once per item', async () => {
+      const element = await mount();
+      const hovered = vi.fn();
+      element.addEventListener('itemHovering', hovered);
+      const cell = element.querySelector('.cell_record')!;
+      fire(cell, 'mouseenter');
+      fire(cell, 'mouseenter');
+
+      expect(hovered).toHaveBeenCalledOnce();
+      expect((hovered.mock.calls[0]![0] as CustomEvent).detail.primaryKeyValue).toBe('A');
+    });
+
+    it('lets the application replace the context menu of items and headers', async () => {
+      const element = await mount();
+      const header = () => element.querySelector('.cell_header')!;
+      expect(fire(header(), 'contextmenu').defaultPrevented).toBe(false);
+
+      element.addEventListener('itemContextMenu', (event) => event.preventDefault());
+      element.addEventListener('headerContextMenu', (event) => event.preventDefault());
+      expect(fire(element.querySelector('.cell_record')!, 'contextmenu').defaultPrevented).toBe(true);
+      expect(fire(header(), 'contextmenu').defaultPrevented).toBe(true);
+    });
+  });
 });

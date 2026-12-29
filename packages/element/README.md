@@ -30,6 +30,11 @@ grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
   ligne : `editionCellTemplate` (type `EditCellTemplateProps`). Méthodes `saveEdit()`, `cancelEdit()` ;
   évènements `editionStarted`, `editionValidation`, `editionEnded`, `save`, `cancel` (annulable). Types
   `EditingOptions`, `EditionResult`, `EditionValidationEvent`, `EditionCancelEvent`.
+- Barre d'outils : `grid.toolbar = { left, center, right }` (boutons `{ caption, onClick }`) ; « Save » et « Cancel »
+  s'ajoutent quand l'édition est permise, libellés par `editing.texts`. `toolbarTemplate` la dessine à votre place.
+  Types `ToolbarOptions`, `ToolbarButtonOptions`, `ToolbarTemplate`.
+- Évènements de pointeur : `itemHovering`, `itemContextMenu` et `headerContextMenu` (annuler ferme le menu du
+  navigateur).
 - Clavier : `Tab` entre et sort de la grille, les flèches parcourent les cellules, `Entrée`/`F2` agit, `Espace`
   sélectionne. Couleur du contour : `--transposed-table-focus-color`.
 - Tri : `allowSorting` (lignes déduites) ou `row.allowSorting`, ordre initial par `row.orderedBy`.

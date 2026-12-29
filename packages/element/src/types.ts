@@ -42,6 +42,19 @@ export interface EditCellTemplateProps extends CellTemplateProps {
   onValueChange: (value: unknown) => void;
 }
 
+export interface ToolbarButtonOptions {
+  caption: string;
+  onClick?: () => void;
+}
+
+export interface ToolbarOptions {
+  left?: ToolbarButtonOptions[];
+  center?: ToolbarButtonOptions[];
+  right?: ToolbarButtonOptions[];
+}
+
+export type ToolbarTemplate = (props: ToolbarOptions) => CellTemplateResult;
+
 export interface Row extends CoreRow {
   editionCellTemplate?: (props: EditCellTemplateProps) => CellTemplateResult;
   cellTemplate?: (props: CellTemplateProps) => CellTemplateResult;

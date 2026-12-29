@@ -6,6 +6,9 @@ export type {
   CheckBoxTemplateProps,
   EditCellTemplateProps,
   Row,
+  ToolbarButtonOptions,
+  ToolbarOptions,
+  ToolbarTemplate,
 } from './types.js';
 export type {
   ComparisonOptions,

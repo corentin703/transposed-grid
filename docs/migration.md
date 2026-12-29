@@ -4,7 +4,7 @@ Référence : l'ancien composant Stencil (`transposed-grid` 1.x, commit `97d8c06
 
 ## Pas encore disponible (jalon 2)
 
-Ne pas migrer si vous en dépendez : barre d'outils et redimensionnement,
+Ne pas migrer si vous en dépendez : redimensionnement,
 barre d'outils, redimensionnement des colonnes, et les évènements et méthodes associés.
 
 ## Changements cassants
@@ -19,7 +19,7 @@ barre d'outils, redimensionnement des colonnes, et les évènements et méthodes
 | Édition : `Échap` validait la saisie | `Échap` l'abandonne | rien |
 | Édition : toute valeur saisie devenait du texte | le type est conservé ; les objets exigent `editionCellTemplate` | ajuster le code qui lisait du texte |
 | `focus` d'un template d'édition : `focusInput()` | `focus` renvoyé par le template, appelé à l'ouverture | adapter les éditeurs personnalisés |
-| `editing.texts`, `confirmDelete` | sans effet tant que la barre d'outils n'existe pas | fournir ses propres boutons |
+| `editing.texts` écrasés par l'anglais ; `confirmDelete` | libellés respectés ; `confirmDelete` sans effet (pas de suppression) | rien |
 | Chaque contrôle d'une cellule était dans l'ordre de tabulation | la grille est une seule étape de tabulation ; `Entrée` ou `F2` atteint le contrôle | rien |
 | Éléments `item-cell`, `default-cell-template`… | non publiés | ne plus les cibler |
 | `data-data-field` sur chaque cellule | sur la ligne (`.grid_row`) ; la cellule garde `data-primary-key` | cibler `[data-data-field="x"] [data-primary-key="A"]` |

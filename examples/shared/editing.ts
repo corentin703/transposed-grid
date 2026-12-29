@@ -14,7 +14,7 @@ export const editing: EditingOptions = {
   onSave: (result: EditionResult) => announce(`${plural(result.updated.length)} saved`),
 };
 
-/** Plain buttons of the page: the grid has no toolbar yet. */
+/** For the headless adapters, which bring no toolbar: the web component has its own. */
 export function editingControls(actions: { save(): void; cancel(): void }) {
   const button = (textContent: string, onclick: () => void) =>
     Object.assign(document.createElement('button'), { type: 'button', textContent, onclick });
