@@ -10,7 +10,8 @@
   "scripts": {
     "build": "npm run build --workspaces",
     "lint": "eslint packages",
-    "test": "vitest run --passWithNoTests"
+    "typecheck": "tsc -p packages/core/tsconfig.spec.json",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

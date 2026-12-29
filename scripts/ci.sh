@@ -13,6 +13,8 @@ step "Packages: dependencies"
 npm ci --no-audit --no-fund
 step "Packages: build"
 npm run build
+step "Packages: types, tests included"
+npm run typecheck
 step "Packages: lint"
 npm run lint -- --max-warnings=0
 step "Packages: tests"
