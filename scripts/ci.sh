@@ -19,6 +19,8 @@ step "Packages: lint"
 npm run lint -- --max-warnings=0
 step "Packages: tests"
 npm test
+step "Examples: same browser scenario on vanilla, React and Angular"
+npm run e2e
 
 cd "$root/transposed-grid"
 step "Legacy grid: dependencies"

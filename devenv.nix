@@ -19,6 +19,10 @@
 
   # Le Chrome téléchargé par Puppeteer ne démarre pas sous NixOS.
   env.PUPPETEER_SKIP_DOWNLOAD = "1";
+  # Navigateurs du parcours e2e : @playwright/test doit être à la version de playwright-driver.
+  env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
+  env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
+  env.PLAYWRIGHT_VERSION = pkgs.playwright-driver.version;
   env.PUPPETEER_EXECUTABLE_PATH = lib.getExe pkgs.chromium;
 
   scripts.setup.exec = ''

@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "experimentalDecorators": true,
+    "paths": { "@transposed-grid/angular": ["../../packages/angular/dist/types/transposed-grid-angular.d.ts"] }
+  },
+  "angularCompilerOptions": { "strictTemplates": true },
+  "files": ["main.ts"],
+  "include": ["css.d.ts"]
+}

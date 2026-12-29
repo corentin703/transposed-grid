@@ -19,4 +19,10 @@ grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
   détecté : passer un nouvel objet.
 - `GridError` : `code` vaut `missing-primary-key`, `invalid-record-key`, `duplicate-record-key` ou
   `duplicate-data-field`. Une clé est une chaîne non vide ou un nombre fini ; `1` et `'1'` sont la même clé.
-- Types : `GridOptions`, `GridViewport`, `GridWindow`, `WindowRow`, `WindowColumn`, `Row`, `Group`.
+- Pour les moteurs de rendu : `viewportAttributes`, `canvasAttributes`, `rowAttributes`, `headerAttributes`,
+  `cellAttributes` (rôles ARIA, classes, géométrie), type `ElementAttributes`.
+- Entrée `@transposed-grid/core/dom` : `applyAttributes(element, attributs)` (conserve les classes et styles de la
+  page) et `observeViewport(element, grid)` (taille et défilement ; renvoie la fonction d'arrêt).
+- Types : `RecordKey`, `GridOptions`, `GridViewport`, `GridWindow`, `WindowRow` (union selon `kind` :
+  `FieldWindowRow`, `GroupWindowRow`), `WindowColumn`, `Row`, `Group`, `GroupToggledEvent`, `DimensionSettings`,
+  `RowDimensionSettings`, `ColumnDimensionSettings`, `TransposedGrid`.

@@ -233,3 +233,7 @@ devenv.local.yaml
 
 # Angular
 .angular/
+
+# Playwright
+test-results/
+playwright-report/

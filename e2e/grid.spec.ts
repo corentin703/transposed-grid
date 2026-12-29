@@ -1,0 +1,53 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const grid = (page: Page) => page.getByRole('grid');
+const cell = (page: Page, key: string, field: string) =>
+  page.locator(`[data-data-field="${field}"] [data-primary-key="${key}"]`);
+
+test.beforeEach(async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await expect(cell(page, 'P1', 'name')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('shows one column per item and one row per field', async ({ page }) => {
+  await expect(cell(page, 'P1', 'name')).toHaveText('Pump 1');
+  await expect(cell(page, 'P2', 'name')).toHaveText('Pump 2');
+  await expect(grid(page)).toHaveAttribute('aria-colcount', '10001');
+  // 201 fields and 10 group headers
+  await expect(grid(page)).toHaveAttribute('aria-rowcount', '211');
+});
+
+test('scrolls to the last item and field, keeping headers and pinned rows', async ({ page }) => {
+  await grid(page).evaluate((element) => element.scrollTo(element.scrollWidth, element.scrollHeight));
+
+  await expect(cell(page, 'P10000', 'f199')).toBeInViewport();
+  await expect(cell(page, 'P10000', 'name')).toBeInViewport();
+  await expect(page.getByRole('rowheader', { name: 'Field 199', exact: true })).toBeInViewport();
+});
+
+test('collapses a group from its header', async ({ page }) => {
+  const toggle = page.getByRole('button', { name: 'Group 1' });
+  await expect(cell(page, 'P1', 'f0')).toBeVisible();
+  await toggle.click();
+
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(cell(page, 'P1', 'f0')).toHaveCount(0);
+  await expect(grid(page)).toHaveAttribute('aria-rowcount', '191');
+});
+
+test('keeps at most 1000 cells in the document', async ({ page }) => {
+  await grid(page).evaluate((element) => element.scrollTo(700_000, 3000));
+  await expect(page.locator('[data-primary-key="P4670"]').first()).toBeAttached();
+
+  expect(await page.getByRole('gridcell').count()).toBeLessThanOrEqual(1000);
+});
+
+test('has no accessibility violation', async ({ page }) => {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+
+  expect(violations).toEqual([]);
+});

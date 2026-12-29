@@ -10,6 +10,6 @@ Référence : `BIBLE.md` §2 et §3. Une case = une tâche = un commit `J1-<id>:
 - [x] J1-T4 : web component — preuve : `packages/element/src/element.ts`, `element.spec.ts`
 - [x] J1-T5 : adaptateur React — preuve : `packages/react/src/use-transposed-grid.ts`, `use-transposed-grid.spec.tsx`
 - [x] J1-T6 : adaptateur Angular — preuve : `packages/angular/src/directives.ts`, `inject-transposed-grid.spec.ts`
-- [ ] J1-T7 : exemples et parcours commun
+- [x] J1-T7 : exemples et parcours commun — preuve : `e2e/grid.spec.ts`, `examples/`, `scripts/ci.sh`
 
 Détail : `docs/superpowers/plans/2026-12-29-j1-virtualized-read-grid.md`. Suite : `plans/jalon-2.md`, `plans/jalon-3.md`.

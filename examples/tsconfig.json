@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "jsx": "react-jsx", "types": ["node"] },
+  "include": ["shared", "vanilla", "react", "angular/css.d.ts", "../e2e", "../playwright.config.ts"]
+}

@@ -1,5 +1,5 @@
 import angular from '@analogjs/vite-plugin-angular';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 // Its own config: Angular's signal inputs need its compiler, applied to this package only.

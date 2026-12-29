@@ -1,0 +1,4 @@
+body { margin: 0; font-family: system-ui, sans-serif; color: #222; }
+main { padding: 0 1rem; }
+h1 { font-size: 1.25rem; margin: 0; padding: 1rem 0; }
+.pumps { height: calc(100vh - 5rem); border: 1px solid #c7c7c7; }
