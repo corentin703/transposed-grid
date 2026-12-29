@@ -74,12 +74,24 @@ function comparisonState<T>(row: WindowRow, column: WindowColumn<T>): 'reference
   return sameValue(read(column.item), read(row.referenceItem)) ? undefined : 'different';
 }
 
+/** Attributes of the input editing a cell. */
+export function editorAttributes<T>(row: WindowRow, column: WindowColumn<T>) {
+  return {
+    className: 'cell_editor',
+    'aria-label': `${row.caption} of ${column.key}`,
+    'aria-invalid': column.editing?.error ? 'true' : undefined,
+    'aria-description': column.editing?.error,
+  };
+}
+
 export function cellAttributes<T>(row: WindowRow, column: WindowColumn<T>, striped = true): ElementAttributes {
   const comparison = comparisonState(row, column);
   const classes = ['cell', row.kind === 'selection' ? 'cell_selection' : 'cell_record'];
   if (column.selected) classes.push('cell-selected');
   else if (striped && column.index % 2 !== 0) classes.push('cell-striped');
   if (comparison) classes.push(`cell-${comparison}`);
+  if (row.kind === 'field' && column.draft && Object.hasOwn(column.draft, row.dataField)) classes.push('cell-updated');
+  if (row.kind === 'field' && column.editing?.dataField === row.dataField) classes.push('cell-editing');
 
   return {
     role: 'gridcell',

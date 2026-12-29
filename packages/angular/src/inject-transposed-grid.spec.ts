@@ -37,7 +37,13 @@ const many: Pump[] = Array.from({ length: 100 }, (_, i) => ({ ref: `P${i}`, name
             </div>
             @if (row.kind === 'field') {
               @for (column of grid.visibleColumns(); track column.key) {
-                <div [tgCell]="column">{{ column.item.name }}</div>
+                <div [tgCell]="column">
+                  @if (column.editing?.dataField === row.dataField) {
+                    <input tgEditor />
+                  } @else {
+                    {{ column.item.name }}
+                  }
+                </div>
               }
             }
           </div>
@@ -52,12 +58,14 @@ class Grid {
   readonly striped = input(true);
   readonly sortable = input(false);
   readonly selecting = input(false);
+  readonly editable = input(false);
   protected readonly grid = injectTransposedGrid<Pump>(() => ({
     rows: [{ dataField: 'name', caption: 'Name', group: this.grouped() ? 'g' : undefined, allowSorting: this.sortable() }],
     groups: [{ name: 'g', caption: 'General', collapsed: false }],
     items: this.pumps(),
     primaryKey: 'ref',
     striped: this.striped(),
+    editing: { allowUpdating: this.editable() },
     selection: this.selecting() ? { mode: 'multiple' as const } : undefined,
   }));
 }
@@ -143,5 +151,20 @@ describe('injectTransposedGrid', () => {
     await fixture.whenStable();
 
     expect(cell().getAttribute('aria-selected')).toBe('true');
+  });
+  it('edits a cell', async () => {
+    const { fixture, host, cells } = await mount(many.slice(0, 1));
+    fixture.componentRef.setInput('editable', true);
+    await fixture.whenStable();
+    host.querySelector<HTMLElement>('[role="gridcell"]')!.click();
+    await fixture.whenStable();
+    const input = host.querySelector('input')!;
+    expect(input.value).toBe('Pump 0');
+    input.value = 'New';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    await fixture.whenStable();
+
+    expect(cells()).toEqual(['New']);
   });
 });

@@ -2,6 +2,7 @@ import {
   canvasAttributes,
   cellAttributes,
   createTransposedGrid,
+  editorAttributes,
   headerAttributes,
   rowAttributes,
   viewportAttributes,
@@ -10,13 +11,15 @@ import {
   type WindowColumn,
   type WindowRow,
 } from '@transposed-grid/core';
-import { isControl, observeViewport } from '@transposed-grid/core/dom';
+import { fillEditor, handleEditorKey, isControl, observeViewport, readEditor } from '@transposed-grid/core/dom';
 import {
   useCallback,
   useEffect,
   useState,
   useSyncExternalStore,
   type HTMLAttributes,
+  type ComponentPropsWithRef,
+  type KeyboardEvent,
   type MouseEvent,
 } from 'react';
 
@@ -57,16 +60,30 @@ export function useTransposedGrid<T extends object>(options: UseTransposedGridOp
     toggleSort: grid.toggleSort,
     toggleSelection: grid.toggleSelection,
     selectAll: grid.selectAll,
+    startEdit: grid.startEdit,
+    saveEdit: grid.saveEdit,
+    cancelEdit: grid.cancelEdit,
+    getChanges: grid.getChanges,
+    editorProps: (row: WindowRow, column: WindowColumn<T>): ComponentPropsWithRef<'input'> & { key: number } => ({
+      ...(editorAttributes(row, column) as ComponentPropsWithRef<'input'>),
+      key: column.editing?.revision ?? 0,
+      type: column.editing?.type,
+      ref: (input: HTMLInputElement | null) => {
+        if (input && column.editing) fillEditor(input, column.editing);
+      },
+      onInput: (event) => grid.setEditValue(readEditor(event.currentTarget)),
+      onKeyDown: (event: KeyboardEvent) => handleEditorKey(event.nativeEvent, grid),
+    }),
     viewportProps: () => ({ ...toProps(viewportAttributes(window)), ref: setViewport }),
     canvasProps: () => toProps(canvasAttributes(window)),
     rowProps: (row: WindowRow) => toProps(rowAttributes(window, row)),
     headerProps: (row: WindowRow) => toProps(headerAttributes(window, row)),
     cellProps: (row: WindowRow, column: WindowColumn<T>): GridElementProps => {
       const props = toProps(cellAttributes(row, column, options.striped ?? true));
-      if (column.selected === undefined) return props;
+      if (column.selected === undefined && !options.editing) return props;
 
       const activate = (action: 'click' | 'doubleClick') => (event: MouseEvent) => {
-        if (!isControl(event.target, event.currentTarget)) grid.activate(column.key, action);
+        if (!isControl(event.target, event.currentTarget)) grid.activate(column.key, action, row.dataField);
       };
       return { ...props, onClick: activate('click'), onDoubleClick: activate('doubleClick') };
     },

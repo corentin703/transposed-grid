@@ -3,6 +3,12 @@ import {
   canvasAttributes,
   cellAttributes,
   createTransposedGrid,
+  editorAttributes,
+  type CellEdit,
+  type EditingOptions,
+  type EditionCancelEvent,
+  type EditionResult,
+  type EditionValidationEvent,
   headerAttributes,
   rowAttributes,
   viewportAttributes,
@@ -21,7 +27,7 @@ import {
   type WindowColumn,
   type WindowRow,
 } from '@transposed-grid/core';
-import { isControl, observeViewport } from '@transposed-grid/core/dom';
+import { fillEditor, handleEditorKey, isControl, observeViewport, readEditor } from '@transposed-grid/core/dom';
 import type { CheckBoxTemplate, Row } from '../../types.js';
 import { CellTemplates, type TemplatedCell } from './cell-templates';
 
@@ -65,6 +71,8 @@ export class TransposedGridComponent {
   @Prop() allowSorting?: boolean;
   /** Marks what differs from a reference item. */
   @Prop() comparison?: ComparisonOptions;
+  /** What can be edited, and how. */
+  @Prop() editing?: EditingOptions;
   /** Adds a row of checkboxes on top. */
   @Prop() selection?: SelectionOptions;
   /** Draws the checkboxes instead of the native ones. */
@@ -89,6 +97,15 @@ export class TransposedGridComponent {
   @Event() itemDoubleClick!: EventEmitter<ItemEvent>;
   /** Cancel it to keep the selection as it was. */
   @Event() itemSelectionChange!: EventEmitter<SelectionState>;
+
+  /** A first change is pending. */
+  @Event() editionStarted!: EventEmitter<EditionResult>;
+  /** Set `detail.isValid` to false to refuse a value, `detail.message` to say why. */
+  @Event() editionValidation!: EventEmitter<EditionValidationEvent>;
+  @Event() editionEnded!: EventEmitter<EditionResult>;
+  @Event() save!: EventEmitter<EditionResult>;
+  /** Cancel it to keep the pending changes. */
+  @Event() cancel!: EventEmitter<EditionCancelEvent>;
 
   /** Bumped when the visible part of the grid changes, to render again. */
   @State() revision = 0;
@@ -138,6 +155,48 @@ export class TransposedGridComponent {
     });
   }
 
+  /** Saves the pending changes. False when the value being typed is refused. */
+  @Method()
+  saveEdit(): Promise<boolean> {
+    return Promise.resolve(this.grid?.saveEdit() ?? false);
+  }
+
+  /** Drops the pending changes. */
+  @Method()
+  cancelEdit(): Promise<void> {
+    this.grid?.cancelEdit();
+    return Promise.resolve();
+  }
+
+  private editingOptions(): EditingOptions | undefined {
+    const own = this.editing;
+    return (
+      own && {
+        ...own,
+        onValidate: (event) => {
+          own.onValidate?.(event);
+          this.editionValidation.emit(event);
+        },
+        onStart: (result) => {
+          own.onStart?.(result);
+          this.editionStarted.emit(result);
+        },
+        onEnd: (result) => {
+          own.onEnd?.(result);
+          this.editionEnded.emit(result);
+        },
+        onSave: (result) => {
+          own.onSave?.(result);
+          this.save.emit(result);
+        },
+        onCancel: (event) => {
+          own.onCancel?.(event);
+          if (this.cancel.emit(event).defaultPrevented) event.cancelEdit = false;
+        },
+      }
+    );
+  }
+
   private applyOptions() {
     if (!this.primaryKey && !this.items?.length) return;
     const options = {
@@ -148,6 +207,7 @@ export class TransposedGridComponent {
       fixedGroups: this.fixedGroups,
       allowSorting: this.allowSorting,
       comparison: this.comparison,
+      editing: this.editingOptions(),
       selection: this.selection && {
         ...this.selection,
         onSelectionChange: (event: SelectionState & { canceled?: boolean }) => {
@@ -348,7 +408,51 @@ export class TransposedGridComponent {
     // A checkbox is not the item: it reports through the selection event alone.
     if (row.kind === 'selection' && inControl) return;
     const emitter = action === 'click' ? this.itemClick : this.itemDoubleClick;
-    if (!emitter.emit(detail).defaultPrevented && !inControl) this.grid?.activate(column.key, action);
+    if (!emitter.emit(detail).defaultPrevented && !inControl) this.grid?.activate(column.key, action, row.dataField);
+  }
+
+  private renderEditor(
+    row: FieldWindowRow,
+    column: WindowColumn<Item>,
+    edit: CellEdit,
+    source: Row | undefined,
+    group: Group | undefined,
+  ) {
+    const error = edit.error && (
+      <span key="error" class="cell_error" role="alert">
+        {edit.error}
+      </span>
+    );
+    const template = source?.editionCellTemplate;
+    if (source && template) {
+      const props = {
+        value: column.item[row.dataField],
+        originalValue: column.original[row.dataField],
+        data: column.original,
+        row: source,
+        group,
+        primaryKey: this.primaryKey ?? '',
+        onValueChange: (value: unknown) => this.grid?.setEditValue(value),
+        state: `edit:${edit.revision}`,
+        editor: true,
+      };
+      const index = this.templated.push({ template, props }) - 1;
+      return [<span key={`editor:${edit.dataField}`} data-template={index} />, error];
+    }
+
+    return [
+      <input
+        key={`editor:${edit.dataField}:${edit.revision}`}
+        {...toProps(editorAttributes(row, column))}
+        type={edit.type}
+        ref={(input) => {
+          if (input) fillEditor(input, edit);
+        }}
+        onInput={(event) => this.grid?.setEditValue(readEditor(event.target as HTMLInputElement))}
+        onKeyDown={(event) => this.grid && handleEditorKey(event, this.grid)}
+      />,
+      error,
+    ];
   }
 
   private renderCells(window: GridWindow<Item>, row: FieldWindowRow) {
@@ -359,6 +463,13 @@ export class TransposedGridComponent {
     return window.columns.map((column) => {
       const attributes = this.cellProps(row, column);
       const value = column.item[row.dataField];
+      if (column.editing?.dataField === row.dataField) {
+        return (
+          <div key={column.key} {...attributes}>
+            {this.renderEditor(row, column, column.editing, source, group)}
+          </div>
+        );
+      }
       if (!source || !template) {
         // Values are rendered as text nodes: data is never interpreted as markup.
         return (
@@ -370,7 +481,7 @@ export class TransposedGridComponent {
 
       const props = {
         value,
-        originalValue: value,
+        originalValue: column.original[row.dataField],
         data: column.item,
         row: source,
         group,

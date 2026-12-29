@@ -31,6 +31,14 @@ grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
   retirés quittent la sélection. Types `SelectionOptions`, `SelectionState`, `SelectionEvent`, `SelectionMode`,
   `SelectAction`, `SelectionStatus`, `SelectionWindowRow`. `isControl` (`core/dom`) reconnaît un clic sur un
   contrôle placé dans une cellule.
+- Édition : `editing: { allowUpdating, startEditAction?, optionRowName?, onValidate?, onStart?, onEnd?, onSave?,
+  onCancel? }`, droits affinés par `row.editing` puis `item[optionRowName]`. Les items fournis ne sont jamais
+  modifiés ; les colonnes portent `item` (avec les changements), `original`, `draft` et `editing`. Méthodes
+  `startEdit`, `setEditValue`, `commitEdit`, `revertEdit`, `undoEdit`, `editNext`, `getChanges`, `saveEdit`,
+  `cancelEdit`. `editorAttributes` et, dans `core/dom`, `fillEditor`, `readEditor`, `handleEditorKey` branchent un
+  champ (type `EditorActions`). Types `EditingOptions`, `StartEditAction`, `EditorType`, `CellEdit`, `EditEvent`,
+  `EditionResult`, `EditionValidationEvent`, `EditionCancelEvent`. Après enregistrement, les valeurs restent
+  affichées jusqu'à ce que l'application fournisse un nouveau tableau d'items.
 - `GridError` : `code` vaut `missing-primary-key`, `invalid-record-key`, `duplicate-record-key` ou
   `duplicate-data-field`. Une clé est une chaîne non vide ou un nombre fini ; `1` et `'1'` sont la même clé.
 - Pour les moteurs de rendu : `viewportAttributes`, `canvasAttributes`, `rowAttributes`, `headerAttributes`,

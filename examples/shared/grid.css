@@ -25,6 +25,11 @@
   box-shadow: inset 3px 0 0 var(--transposed-table-difference-color, #8a5300);
   font-weight: 600;
 }
+.cell.cell-updated { background: var(--transposed-table-cell-updated-bg, #d7efec); color: var(--transposed-table-cell-updated-color, inherit); }
+.cell.cell-editing { overflow: visible; z-index: 1; }
+.cell_editor:not([type='checkbox']) { box-sizing: border-box; width: 100%; font: inherit; }
+.cell_editor[aria-invalid] { outline: 2px solid #b3261e; }
+.cell_error { position: absolute; top: 100%; left: 0; padding: 2px 8px; color: #fff; background: #b3261e; white-space: nowrap; }
 .group, .group_header { color: #fff; background: var(--transposed-table-group-bg, #455a64); }
 .group_header button { all: unset; display: block; width: 100%; cursor: pointer; }
 .cell_header button { all: unset; display: block; width: 100%; cursor: pointer; }

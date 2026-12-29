@@ -1,5 +1,5 @@
 /** Fictitious, reproducible data: no random, no real-world source. */
-export type Pump = { ref: string; name: string } & Record<string, string | number>;
+export type Pump = { ref: string; name: string } & Record<string, string | number | boolean>;
 
 const FIELDS = 200;
 const PER_GROUP = 20;

@@ -8,6 +8,8 @@ export interface TemplatedCell {
     data?: unknown;
     /** Anything else shown: the cell is built again when it changes. */
     state?: string;
+    /** An editor: its `focus` is called once mounted. */
+    editor?: boolean;
   };
 }
 
@@ -66,6 +68,7 @@ export class CellTemplates {
       entry.destructor = result.destructor;
       // Every object has a `constructor`: only the one the template wrote counts.
       if (Object.prototype.hasOwnProperty.call(result, 'constructor')) safely(() => result.constructor?.(host));
+      if (props.editor) safely(() => result.focus?.());
     }
   }
 

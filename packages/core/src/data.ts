@@ -15,8 +15,13 @@ export function readKeys<T extends object>(items: readonly T[], primaryKey: stri
   });
 }
 
-export function readRows(rows: readonly Row[] | undefined, firstItem: object | undefined): readonly Row[] {
-  const all: readonly Row[] = rows ?? Object.keys(firstItem ?? {}).map((dataField) => ({ dataField }));
+export function readRows(
+  rows: readonly Row[] | undefined,
+  firstItem: object | undefined,
+  hidden?: string,
+): readonly Row[] {
+  const inferred = Object.keys(firstItem ?? {}).filter((dataField) => dataField !== hidden);
+  const all: readonly Row[] = rows ?? inferred.map((dataField) => ({ dataField }));
   const seen = new Set<string>();
   for (const { dataField } of all) {
     if (seen.has(dataField)) throw new GridError('duplicate-data-field', `Duplicate dataField: ${dataField}`);

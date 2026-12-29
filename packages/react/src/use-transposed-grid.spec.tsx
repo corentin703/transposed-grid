@@ -34,7 +34,11 @@ function Grid(options: UseTransposedGridOptions<Pump>) {
             {row.kind === 'field' &&
               grid.visibleColumns.map((column) => (
                 <div key={column.key} {...grid.cellProps(row, column)}>
-                  {column.item[row.dataField as keyof Pump]}
+                  {column.editing?.dataField === row.dataField ? (
+                    <input {...grid.editorProps(row, column)} />
+                  ) : (
+                    column.item[row.dataField as keyof Pump]
+                  )}
                 </div>
               ))}
           </div>
@@ -139,5 +143,18 @@ describe('useTransposedGrid', () => {
     cell().append(button);
     act(() => button.click());
     expect(cell().getAttribute('aria-selected')).toBe('true');
+  });
+  it('edits a cell', () => {
+    const { container } = render(
+      <Grid rows={[{ dataField: 'name' }]} items={many.slice(0, 1)} primaryKey="ref" editing={{ allowUpdating: true }} />,
+    );
+    act(() => container.querySelector<HTMLElement>('[role="gridcell"]')!.click());
+    const input = container.querySelector('input')!;
+    expect(document.activeElement).toBe(input);
+    fireEvent.input(input, { target: { value: 'New' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(cells(container)).toEqual(['New']);
+    expect(container.querySelector('[role="gridcell"]')!.classList).toContain('cell-updated');
   });
 });

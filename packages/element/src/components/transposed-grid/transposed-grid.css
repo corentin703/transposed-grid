@@ -81,6 +81,36 @@ transposed-grid .cell_record.cell-different {
   font-weight: 600;
 }
 
+transposed-grid .cell.cell-updated {
+  background: var(--transposed-table-cell-updated-bg, #d7efec);
+  color: var(--transposed-table-cell-updated-color, inherit);
+}
+
+transposed-grid .cell.cell-editing {
+  overflow: visible;
+  z-index: 1;
+}
+
+transposed-grid .cell_editor:not([type='checkbox']) {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+}
+
+transposed-grid .cell_editor[aria-invalid] {
+  outline: 2px solid #b3261e;
+}
+
+transposed-grid .cell_error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  padding: 2px 8px;
+  color: #fff;
+  background: #b3261e;
+  white-space: nowrap;
+}
+
 transposed-grid .group,
 transposed-grid .group_header {
   color: var(--transposed-table-group-color, #fff);

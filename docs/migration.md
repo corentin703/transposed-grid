@@ -4,7 +4,7 @@ Référence : l'ancien composant Stencil (`transposed-grid` 1.x, commit `97d8c06
 
 ## Pas encore disponible (jalon 2)
 
-Ne pas migrer si vous en dépendez : édition et ses templates,
+Ne pas migrer si vous en dépendez : barre d'outils et redimensionnement,
 barre d'outils, redimensionnement des colonnes, et les évènements et méthodes associés.
 
 ## Changements cassants
@@ -16,6 +16,10 @@ barre d'outils, redimensionnement des colonnes, et les évènements et méthodes
 | Hauteur libre sans `height` | 400 px par défaut | définir `height` ou une hauteur CSS |
 | Structure `table` / `tr` / `td` | éléments `div` avec rôles ARIA | revoir les sélecteurs CSS qui en dépendent |
 | Tri : valeurs vides mêlées aux autres, objets non triés | vides à la fin, dates triées, texte en ordre naturel (« P2 » avant « P10 ») | rien, sauf si vous comptiez sur l'ancien ordre |
+| Édition : `Échap` validait la saisie | `Échap` l'abandonne | rien |
+| Édition : toute valeur saisie devenait du texte | le type est conservé ; les objets exigent `editionCellTemplate` | ajuster le code qui lisait du texte |
+| `focus` d'un template d'édition : `focusInput()` | `focus` renvoyé par le template, appelé à l'ouverture | adapter les éditeurs personnalisés |
+| `editing.texts`, `confirmDelete` | sans effet tant que la barre d'outils n'existe pas | fournir ses propres boutons |
 | Éléments `item-cell`, `default-cell-template`… | non publiés | ne plus les cibler |
 | `data-data-field` sur chaque cellule | sur la ligne (`.grid_row`) ; la cellule garde `data-primary-key` | cibler `[data-data-field="x"] [data-primary-key="A"]` |
 | Dates affichées avec `toUTCString()` | `String(date)`, donc en heure locale | passer une chaîne déjà formatée |
@@ -26,6 +30,6 @@ Le rendu est asynchrone : attendre `redraw()` ou l'évènement `contentRendered`
 stricte, fournir un nonce (voir `packages/element/README.md`).
 
 Les attributs `primary-key`, `height`, `striped` et `table-class` restent acceptés. Les variables
-`--transposed-table-*` des fonctions présentes sont lues ; celles des cellules modifiées reviendront au jalon 2.
+`--transposed-table-*` des fonctions présentes sont lues ; celles des fonctions absentes reviendront avec elles.
 
 Une donnée invalide ne lève plus d'exception dans la page : elle est signalée par `console.error`.

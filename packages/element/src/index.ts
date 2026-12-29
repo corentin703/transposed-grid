@@ -1,8 +1,19 @@
 export type { Components, JSX } from './components.js';
-export type { CellTemplateProps, CellTemplateResult, CheckBoxTemplate, CheckBoxTemplateProps, Row } from './types.js';
+export type {
+  CellTemplateProps,
+  CellTemplateResult,
+  CheckBoxTemplate,
+  CheckBoxTemplateProps,
+  EditCellTemplateProps,
+  Row,
+} from './types.js';
 export type {
   ComparisonOptions,
   DimensionSettings,
+  EditingOptions,
+  EditionCancelEvent,
+  EditionResult,
+  EditionValidationEvent,
   Group,
   GroupToggledEvent,
   SelectionOptions,

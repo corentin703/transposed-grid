@@ -127,6 +127,31 @@ test('selects items and compares only those', async ({ page }) => {
   await expect(page.getByRole('grid')).toHaveAttribute('aria-colcount', '2');
 });
 
+test('edits values, refuses a wrong one, then saves', async ({ page }) => {
+  await page.goto('/?demo=editing');
+  await cell(page, 'P1', 'power').click();
+  const power = page.getByRole('spinbutton', { name: 'Power (kW) of P1' });
+  await power.fill('-1');
+  await expect(page.getByRole('alert')).toHaveText('Power must be positive');
+  await power.press('Enter');
+  await expect(power).toBeVisible();
+
+  await power.fill('22');
+  await power.press('Tab');
+  const flow = page.getByRole('spinbutton', { name: 'Flow (m³/h) of P1' });
+  await expect(flow).toBeFocused();
+  await flow.fill('999');
+  await flow.press('Escape');
+  await expect(cell(page, 'P1', 'flow')).toHaveText('120');
+  await expect(cell(page, 'P1', 'power')).toHaveClass(/cell-updated/);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status')).toHaveText('1 item saved');
+  await expect(cell(page, 'P1', 'power')).toHaveText('22');
+  await expect(cell(page, 'P1', 'power')).not.toHaveClass(/cell-updated/);
+});
+
 test('keeps the keyboard in place while scrolling', async ({ page }) => {
   const toggle = page.getByRole('button', { name: 'Group 1' });
   await toggle.focus();

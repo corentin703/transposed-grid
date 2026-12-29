@@ -21,7 +21,7 @@ export type CellTemplateResult =
       constructor?: (cell: HTMLElement) => void;
       /** Called when the cell leaves the screen or is built again. */
       destructor?: () => void;
-      /** Reserved for edition. */
+      /** Called once an editor is in its cell. */
       focus?: () => void;
     };
 
@@ -37,6 +37,12 @@ export interface CheckBoxTemplateProps {
 
 export type CheckBoxTemplate = (props: CheckBoxTemplateProps) => CellTemplateResult;
 
+/** What an edition template receives. */
+export interface EditCellTemplateProps extends CellTemplateProps {
+  onValueChange: (value: unknown) => void;
+}
+
 export interface Row extends CoreRow {
+  editionCellTemplate?: (props: EditCellTemplateProps) => CellTemplateResult;
   cellTemplate?: (props: CellTemplateProps) => CellTemplateResult;
 }

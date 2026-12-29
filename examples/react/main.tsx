@@ -1,8 +1,10 @@
+import type { EditingOptions } from '@transposed-grid/core';
 import { useTransposedGrid } from '@transposed-grid/react';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getComparison, selection, shownItems, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
+import { editing, editingControls } from '../shared/editing';
 import '../shared/grid.css';
 import { announce, mountNavigation } from '../shared/navigation';
 import '../shared/page.css';
@@ -29,7 +31,7 @@ function CellContent({ field, pump }: { field: string; pump: Pump }) {
         </button>
       );
     default:
-      return <>{value}</>;
+      return <>{String(value ?? '')}</>;
   }
 }
 
@@ -42,9 +44,17 @@ function PumpComparison() {
     fixedGroups: demo.fixedGroups,
     items,
     selection: demo.compares ? selection : undefined,
+    editing: demo.edits ? (editing as EditingOptions<Pump>) : undefined,
     comparison: demo.compares ? comparison : undefined,
     primaryKey: 'ref',
   });
+  const { saveEdit, cancelEdit } = grid;
+  useEffect(() => {
+    if (!demo.edits) return;
+    const controls = editingControls({ save: () => void saveEdit(), cancel: cancelEdit });
+    document.querySelector('h1')?.after(controls);
+    return () => controls.remove();
+  }, [saveEdit, cancelEdit]);
   const viewport = grid.viewportProps();
 
   return (
@@ -80,7 +90,18 @@ function PumpComparison() {
             {row.kind === 'field' &&
               grid.visibleColumns.map((column) => (
                 <div key={column.key} {...grid.cellProps(row, column)}>
-                  <CellContent field={row.dataField} pump={column.item} />
+                  {column.editing?.dataField === row.dataField ? (
+                    <>
+                      <input {...grid.editorProps(row, column)} />
+                      {column.editing.error && (
+                        <span className="cell_error" role="alert">
+                          {column.editing.error}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <CellContent field={row.dataField} pump={column.item} />
+                  )}
                 </div>
               ))}
             {row.kind === 'selection' &&

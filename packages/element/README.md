@@ -26,6 +26,10 @@ grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
   `checkboxOnly`. `checkboxTemplate` (types `CheckBoxTemplate`, `CheckBoxTemplateProps`) dessine vos cases ;
   variables `--transposed-table-selected-bg` et `-color`. Types `SelectionOptions`, `SelectionState`.
   Évènements `itemSelectionChange` (annulable), `itemClick` (annulable : empêche la sélection), `itemDoubleClick`.
+- Édition : `grid.editing = { allowUpdating: true }` ; `Entrée`, `Échap`, `Tab`, `Ctrl+Z`. Éditeur propre à une
+  ligne : `editionCellTemplate` (type `EditCellTemplateProps`). Méthodes `saveEdit()`, `cancelEdit()` ;
+  évènements `editionStarted`, `editionValidation`, `editionEnded`, `save`, `cancel` (annulable). Types
+  `EditingOptions`, `EditionResult`, `EditionValidationEvent`, `EditionCancelEvent`.
 - Tri : `allowSorting` (lignes déduites) ou `row.allowSorting`, ordre initial par `row.orderedBy`.
 - Évènements : `groupToggled` (annulable), `headerClick` (annulable : empêche le tri), `contentRendered`. Méthode : `redraw()`.
 - Le rendu est asynchrone : `await grid.redraw()` avant de lire le DOM.

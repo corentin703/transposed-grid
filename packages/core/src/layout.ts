@@ -23,8 +23,11 @@ export interface LayoutInput<T extends object> {
   keys: readonly RecordKey[];
   viewport: GridViewport;
   isCollapsed: (group: Group) => boolean;
-  items: readonly T[];
   keptRow?: string;
+  /** Row and position of the item being edited: rendered wherever the scroll is. */
+  edited?: { row: string; column: number };
+  /** The item shown at a position, with its pending changes. */
+  column: (index: number) => Omit<WindowColumn<T>, 'key' | 'left' | 'width' | 'index' | 'selected'>;
   sort?: { dataField: string; order: SortOrder };
   isSortable: (row: Row) => boolean;
   reference?: { key: RecordKey; item: T };
@@ -39,7 +42,7 @@ type PlacedRow = Unplaced<WindowRow>;
 const clamp = (value: number, min = 0, max = Infinity) => Math.min(Math.max(value, min), max);
 
 export function computeWindow<T extends object>(input: LayoutInput<T>): GridWindow<T> {
-  const { options, items, rows, keys, viewport, isCollapsed, keptRow, sort, isSortable, reference, differing, selection } = input;
+  const { options, rows, keys, viewport, isCollapsed, keptRow, sort, isSortable, reference, differing, selection, edited, column } = input;
   const { defaultDimensions = {}, headerDimensions = {} } = options;
   const headerWidth = clamp(
     headerDimensions.initialPixelWidth ?? DEFAULT_HEADER_WIDTH,
@@ -137,10 +140,15 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
   const columnEnd = Math.min(keys.length, Math.ceil((scrollLeft + dataWidth) / columnWidth) + OVERSCAN);
 
   const columns: WindowColumn<T>[] = [];
-  for (let index = columnStart; index < columnEnd; index++) {
+  const positions = Array.from({ length: Math.max(0, columnEnd - columnStart) }, (_, at) => columnStart + at);
+  if (edited && edited.column >= 0) {
+    if (edited.column < columnStart) positions.unshift(edited.column);
+    if (edited.column >= columnEnd) positions.push(edited.column);
+  }
+  for (const index of positions) {
     columns.push({
       key: keys[index] as RecordKey,
-      item: items[index] as T,
+      ...column(index),
       left: headerWidth + index * columnWidth,
       width: columnWidth,
       index,
@@ -149,10 +157,13 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
   }
 
   const visible = scrolling.slice(rowStart, rowEnd);
-  const kept = scrolling.findIndex((row) => row.id === keptRow);
-  // Added at its own end of the window, so that rows stay in order.
-  if (kept !== -1 && kept < rowStart) visible.unshift(scrolling[kept] as WindowRow);
-  if (kept >= rowEnd) visible.push(scrolling[kept] as WindowRow);
+  // Added at their own end of the window, so that rows stay in order.
+  const outside = [...new Set([keptRow, edited?.row])]
+    .map((id) => scrolling.findIndex((row) => row.id === id))
+    .filter((at) => at !== -1 && (at < rowStart || at >= rowEnd))
+    .sort((a, b) => a - b);
+  visible.unshift(...outside.filter((at) => at < rowStart).map((at) => scrolling[at] as WindowRow));
+  visible.push(...outside.filter((at) => at >= rowEnd).map((at) => scrolling[at] as WindowRow));
 
   return { rows: [...pinned, ...visible], columns, ...empty };
 }

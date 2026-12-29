@@ -1,6 +1,7 @@
 import { defineCustomElements, type Components, type Row } from '@transposed-grid/element';
 import { getComparison, select, shownItems, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
+import { editing, editingControls } from '../shared/editing';
 import { announce, mountNavigation } from '../shared/navigation';
 import '../shared/page.css';
 
@@ -33,6 +34,11 @@ grid.rows = demo.rows.map((row) => ({ ...row, cellTemplate: templates[row.dataFi
 grid.groups = demo.groups;
 grid.fixedGroups = demo.fixedGroups;
 const items = demo.makeItems();
+if (demo.edits) {
+  grid.editing = editing;
+  const controls = editingControls({ save: () => void grid.saveEdit(), cancel: () => void grid.cancelEdit() });
+  document.querySelector('h1')?.after(controls);
+}
 grid.items = items;
 if (demo.compares) {
   grid.comparison = getComparison();

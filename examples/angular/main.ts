@@ -1,8 +1,10 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
+import type { EditingOptions } from '@transposed-grid/core';
 import { injectTransposedGrid, TransposedGridDirectives } from '@transposed-grid/angular';
 import { getComparison, selection, shownItems, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
+import { editing, editingControls } from '../shared/editing';
 import '../shared/grid.css';
 import { announce, mountNavigation } from '../shared/navigation';
 import '../shared/page.css';
@@ -57,6 +59,12 @@ const pumps = demo.makeItems();
               @for (column of grid.visibleColumns(); track column.key) {
                 <div [tgCell]="column">
                   <!-- The adapter is headless: a cell holds whatever you write. -->
+                  @if (column.editing?.dataField === row.dataField) {
+                    <input tgEditor />
+                    @if (column.editing?.error; as error) {
+                      <span class="cell_error" role="alert">{{ error }}</span>
+                    }
+                  } @else {
                   @switch (row.dataField) {
                     @case ('photo') {
                       <img class="photo" [src]="column.item['photo']" [alt]="'Drawing of ' + column.item.name" />
@@ -73,6 +81,7 @@ const pumps = demo.makeItems();
                     @default {
                       {{ column.item[row.dataField] }}
                     }
+                  }
                   }
                 </div>
               }
@@ -93,11 +102,16 @@ class PumpComparison {
     fixedGroups: demo.fixedGroups,
     items: this.items(),
     selection: demo.compares ? selection : undefined,
+    editing: demo.edits ? (editing as EditingOptions<Pump>) : undefined,
     comparison: demo.compares ? this.comparison() : undefined,
     primaryKey: 'ref',
   }));
 
   constructor() {
+    if (demo.edits) {
+      const controls = editingControls({ save: () => this.grid.saveEdit(), cancel: () => this.grid.cancelEdit() });
+      document.querySelector('h1')?.after(controls);
+    }
     subscribeComparison(() => {
       this.comparison.set(getComparison());
       this.items.set(shownItems(pumps));

@@ -1,5 +1,6 @@
 import { differingFields } from './comparison.js';
 import { readKeys, readRows } from './data.js';
+import { createEditing } from './editing.js';
 import { sameWindow } from './equal.js';
 import { computeWindow } from './layout.js';
 import { describeSelection, keepSelectable } from './selection.js';
@@ -22,7 +23,7 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
   let items: readonly T[] = [...initial.items];
   let keptRow: string | undefined;
   let keys: RecordKey[] = readKeys(initial.items, initial.primaryKey);
-  let rows: readonly Row[] = readRows(initial.rows, initial.items[0]);
+  let rows: readonly Row[] = readRows(initial.rows, initial.items[0], initial.editing?.optionRowName);
   let viewport: GridViewport = { scrollLeft: 0, scrollTop: 0, width: 0, height: 0 };
   // A toggle holds for as long as the options keep the collapsed value it was made from.
   const toggles = new Map<string, { from: boolean; collapsed: boolean }>();
@@ -62,11 +63,18 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
   };
 
   // Reading every value is only worth it when the items, the fields or the reference change.
-  let differences: { items: readonly T[]; fields: string; reference: T; found: Set<string> } | undefined;
+  let differences: { items: readonly T[]; fields: string; reference: T; drafts: unknown; found: Set<string> } | undefined;
   const findDifferences = (reference: T) => {
     const fields = rows.map((row) => `${row.dataField}:${row.comparable !== false}`).join('\n');
-    if (differences?.items !== items || differences.fields !== fields || differences.reference !== reference) {
-      differences = { items, fields, reference, found: differingFields(items, rows, reference) };
+    const drafts = editing.revision();
+    if (
+      differences?.items !== items ||
+      differences.fields !== fields ||
+      differences.reference !== reference ||
+      differences.drafts !== drafts
+    ) {
+      const current = drafts.size ? items.map((item, at) => editing.itemOf(keys[at] as RecordKey, item)) : items;
+      differences = { items, fields, reference, drafts, found: differingFields(current, rows, reference) };
     }
     return differences.found;
   };
@@ -92,6 +100,24 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
     changeSelection(next);
   };
 
+  const editing = createEditing<T>({
+    options: () => options,
+    rows: () => rows,
+    items: () => items,
+    keys: () => keys,
+    displayedKeys: () => sortedView(currentSort()).keys,
+    isCollapsed,
+    replaceItems: (next) => {
+      // Saving must not reorder the columns under the eyes of the user.
+      const { keys: ordered } = sortedView(currentSort());
+      const order = view.sort;
+      items = next;
+      const byKey = new Map(keys.map((key, at) => [key, next[at] as T]));
+      view = { source: items, sort: order, items: ordered.map((key) => byKey.get(key) as T), keys: ordered };
+    },
+    update: () => update(),
+  });
+
   const compute = () => {
     const mode = selectionMode();
     const selection =
@@ -104,20 +130,34 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
             keys: selected,
           };
     const reference = findReference();
-    const differing = reference && options.comparison?.onlyDifferences ? findDifferences(reference.item) : undefined;
+    const cell = editing.current();
+    let differing =
+      reference && options.comparison?.onlyDifferences
+        ? findDifferences(editing.itemOf(reference.key, reference.item))
+        : undefined;
+    // The row being edited stays, even once it no longer differs.
+    if (differing && cell) differing = new Set([...differing, cell.dataField]);
     const sort = currentSort();
     const { items: ordered, keys: orderedKeys } = sortedView(sort);
     return computeWindow({
       options,
-      items: ordered,
       rows,
       keys: orderedKeys,
+      edited: cell && {
+        row: `field:${cell.dataField}`,
+        column: orderedKeys.findIndex((key) => String(key) === cell.key),
+      },
+      column: (at) => {
+        const original = ordered[at] as T;
+        const key = orderedKeys[at] as RecordKey;
+        return { item: editing.itemOf(key, original), original, ...editing.columnState(key) };
+      },
       viewport,
       isCollapsed,
       keptRow,
       sort,
       isSortable,
-      reference,
+      reference: reference && { key: reference.key, item: editing.itemOf(reference.key, reference.item) },
       differing,
       selection,
     });
@@ -137,12 +177,13 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       const sameItems = next.items === options.items && next.primaryKey === options.primaryKey;
       const nextKeys = sameItems ? keys : readKeys(next.items, next.primaryKey);
       const nextItems = sameItems ? items : [...next.items];
-      const nextRows = readRows(next.rows, next.items[0]);
+      const nextRows = readRows(next.rows, next.items[0], next.editing?.optionRowName);
       items = nextItems;
       options = next;
       keys = nextKeys;
       rows = nextRows;
       selected = keepSelectable(selectionMode(), keys, selected);
+      editing.reconcile();
       if (userSort && userSort.from !== requestedSort(rows).signature) userSort = undefined;
       // Once the options disagree with what a toggle was made from, the application has taken over.
       for (const group of [...(next.fixedGroups ?? []), ...(next.groups ?? [])]) {
@@ -180,9 +221,20 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
     selectAll(wanted) {
       if (selectionMode() === 'multiple') changeSelection(new Set(wanted ? keys.map(String) : []));
     },
-    activate(key, action) {
+    activate(key, action, dataField) {
+      const starts = (options.editing?.startEditAction ?? 'click') === action;
+      if (starts && dataField !== undefined && editing.startEdit(key, dataField)) return;
       if ((options.selection?.selectAction ?? 'click') === action) toggleSelection(key);
     },
+    startEdit: editing.startEdit,
+    setEditValue: editing.setEditValue,
+    commitEdit: editing.commitEdit,
+    revertEdit: editing.revertEdit,
+    undoEdit: editing.undoEdit,
+    editNext: editing.editNext,
+    getChanges: editing.getChanges,
+    saveEdit: editing.saveEdit,
+    cancelEdit: editing.cancelEdit,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

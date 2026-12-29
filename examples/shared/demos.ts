@@ -6,6 +6,7 @@ export interface DemoRow {
   group?: string;
   allowSorting?: boolean;
   comparable?: boolean;
+  editing?: { allowUpdating?: boolean };
   dimensions?: { pixelHeight: number };
 }
 
@@ -20,6 +21,8 @@ export interface Demo {
   theme?: string;
   /** Adds the comparison controls, and compares the items. */
   compares?: boolean;
+  /** Adds the save and cancel buttons, and lets values be edited. */
+  edits?: boolean;
 }
 
 // Drawn here: nothing is loaded from elsewhere.
@@ -132,6 +135,25 @@ export const demos: [Demo, ...Demo[]] = [
     ],
     makeItems: () => makeVariants(40),
     compares: true,
+  },
+  {
+    id: 'editing',
+    title: 'Editing',
+    rows: [
+      { ...name, editing: { allowUpdating: false } },
+      spec('power', 'Power (kW)', 'performance'),
+      spec('flow', 'Flow (m³/h)', 'performance'),
+      spec('head', 'Head (m)', 'performance'),
+      spec('material', 'Material', 'construction'),
+      spec('seal', 'Seal', 'construction'),
+      spec('inStock', 'In stock', 'construction'),
+    ],
+    groups: [
+      { name: 'performance', caption: 'Performance', collapsed: false },
+      { name: 'construction', caption: 'Construction', collapsed: false },
+    ],
+    makeItems: () => makeVariants(30).map((pump, i) => ({ ...pump, inStock: i % 3 !== 0 })),
+    edits: true,
   },
 ];
 

@@ -1,6 +1,7 @@
 import { computed, effect, signal, untracked, type Signal } from '@angular/core';
 import {
   createTransposedGrid,
+  type EditionResult,
   type GridOptions,
   type GridWindow,
   type RecordKey,
@@ -8,7 +9,7 @@ import {
   type WindowColumn,
   type WindowRow,
 } from '@transposed-grid/core';
-import { observeViewport } from '@transposed-grid/core/dom';
+import { observeViewport, type EditorActions } from '@transposed-grid/core/dom';
 
 export type InjectTransposedGridOptions<T extends object> = GridOptions<T> & {
   /** Set to false to remove the class on every other column. */
@@ -16,12 +17,12 @@ export type InjectTransposedGridOptions<T extends object> = GridOptions<T> & {
 };
 
 /** What the directives need, whatever the item type. */
-export interface GridHandle {
+export interface GridHandle extends EditorActions {
   readonly window: Signal<GridWindow<unknown>>;
   readonly striped: () => boolean;
   /** Starts observing the scrolling element. Returns how to stop. */
   attach(element: HTMLElement): () => void;
-  activate(key: RecordKey, action: 'click' | 'doubleClick'): void;
+  activate(key: RecordKey, action: 'click' | 'doubleClick', dataField?: string): void;
 }
 
 export interface AngularTransposedGrid<T extends object> extends GridHandle {
@@ -32,6 +33,10 @@ export interface AngularTransposedGrid<T extends object> extends GridHandle {
   toggleSort(dataField: string): void;
   toggleSelection(key: RecordKey, selected?: boolean): void;
   selectAll(selected: boolean): void;
+  startEdit(key: RecordKey, dataField: string): boolean;
+  saveEdit(): boolean;
+  cancelEdit(): void;
+  getChanges(): EditionResult<T> | undefined;
 }
 
 const EMPTY: GridWindow<never> = {
@@ -84,7 +89,16 @@ export function injectTransposedGrid<T extends object>(
     toggleSort: (dataField) => grid?.toggleSort(dataField),
     toggleSelection: (key, selected) => grid?.toggleSelection(key, selected),
     selectAll: (selected) => grid?.selectAll(selected),
-    activate: (key, action) => grid?.activate(key, action),
+    activate: (key, action, dataField) => grid?.activate(key, action, dataField),
+    startEdit: (key, dataField) => grid?.startEdit(key, dataField) ?? false,
+    setEditValue: (value) => grid?.setEditValue(value),
+    commitEdit: () => grid?.commitEdit() ?? false,
+    revertEdit: () => grid?.revertEdit(),
+    undoEdit: () => grid?.undoEdit(),
+    editNext: (step) => grid?.editNext(step) ?? false,
+    saveEdit: () => grid?.saveEdit() ?? false,
+    cancelEdit: () => grid?.cancelEdit(),
+    getChanges: () => grid?.getChanges(),
     attach(target) {
       element = target;
       connect();

@@ -17,7 +17,69 @@ export type DimensionSettings = ColumnDimensionSettings & RowDimensionSettings;
 
 export type SortOrder = 'asc' | 'desc';
 
+export type StartEditAction = 'click' | 'doubleClick';
+export type EditorType = 'text' | 'number' | 'checkbox' | 'date';
+
+export interface EditEvent<T = Record<string, unknown>> {
+  original: T;
+  item: T;
+  /** Position in the given items. */
+  itemIdx: number;
+  primaryKey: string;
+  primaryKeyValue: RecordKey;
+  eventType: 'updating';
+}
+
+export interface EditionResult<T = Record<string, unknown>> {
+  updated: EditEvent<T>[];
+  /** Every item, pending changes included. */
+  data: T[];
+  original: T[];
+}
+
+export type EditionValidationEvent<T = Record<string, unknown>> = EditionResult<T> & {
+  key: RecordKey;
+  dataField: string;
+  value: unknown;
+  /** Set to false to refuse the value, with an optional message. */
+  isValid: boolean;
+  message?: string;
+};
+
+export type EditionCancelEvent<T = Record<string, unknown>> = EditionResult<T> & {
+  /** Set to false to keep the pending changes. */
+  cancelEdit: boolean;
+};
+
+export interface EditingOptions<T = Record<string, unknown>> {
+  allowUpdating?: boolean;
+  /** A click by default. */
+  startEditAction?: StartEditAction;
+  /** Item property holding its own `{ allowUpdating }`. */
+  optionRowName?: string;
+  onValidate?: (event: EditionValidationEvent<T>) => void;
+  /** Called when a first change is pending. */
+  onStart?: (result: EditionResult<T>) => void;
+  /** Called when no change is pending any more. */
+  onEnd?: (result: EditionResult<T>) => void;
+  onSave?: (result: EditionResult<T>) => void;
+  onCancel?: (event: EditionCancelEvent<T>) => void;
+}
+
+/** The open editor. A new object each time what it shows must change. */
+export interface CellEdit {
+  dataField: string;
+  type: EditorType;
+  /** What the editor holds when opened. */
+  input: string | boolean;
+  /** Bumped when the editor must be filled again. */
+  revision: number;
+  error?: string;
+}
+
 export interface Row {
+  /** Overrides the editing rights of the grid. */
+  editing?: { allowUpdating?: boolean };
   dataField: string;
   /** With explicit rows, only those saying so can be sorted. */
   allowSorting?: boolean;
@@ -87,6 +149,7 @@ export interface GridOptions<T extends object = Record<string, unknown>> {
   fixedGroups?: readonly Group[];
   /** For inferred rows: whether they can be sorted. */
   allowSorting?: boolean;
+  editing?: EditingOptions<T>;
   /** Adds a row of checkboxes on top. */
   selection?: SelectionOptions<T>;
   /** Marks what differs from a reference item. */
@@ -166,6 +229,12 @@ export interface WindowColumn<T> {
   left: number;
   width: number;
   index: number;
+  /** The item as given, without pending changes. */
+  original: T;
+  /** Pending changes of this item. */
+  draft?: Readonly<Record<string, unknown>>;
+  /** Set on the item being edited. */
+  editing?: CellEdit;
   /** Absent without selection. */
   selected?: boolean;
 }
@@ -194,7 +263,21 @@ export interface TransposedGrid<T extends object> {
   /** Selects or deselects an item; the opposite of its current state when not told which. */
   toggleSelection(key: RecordKey, selected?: boolean): void;
   selectAll(selected: boolean): void;
-  /** A click or double click on an item: selects it if the options say this action does. */
-  activate(key: RecordKey, action: 'click' | 'doubleClick'): void;
+  /** A click or double click on an item: edits the cell, or selects the item, as the options say. */
+  activate(key: RecordKey, action: 'click' | 'doubleClick', dataField?: string): void;
+  /** False when the cell cannot be edited, or the current value is refused. */
+  startEdit(key: RecordKey, dataField: string): boolean;
+  setEditValue(value: unknown): void;
+  /** Closes the editor, keeping the change. False when the value is refused. */
+  commitEdit(): boolean;
+  /** Closes the editor and gives back the value found when it opened. */
+  revertEdit(): void;
+  /** Puts the original value back in the open editor. */
+  undoEdit(): void;
+  /** Edits the next (or previous) editable cell: down the fields, then the next item. False at the end. */
+  editNext(step?: 1 | -1): boolean;
+  getChanges(): EditionResult<T>;
+  saveEdit(): boolean;
+  cancelEdit(): void;
   subscribe(listener: () => void): () => void;
 }

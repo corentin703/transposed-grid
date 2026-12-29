@@ -3,7 +3,7 @@
 Grille transposée **headless** et virtualisée : un enregistrement par colonne, un champ par ligne. Pensée pour
 comparer des données techniques.
 
-État : **lecture seule** (défilement, tri, sélection, groupes repliables, lignes épinglées, cellules au rendu libre, comparaison à une référence). L'édition arrive.
+État : défilement, tri, sélection, édition avec validation, groupes repliables, lignes épinglées, cellules au rendu libre, comparaison à une référence. La barre d'outils et le redimensionnement des colonnes arrivent.
 
 | Paquet | Contenu |
 |---|---|

@@ -8,7 +8,7 @@
 
 - **Base de travail : branche `dev`** (`main` est en retard).
 - J1 implémenté : cœur virtualisé, web component, adaptateurs React et Angular (lecture seule), trois exemples.
-- Jalon 2 : tri (J2-A), sélection (J2-B) et rendu libre des cellules (J2-D) faits. Jalon 3 : comparaison (J3-A) faite.
+- Jalon 2 : tri (J2-A), sélection (J2-B), édition (J2-C) et rendu libre des cellules (J2-D) faits. Jalon 3 : comparaison (J3-A) faite.
 - Parcours commun `e2e/grid.spec.ts` : 9 combinaisons exemple × navigateur (Chromium, Firefox, WebKit de Nix).
   `@playwright/test` doit rester à la version de `playwright-driver` (`$PLAYWRIGHT_VERSION`).
 - Mesure locale du défilement (2026-12-29, Chromium sans affichage, 8 cœurs, 10 000 items × 201 champs,

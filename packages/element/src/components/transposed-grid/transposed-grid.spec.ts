@@ -291,4 +291,66 @@ describe('<transposed-grid>', () => {
       await vi.waitFor(() => expect(texts(element, '.selection button')).toEqual(['off', 'off', 'on']));
     });
   });
+  describe('editing', () => {
+    const values = [{ ref: 'A', flow: 2 }];
+    const open = (more = {}) =>
+      mount({ items: values, rows: [{ dataField: 'flow', caption: 'Flow' }], editing: { allowUpdating: true }, ...more });
+    const editor = (element: Element) => element.querySelector<HTMLInputElement>('.cell-editing input')!;
+    const start = async (element: Element) => {
+      element.querySelector<HTMLElement>('.cell_record')!.click();
+      await vi.waitFor(() => expect(editor(element)).not.toBeNull());
+      return editor(element);
+    };
+    const type = (input: HTMLInputElement, value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const press = (input: Element, key: string) =>
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+
+    it('edits a number as a number and saves it', async () => {
+      const element = await open();
+      const saved = vi.fn();
+      element.addEventListener('save', saved);
+      const input = await start(element);
+      expect([input.type, input.value, input.getAttribute('aria-label')]).toEqual(['number', '2', 'Flow of A']);
+
+      type(input, '7');
+      press(input, 'Enter');
+      await vi.waitFor(() => expect(element.querySelector('.cell-updated')?.textContent).toBe('7'));
+      await element.saveEdit();
+
+      expect((saved.mock.calls[0]![0] as CustomEvent).detail.data).toEqual([{ ref: 'A', flow: 7 }]);
+      expect(values[0]!.flow).toBe(2);
+    });
+
+    it('shows the message of editionValidation and stays open', async () => {
+      const element = await open();
+      element.addEventListener('editionValidation', (event) => {
+        Object.assign((event as CustomEvent).detail, { isValid: false, message: 'Too low' });
+      });
+      const input = await start(element);
+      type(input, '1');
+      press(input, 'Enter');
+
+      await vi.waitFor(() => expect(element.querySelector('[role="alert"]')?.textContent).toBe('Too low'));
+      expect(editor(element).getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('uses the editor of the row', async () => {
+      const editionCellTemplate = ({ value, onValueChange }: { value: unknown; onValueChange(v: unknown): void }) => {
+        const button = document.createElement('button');
+        button.textContent = `add to ${value}`;
+        button.onclick = () => onValueChange(Number(value) + 1);
+        return button;
+      };
+      const element = await open({ rows: [{ dataField: 'flow', editionCellTemplate }] });
+      element.querySelector<HTMLElement>('.cell_record')!.click();
+      await vi.waitFor(() => expect(element.querySelector('.cell-editing button')).not.toBeNull());
+      element.querySelector<HTMLButtonElement>('.cell-editing button')!.click();
+      await element.redraw();
+
+      expect(element.querySelector('.cell-updated')).not.toBeNull();
+    });
+  });
 });
