@@ -14,6 +14,7 @@ setup: ## Installe les dépendances
 dev: ## Compile puis sert les exemples (ports 5301 à 5303)
 	$(DX)npm run build
 	$(DX)devenv up -d
+	@printf '\nExemples (arrêt : make stop) :\n  JavaScript  http://localhost:5301\n  React       http://localhost:5302\n  Angular     http://localhost:5303\n'
 
 stop: ## Arrête les serveurs
 	$(DX)devenv processes down

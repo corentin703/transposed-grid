@@ -21,9 +21,9 @@
 
   # Ports distincts de ceux du parcours e2e, qui lance ses propres serveurs.
   processes = {
-    vanilla.exec = "cd $DEVENV_ROOT && npx vite examples/vanilla --port 5301 --strictPort";
-    react.exec = "cd $DEVENV_ROOT && npx vite examples/react --port 5302 --strictPort";
-    angular.exec = "cd $DEVENV_ROOT && npx vite examples/angular --port 5303 --strictPort";
+    vanilla.exec = "cd $DEVENV_ROOT && npx vite examples/vanilla --port 5301 --strictPort --host 127.0.0.1";
+    react.exec = "cd $DEVENV_ROOT && npx vite examples/react --port 5302 --strictPort --host 127.0.0.1";
+    angular.exec = "cd $DEVENV_ROOT && npx vite examples/angular --port 5303 --strictPort --host 127.0.0.1";
   };
 
   enterShell = ''
