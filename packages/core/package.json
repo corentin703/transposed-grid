@@ -2,13 +2,17 @@
   "name": "@transposed-grid/core",
   "version": "0.0.0",
   "private": true,
-  "description": "C\u0153ur headless de la grille transpos\u00e9e.",
+  "description": "Cœur headless de la grille transposée.",
   "license": "MIT",
   "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./dom": {
+      "types": "./dist/dom.d.ts",
+      "default": "./dist/dom.js"
     }
   },
   "files": [

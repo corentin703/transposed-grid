@@ -4,18 +4,20 @@
   "type": "module",
   "workspaces": [
     "packages/core",
+    "packages/element",
     "packages/react",
     "packages/angular"
   ],
   "scripts": {
     "build": "npm run build --workspaces",
     "lint": "eslint packages",
-    "typecheck": "tsc -p packages/core/tsconfig.spec.json",
+    "typecheck": "tsc -p packages/core/tsconfig.spec.json && tsc -p packages/element/tsconfig.spec.json",
     "test": "vitest run"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
+    "jsdom": "^31.3.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
