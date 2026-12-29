@@ -2,12 +2,13 @@
 
 > À mettre à jour à chaque fin de phase. Seul le code vérifié fait foi.
 
-**Plan actif** : `plans/jalon-1.md` (validé le 2026-12-29).
+**Plan actif** : `plans/jalon-2.md` (le jalon 1 est terminé).
 
 ## État
 
 - **Base de travail : branche `dev`** (`main` est en retard).
 - J1 implémenté : cœur virtualisé, web component, adaptateurs React et Angular (lecture seule), trois exemples.
+- Jalon 2 : tri (J2-A) et rendu libre des cellules (J2-D) faits.
 - Parcours commun `e2e/grid.spec.ts` : 9 combinaisons exemple × navigateur (Chromium, Firefox, WebKit de Nix).
   `@playwright/test` doit rester à la version de `playwright-driver` (`$PLAYWRIGHT_VERSION`).
 - Mesure locale du défilement (2026-12-29, Chromium sans affichage, 8 cœurs, 10 000 items × 201 champs,

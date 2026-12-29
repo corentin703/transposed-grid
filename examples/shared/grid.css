@@ -17,4 +17,6 @@
 .cell_header { font-weight: 500; }
 .group, .group_header { color: #fff; background: var(--transposed-table-group-bg, #455a64); }
 .group_header button { all: unset; display: block; width: 100%; cursor: pointer; }
+.cell_header button { all: unset; display: block; width: 100%; cursor: pointer; }
+.cell_header button:focus-visible,
 .group_header button:focus-visible { outline: 2px solid currentColor; }

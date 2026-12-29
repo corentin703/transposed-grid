@@ -14,9 +14,12 @@ grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
 
 ## Exports
 
-- `createTransposedGrid(options)` : `setOptions`, `setViewport`, `getWindow`, `toggleGroup`, `keepRow`, `subscribe`.
+- `createTransposedGrid(options)` : `setOptions`, `setViewport`, `getWindow`, `toggleGroup`, `keepRow`, `toggleSort`, `subscribe`.
   `getWindow` renvoie la même référence tant que rien de visible ne change. Un item modifié sur place n'est pas
   détecté : passer un nouvel objet, dans un nouveau tableau.
+- Tri : `row.allowSorting` (ou `allowSorting` global pour des lignes déduites), `row.orderedBy` pour l'ordre
+  initial, `toggleSort(dataField)` (croissant puis alternance, un seul champ). Les valeurs vides restent à la fin ;
+  le tableau fourni n'est pas modifié. La ligne de fenêtre porte `sortable` et `sort`. Type `SortOrder`.
 - `GridError` : `code` vaut `missing-primary-key`, `invalid-record-key`, `duplicate-record-key` ou
   `duplicate-data-field`. Une clé est une chaîne non vide ou un nombre fini ; `1` et `'1'` sont la même clé.
 - Pour les moteurs de rendu : `viewportAttributes`, `canvasAttributes`, `rowAttributes`, `headerAttributes`,

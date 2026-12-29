@@ -36,6 +36,8 @@ export class TransposedGridComponent {
   @Prop() primaryKey?: string;
   @Prop() groups?: Group[];
   @Prop() fixedGroups?: Group[];
+  /** For inferred rows: whether they can be sorted. */
+  @Prop() allowSorting?: boolean;
   @Prop() defaultDimensions?: DimensionSettings;
   @Prop() headerDimensions?: DimensionSettings;
   @Prop() height?: string;
@@ -48,6 +50,8 @@ export class TransposedGridComponent {
   /** Cancel it to keep the group as it was. */
   @Event() groupToggled!: EventEmitter<GroupToggledEvent>;
   @Event() contentRendered!: EventEmitter<void>;
+  /** Cancel it to keep the click from sorting. */
+  @Event() headerClick!: EventEmitter<{ row: Row }>;
 
   /** Bumped when the visible part of the grid changes, to render again. */
   @State() revision = 0;
@@ -105,6 +109,7 @@ export class TransposedGridComponent {
       primaryKey: this.primaryKey ?? '',
       groups: this.groups,
       fixedGroups: this.fixedGroups,
+      allowSorting: this.allowSorting,
       defaultDimensions: this.defaultDimensions,
       headerDimensions: this.headerDimensions,
       onGroupToggled: (event: GroupToggledEvent) => this.announceToggle(event),
@@ -185,18 +190,39 @@ export class TransposedGridComponent {
   private renderRow(window: GridWindow<Item>, row: WindowRow) {
     return (
       <div key={row.id} {...toProps(rowAttributes(window, row))}>
-        <div {...toProps(headerAttributes(window, row))}>
-          {row.kind === 'group' ? (
-            <button type="button" aria-expanded={String(!row.collapsed)} onClick={() => this.grid?.toggleGroup(row.group)}>
-              {row.collapsed ? '▸' : '▾'} {row.caption}
-            </button>
-          ) : (
-            row.caption
-          )}
+        <div
+          {...toProps(headerAttributes(window, row))}
+          // The click of the sort button bubbles up to here, keyboard included.
+          onClick={row.kind === 'field' ? () => this.onHeaderClick(row.dataField) : undefined}
+        >
+          {this.renderHeader(row)}
         </div>
         {row.kind === 'field' && this.renderCells(window, row)}
       </div>
     );
+  }
+
+  private renderHeader(row: WindowRow) {
+    if (row.kind === 'group') {
+      return (
+        <button type="button" aria-expanded={String(!row.collapsed)} onClick={() => this.grid?.toggleGroup(row.group)}>
+          {row.collapsed ? '▸' : '▾'} {row.caption}
+        </button>
+      );
+    }
+    if (!row.sortable) return row.caption;
+
+    return (
+      <button type="button">
+        {row.caption}
+        <span aria-hidden="true">{row.sort === 'asc' ? ' ▲' : row.sort === 'desc' ? ' ▼' : ''}</span>
+      </button>
+    );
+  }
+
+  private onHeaderClick(dataField: string) {
+    const row = this.rows?.find((candidate) => candidate.dataField === dataField) ?? { dataField };
+    if (!this.headerClick.emit({ row }).defaultPrevented) this.grid?.toggleSort(dataField);
   }
 
   private renderCells(window: GridWindow<Item>, row: FieldWindowRow) {

@@ -1,7 +1,17 @@
 import { readKeys, readRows } from './data.js';
 import { sameWindow } from './equal.js';
 import { computeWindow } from './layout.js';
-import type { Group, GridOptions, GridViewport, GridWindow, RecordKey, Row, TransposedGrid } from './types.js';
+import { sortPositions } from './sort.js';
+import type { Group, GridOptions, GridViewport, GridWindow, RecordKey, Row, SortOrder, TransposedGrid } from './types.js';
+
+type Sort = { dataField: string; order: SortOrder };
+
+/** The order asked by the options, and a signature telling when they ask for something else. */
+function requestedSort(rows: readonly Row[]) {
+  const row = rows.find((candidate) => candidate.orderedBy);
+  const sort: Sort | undefined = row?.orderedBy ? { dataField: row.dataField, order: row.orderedBy } : undefined;
+  return { sort, signature: sort ? `${sort.dataField}:${sort.order}` : '' };
+}
 
 export function createTransposedGrid<T extends object>(initial: GridOptions<T>): TransposedGrid<T> {
   const listeners = new Set<() => void>();
@@ -18,7 +28,44 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
     const toggle = toggles.get(group.name);
     return toggle && toggle.from === group.collapsed ? toggle.collapsed : group.collapsed;
   };
-  const compute = () => computeWindow({ options, items, rows, keys, viewport, isCollapsed, keptRow });
+  let userSort: { from: string; sort: Sort } | undefined;
+  const currentSort = () => {
+    const requested = requestedSort(rows);
+    return userSort?.from === requested.signature ? userSort.sort : requested.sort;
+  };
+  const isSortable = (row: Row) => (options.rows ? row.allowSorting : options.allowSorting) === true;
+
+  // Items and keys in display order, sorted again only when they or the order change.
+  let view = { source: items, sort: '', items, keys };
+  const sortedView = (sort: Sort | undefined) => {
+    const signature = sort ? `${sort.dataField}:${sort.order}` : '';
+    if (view.source !== items || view.sort !== signature) {
+      const positions = sort && sortPositions(items, sort.dataField, sort.order);
+      view = {
+        source: items,
+        sort: signature,
+        items: positions ? positions.map((at) => items[at] as T) : items,
+        keys: positions ? positions.map((at) => keys[at] as RecordKey) : keys,
+      };
+    }
+    return view;
+  };
+
+  const compute = () => {
+    const sort = currentSort();
+    const { items: ordered, keys: orderedKeys } = sortedView(sort);
+    return computeWindow({
+      options,
+      items: ordered,
+      rows,
+      keys: orderedKeys,
+      viewport,
+      isCollapsed,
+      keptRow,
+      sort,
+      isSortable,
+    });
+  };
   let current: GridWindow<T> = compute();
 
   const update = () => {
@@ -39,6 +86,7 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       options = next;
       keys = nextKeys;
       rows = nextRows;
+      if (userSort && userSort.from !== requestedSort(rows).signature) userSort = undefined;
       // Once the options disagree with what a toggle was made from, the application has taken over.
       for (const group of [...(next.fixedGroups ?? []), ...(next.groups ?? [])]) {
         if (toggles.get(group.name)?.from !== group.collapsed) toggles.delete(group.name);
@@ -60,6 +108,14 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       const event = { group, rows: rows.filter((row) => row.group === name), collapsed: !isCollapsed(group) };
       options.onGroupToggled?.(event);
       toggles.set(name, { from: group.collapsed, collapsed: event.collapsed });
+      update();
+    },
+    toggleSort(dataField) {
+      const row = rows.find((candidate) => candidate.dataField === dataField);
+      if (!row || !isSortable(row)) return;
+      const current = currentSort();
+      const order = current?.dataField === dataField && current.order === 'asc' ? 'desc' : 'asc';
+      userSort = { from: requestedSort(rows).signature, sort: { dataField, order } };
       update();
     },
     subscribe(listener) {

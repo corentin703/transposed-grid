@@ -4,7 +4,7 @@ Référence : l'ancien composant Stencil (`transposed-grid` 1.x, commit `97d8c06
 
 ## Pas encore disponible (jalon 2)
 
-Ne pas migrer si vous en dépendez : tri, sélection, édition, templates de case à cocher et d'édition,
+Ne pas migrer si vous en dépendez : sélection, édition, templates de case à cocher et d'édition,
 barre d'outils, redimensionnement des colonnes, et les évènements et méthodes associés.
 
 ## Changements cassants
@@ -15,6 +15,7 @@ barre d'outils, redimensionnement des colonnes, et les évènements et méthodes
 | Largeurs et hauteurs calculées d'après le contenu | déclarées : colonne 150 px, ligne 32 px, en-têtes 200 px | régler `defaultDimensions`, `headerDimensions`, `row.dimensions` |
 | Hauteur libre sans `height` | 400 px par défaut | définir `height` ou une hauteur CSS |
 | Structure `table` / `tr` / `td` | éléments `div` avec rôles ARIA | revoir les sélecteurs CSS qui en dépendent |
+| Tri : valeurs vides mêlées aux autres, objets non triés | vides à la fin, dates triées, texte en ordre naturel (« P2 » avant « P10 ») | rien, sauf si vous comptiez sur l'ancien ordre |
 | Éléments `item-cell`, `default-cell-template`… | non publiés | ne plus les cibler |
 | `data-data-field` sur chaque cellule | sur la ligne (`.grid_row`) ; la cellule garde `data-primary-key` | cibler `[data-data-field="x"] [data-primary-key="A"]` |
 | Dates affichées avec `toUTCString()` | `String(date)`, donc en heure locale | passer une chaîne déjà formatée |

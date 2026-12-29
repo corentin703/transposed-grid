@@ -83,6 +83,18 @@ for (const demo of ['rich', 'pinned']) {
   });
 }
 
+test('sorts the items from a row header', async ({ page }) => {
+  const header = page.getByRole('rowheader', { name: 'Name', exact: true });
+  const first = page.locator('[data-data-field="name"] [aria-colindex="2"]');
+
+  await header.getByRole('button').click();
+  await expect(header).toHaveAttribute('aria-sort', 'ascending');
+  await header.getByRole('button').click();
+
+  await expect(header).toHaveAttribute('aria-sort', 'descending');
+  await expect(first).toHaveText('Pump 10000');
+});
+
 test('keeps the keyboard in place while scrolling', async ({ page }) => {
   const toggle = page.getByRole('button', { name: 'Group 1' });
   await toggle.focus();

@@ -47,6 +47,7 @@ export function useTransposedGrid<T extends object>(options: UseTransposedGridOp
     visibleRows: window.rows,
     visibleColumns: window.columns,
     toggleGroup: grid.toggleGroup,
+    toggleSort: grid.toggleSort,
     viewportProps: () => ({ ...toProps(viewportAttributes(window)), ref: setViewport }),
     canvasProps: () => toProps(canvasAttributes(window)),
     rowProps: (row: WindowRow) => toProps(rowAttributes(window, row)),

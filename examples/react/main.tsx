@@ -46,10 +46,15 @@ function PumpComparison() {
       <div {...grid.canvasProps()}>
         {grid.visibleRows.map((row) => (
           <div key={row.id} {...grid.rowProps(row)}>
-            <div {...grid.headerProps(row)}>
+            <div {...grid.headerProps(row)} onClick={row.sortable ? () => grid.toggleSort(row.dataField) : undefined}>
               {row.kind === 'group' ? (
                 <button type="button" aria-expanded={!row.collapsed} onClick={() => grid.toggleGroup(row.group)}>
                   {row.collapsed ? '▸' : '▾'} {row.caption}
+                </button>
+              ) : row.sortable ? (
+                <button type="button">
+                  {row.caption}
+                  <span aria-hidden="true">{row.sort && (row.sort === 'asc' ? ' ▲' : ' ▼')}</span>
                 </button>
               ) : (
                 row.caption

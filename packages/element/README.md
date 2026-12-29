@@ -16,10 +16,11 @@ grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
   `DimensionSettings`.
 - Propriétés : `rows`, `items`, `primaryKey`, `groups`, `fixedGroups`, `height` (400 px par défaut), `striped`,
   `defaultDimensions`, `headerDimensions`, `tableClass`.
-- Attributs : `primary-key`, `height`, `striped`, `table-class`, `aria-label`, `aria-labelledby` (les deux derniers
+- Attributs : `primary-key`, `height`, `striped`, `table-class`, `allow-sorting`, `aria-label`, `aria-labelledby` (les deux derniers
   nomment la grille).
 - Un tableau `items` modifié sur place n'est pas détecté : en affecter un nouveau.
-- Évènements : `groupToggled` (annulable), `contentRendered`. Méthode : `redraw()`.
+- Tri : `allowSorting` (lignes déduites) ou `row.allowSorting`, ordre initial par `row.orderedBy`.
+- Évènements : `groupToggled` (annulable), `headerClick` (annulable : empêche le tri), `contentRendered`. Méthode : `redraw()`.
 - Le rendu est asynchrone : `await grid.redraw()` avant de lire le DOM.
 - Des données invalides sont signalées par `console.error` ; la grille garde son dernier état valide.
 

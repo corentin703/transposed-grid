@@ -7,7 +7,7 @@ Référence : `BIBLE.md` §2 et §3. Une case = une tâche = un commit `J1-<id>:
 - [x] J1-T1 : cœur, données et clés — preuve : `packages/core/src/grid.ts`, `grid.spec.ts`
 - [x] J1-T2 : cœur, virtualisation — preuve : `packages/core/src/layout.ts`, `layout.spec.ts`
 - [x] J1-T3 : cœur, groupes et lignes épinglées — preuve : `packages/core/src/groups.ts`, `groups.spec.ts`
-- [x] J1-T4 : web component — preuve : `packages/element/src/element.ts`, `element.spec.ts`
+- [x] J1-T4 : web component — preuve : `packages/element/src/components/transposed-grid/`
 - [x] J1-T5 : adaptateur React — preuve : `packages/react/src/use-transposed-grid.ts`, `use-transposed-grid.spec.tsx`
 - [x] J1-T6 : adaptateur Angular — preuve : `packages/angular/src/directives.ts`, `inject-transposed-grid.spec.ts`
 - [x] J1-T7 : exemples et parcours commun — preuve : `e2e/grid.spec.ts`, `examples/`, `scripts/ci.sh`

@@ -48,6 +48,7 @@ export function headerAttributes<T>(window: GridWindow<T>, row: WindowRow): Elem
   return {
     role: 'rowheader',
     'aria-colindex': 1,
+    'aria-sort': row.sort && (row.sort === 'asc' ? 'ascending' : 'descending'),
     className: row.kind === 'group' ? 'group_header' : 'cell_header',
     style: {
       position: 'sticky',

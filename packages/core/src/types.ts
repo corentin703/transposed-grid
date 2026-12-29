@@ -15,8 +15,14 @@ export interface ColumnDimensionSettings {
 
 export type DimensionSettings = ColumnDimensionSettings & RowDimensionSettings;
 
+export type SortOrder = 'asc' | 'desc';
+
 export interface Row {
   dataField: string;
+  /** With explicit rows, only those saying so can be sorted. */
+  allowSorting?: boolean;
+  /** Order applied until the user chooses another one. */
+  orderedBy?: SortOrder;
   caption?: string;
   group?: string;
   visible?: boolean;
@@ -44,6 +50,8 @@ export interface GridOptions<T extends object = Record<string, unknown>> {
   primaryKey: keyof T & string;
   groups?: readonly Group[];
   fixedGroups?: readonly Group[];
+  /** For inferred rows: whether they can be sorted. */
+  allowSorting?: boolean;
   defaultDimensions?: DimensionSettings;
   headerDimensions?: DimensionSettings;
   onGroupToggled?: (event: GroupToggledEvent) => void;
@@ -72,6 +80,9 @@ export interface FieldWindowRow extends RowBox {
   dataField: string;
   group?: undefined;
   collapsed?: undefined;
+  sortable: boolean;
+  /** Set on the row the items are ordered by. */
+  sort?: SortOrder;
 }
 
 export interface GroupWindowRow extends RowBox {
@@ -79,6 +90,8 @@ export interface GroupWindowRow extends RowBox {
   dataField?: undefined;
   group: string;
   collapsed: boolean;
+  sortable?: undefined;
+  sort?: undefined;
 }
 
 /** Narrow on `kind` to read `dataField` or `group`. */
@@ -111,5 +124,7 @@ export interface TransposedGrid<T extends object> {
   /** Keeps a row rendered wherever the scroll is, so that the focus it holds survives. */
   keepRow(id: string | undefined): void;
   toggleGroup(name: string): void;
+  /** Orders the items by a field: ascending first, then alternating. */
+  toggleSort(dataField: string): void;
   subscribe(listener: () => void): () => void;
 }

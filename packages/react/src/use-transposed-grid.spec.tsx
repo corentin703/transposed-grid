@@ -23,7 +23,13 @@ function Grid(options: UseTransposedGridOptions<Pump>) {
         {grid.visibleRows.map((row) => (
           <div key={row.id} {...grid.rowProps(row)}>
             <div {...grid.headerProps(row)}>
-              {row.kind === 'group' ? <button onClick={() => grid.toggleGroup(row.group)}>{row.caption}</button> : row.caption}
+              {row.kind === 'group' ? (
+                <button onClick={() => grid.toggleGroup(row.group)}>{row.caption}</button>
+              ) : row.sortable ? (
+                <button onClick={() => grid.toggleSort(row.dataField)}>{row.caption}</button>
+              ) : (
+                row.caption
+              )}
             </div>
             {row.kind === 'field' &&
               grid.visibleColumns.map((column) => (
@@ -111,5 +117,14 @@ describe('useTransposedGrid', () => {
     const { container } = render(<Derived />);
 
     expect(cells(container)).toHaveLength(7);
+  });
+  it('sorts from a header', () => {
+    const items = [{ ref: 'A', name: 'b' }, { ref: 'B', name: 'a' }];
+    const { container, getByText } = render(
+      <Grid rows={[{ dataField: 'name', caption: 'Name', allowSorting: true }]} items={items} primaryKey="ref" />,
+    );
+    act(() => getByText('Name').click());
+
+    expect(cells(container)).toEqual(['a', 'b']);
   });
 });

@@ -73,6 +73,14 @@ transposed-grid .group_header button {
   font-size: var(--transposed-table-group-header-font-size, 1.1em);
 }
 
+transposed-grid .cell_header button {
+  all: unset;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+transposed-grid .cell_header button:focus-visible,
 transposed-grid .group_header button:focus-visible {
   outline: 2px solid currentColor;
 }

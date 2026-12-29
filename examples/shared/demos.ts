@@ -4,6 +4,7 @@ export interface DemoRow {
   dataField: string;
   caption: string;
   group?: string;
+  allowSorting?: boolean;
   dimensions?: { pixelHeight: number };
 }
 
@@ -39,11 +40,11 @@ const makeRichPumps = (count: number) =>
   }));
 
 const fields = (group: string, label: string, from: number, count: number): DemoRow[] =>
-  Array.from({ length: count }, (_, i) => ({ dataField: `f${from + i}`, caption: `${label} ${i + 1}`, group }));
+  Array.from({ length: count }, (_, i) => ({ dataField: `f${from + i}`, caption: `${label} ${i + 1}`, group, allowSorting: true }));
 
-const name: DemoRow = { dataField: 'name', caption: 'Name' };
+const name: DemoRow = { dataField: 'name', caption: 'Name', allowSorting: true };
 const photo: DemoRow = { dataField: 'photo', caption: 'Photo', dimensions: { pixelHeight: 80 } };
-const status: DemoRow = { dataField: 'status', caption: 'Status' };
+const status: DemoRow = { dataField: 'status', caption: 'Status', allowSorting: true };
 
 export const demos: [Demo, ...Demo[]] = [
   { id: 'volume', title: 'Large volume', rows, groups, makeItems: () => makePumps() },
@@ -54,7 +55,7 @@ export const demos: [Demo, ...Demo[]] = [
       name,
       photo,
       status,
-      { dataField: 'load', caption: 'Load' },
+      { dataField: 'load', caption: 'Load', allowSorting: true },
       { dataField: 'datasheet', caption: 'Datasheet' },
       ...fields('measures', 'Measure', 0, 30),
     ],

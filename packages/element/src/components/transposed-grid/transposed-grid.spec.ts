@@ -196,4 +196,37 @@ describe('<transposed-grid>', () => {
 
     expect(variables.filter((name) => !css.includes(`var(--transposed-table-${name},`))).toEqual([]);
   });
+  describe('sorting', () => {
+    const unsorted = [
+      { ref: 'A', flow: 2 },
+      { ref: 'B', flow: 1 },
+    ];
+    const rows = [{ dataField: 'flow', caption: 'Flow', allowSorting: true }];
+    const sortButton = (element: Element) => element.querySelector<HTMLButtonElement>('.cell_header button')!;
+
+    it('sorts from the header', async () => {
+      const element = await mount({ items: unsorted, rows });
+      sortButton(element).click();
+
+      await vi.waitFor(() => expect(texts(element, '.cell_record')).toEqual(['1', '2']));
+      expect(element.querySelector('[role="rowheader"]')!.getAttribute('aria-sort')).toBe('ascending');
+    });
+
+    it('lets headerClick cancel the sort', async () => {
+      const element = await mount({ items: unsorted, rows });
+      const clicked = vi.fn((event: Event) => event.preventDefault());
+      element.addEventListener('headerClick', clicked);
+      sortButton(element).click();
+      await element.redraw();
+
+      expect((clicked.mock.calls[0]![0] as CustomEvent).detail.row).toBe(rows[0]);
+      expect(texts(element, '.cell_record')).toEqual(['2', '1']);
+    });
+
+    it('offers no button on a row that cannot be sorted', async () => {
+      const element = await mount({ items: unsorted, rows: [{ dataField: 'flow' }] });
+
+      expect(element.querySelector('.cell_header button')).toBeNull();
+    });
+  });
 });

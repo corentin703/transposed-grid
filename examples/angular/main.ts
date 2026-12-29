@@ -18,10 +18,14 @@ const pumps = demo.makeItems();
       <div tgCanvas>
         @for (row of grid.visibleRows(); track row.id) {
           <div [tgRow]="row">
-            <div tgHeader>
+            <div tgHeader (click)="row.sortable && grid.toggleSort(row.dataField)">
               @if (row.kind === 'group') {
                 <button type="button" [attr.aria-expanded]="!row.collapsed" (click)="grid.toggleGroup(row.group)">
                   {{ row.collapsed ? '▸' : '▾' }} {{ row.caption }}
+                </button>
+              } @else if (row.sortable) {
+                <button type="button">
+                  {{ row.caption }}<span aria-hidden="true">{{ row.sort ? (row.sort === 'asc' ? ' ▲' : ' ▼') : '' }}</span>
                 </button>
               } @else {
                 {{ row.caption }}

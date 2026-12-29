@@ -4,6 +4,7 @@ import type {
   GridWindow,
   RecordKey,
   Row,
+  SortOrder,
   Group,
   WindowColumn,
   WindowRow,
@@ -23,6 +24,8 @@ export interface LayoutInput<T extends object> {
   isCollapsed: (group: Group) => boolean;
   items: readonly T[];
   keptRow?: string;
+  sort?: { dataField: string; order: SortOrder };
+  isSortable: (row: Row) => boolean;
 }
 
 type Unplaced<R> = R extends WindowRow ? Omit<R, 'top' | 'index' | 'pinned'> : never;
@@ -31,7 +34,7 @@ type PlacedRow = Unplaced<WindowRow>;
 const clamp = (value: number, min = 0, max = Infinity) => Math.min(Math.max(value, min), max);
 
 export function computeWindow<T extends object>(input: LayoutInput<T>): GridWindow<T> {
-  const { options, items, rows, keys, viewport, isCollapsed, keptRow } = input;
+  const { options, items, rows, keys, viewport, isCollapsed, keptRow, sort, isSortable } = input;
   const { defaultDimensions = {}, headerDimensions = {} } = options;
   const headerWidth = clamp(
     headerDimensions.initialPixelWidth ?? DEFAULT_HEADER_WIDTH,
@@ -76,6 +79,8 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
           dataField: row.dataField,
           caption: row.caption ?? row.dataField,
           height: heightOf(row),
+          sortable: isSortable(row),
+          sort: sort?.dataField === row.dataField ? sort.order : undefined,
         });
       }
     }

@@ -11,9 +11,10 @@ export const groups = Array.from({ length: FIELDS / PER_GROUP }, (_, i) => ({
 }));
 
 export const rows = [
-  { dataField: 'name', caption: 'Name' },
+  { dataField: 'name', caption: 'Name', allowSorting: true },
   ...Array.from({ length: FIELDS }, (_, i) => ({
     dataField: `f${i}`,
+    allowSorting: true,
     caption: `Field ${i}`,
     group: `g${Math.floor(i / PER_GROUP)}`,
   })),

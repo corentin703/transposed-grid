@@ -27,6 +27,7 @@ export interface AngularTransposedGrid<T extends object> extends GridHandle {
   readonly visibleRows: Signal<WindowRow[]>;
   readonly visibleColumns: Signal<WindowColumn<T>[]>;
   toggleGroup(name: string): void;
+  toggleSort(dataField: string): void;
 }
 
 const EMPTY: GridWindow<never> = {
@@ -76,6 +77,7 @@ export function injectTransposedGrid<T extends object>(
     visibleColumns: computed(() => window().columns),
     striped: striped.asReadonly(),
     toggleGroup: (name) => grid?.toggleGroup(name),
+    toggleSort: (dataField) => grid?.toggleSort(dataField),
     attach(target) {
       element = target;
       connect();

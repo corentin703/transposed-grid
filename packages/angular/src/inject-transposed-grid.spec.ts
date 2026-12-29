@@ -27,6 +27,8 @@ const many: Pump[] = Array.from({ length: 100 }, (_, i) => ({ ref: `P${i}`, name
             <div tgHeader>
               @if (row.kind === 'group') {
                 <button (click)="grid.toggleGroup(row.group)">{{ row.caption }}</button>
+              } @else if (row.sortable) {
+                <button (click)="grid.toggleSort(row.dataField)">{{ row.caption }}</button>
               } @else {
                 {{ row.caption }}
               }
@@ -46,8 +48,9 @@ class Grid {
   readonly pumps = input.required<Pump[]>();
   readonly grouped = input(false);
   readonly striped = input(true);
+  readonly sortable = input(false);
   protected readonly grid = injectTransposedGrid<Pump>(() => ({
-    rows: [{ dataField: 'name', caption: 'Name', group: this.grouped() ? 'g' : undefined }],
+    rows: [{ dataField: 'name', caption: 'Name', group: this.grouped() ? 'g' : undefined, allowSorting: this.sortable() }],
     groups: [{ name: 'g', caption: 'General', collapsed: false }],
     items: this.pumps(),
     primaryKey: 'ref',
@@ -117,5 +120,14 @@ describe('injectTransposedGrid', () => {
     await fixture.whenStable();
 
     expect(host.querySelector('.cell-striped')).toBeNull();
+  });
+  it('sorts from a header', async () => {
+    const { fixture, host, cells } = await mount([{ ref: 'A', name: 'b' }, { ref: 'B', name: 'a' }]);
+    fixture.componentRef.setInput('sortable', true);
+    await fixture.whenStable();
+    host.querySelector('button')!.click();
+    await fixture.whenStable();
+
+    expect(cells()).toEqual(['a', 'b']);
   });
 });
