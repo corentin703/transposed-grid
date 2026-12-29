@@ -1,6 +1,6 @@
 # Migrer vers le nouveau `<transposed-grid>`
 
-Référence : la branche `dev` de l'ancien composant Stencil. État au jalon 1.
+Référence : l'ancien composant Stencil (`transposed-grid` 1.x, commit `97d8c06` de ce dépôt). État au jalon 1.
 
 ## Pas encore disponible (jalon 2)
 

@@ -14,16 +14,7 @@
   240 images) : aucune tâche > 50 ms sur les trois exemples, 95 % des images en 16,8 ms au plus, 338 cellules.
 - La CI GitHub n'a encore jamais tourné (rien n'est poussé).
 - TypeScript figé en 6.0 (exigence d'Angular 22).
-- Code existant (`transposed-grid/`, `transposed-grid-react/`, `exemples/`) : référence fonctionnelle, à remplacer.
+- Ancien code (Stencil, wrapper React, `exemples/`) supprimé le 2026-12-29. Il reste la référence des fonctions à
+  porter : `git show 97d8c06:transposed-grid/src/…`.
 
-Lancer un exemple : `npm run build`, puis `npx vite examples/vanilla` (ou `react`, `angular`).
-
-## Défauts connus de l'existant (hors `make check`, revérifiés sur `dev`)
-
-- Tests unitaires : les 5 suites échouent.
-- Lint : `npm run lint` échoue (ESLint 9, configuration à l'ancien format).
-- Les libellés d'édition personnalisés sont écrasés par l'anglais.
-- Wrapper React : ne compile pas (`transposed-grid` seulement en `peerDependency`).
-- L'exemple React utilise les paquets publiés sur npm, pas les sources locales.
-- `_getAlteredData` : valeur d'origine possiblement celle d'un autre enregistrement.
-- La compilation réécrit des fichiers suivis (`components.d.ts`, un `readme.md`).
+Lancer les exemples : `make setup`, puis `make dev`.

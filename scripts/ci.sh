@@ -22,12 +22,4 @@ npm test
 step "Examples: same browser scenario on vanilla, React and Angular"
 npm run e2e
 
-cd "$root/transposed-grid"
-step "Legacy grid: dependencies"
-npm ci --no-audit --no-fund
-step "Legacy grid: build"
-npm run build
-step "Legacy grid: browser tests"
-npx stencil test --e2e
-
 step "CI: all green"

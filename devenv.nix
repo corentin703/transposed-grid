@@ -1,47 +1,33 @@
-{
-  pkgs,
-  lib,
-  config,
-  ...
-}: {
+{pkgs, ...}: {
   languages.javascript = {
     enable = true;
     package = pkgs.nodejs_22;
-    # transposed-grid : npm (package-lock.json)
     npm.enable = true;
-    # transposed-grid-react et exemples/vite-react : yarn v1 (yarn.lock)
-    yarn.enable = true;
   };
 
-  packages = [pkgs.chromium pkgs.alejandra pkgs.gnumake];
+  packages = [pkgs.alejandra pkgs.gnumake];
 
   git-hooks.hooks.alejandra.enable = true;
 
-  # Le Chrome téléchargé par Puppeteer ne démarre pas sous NixOS.
-  env.PUPPETEER_SKIP_DOWNLOAD = "1";
   # Navigateurs du parcours e2e : @playwright/test doit être à la version de playwright-driver.
   env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
   env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
   env.PLAYWRIGHT_VERSION = pkgs.playwright-driver.version;
-  env.PUPPETEER_EXECUTABLE_PATH = lib.getExe pkgs.chromium;
 
   scripts.setup.exec = ''
     set -e
-    cd "$DEVENV_ROOT" && npm ci
-    cd "$DEVENV_ROOT/transposed-grid" && npm ci
-    cd "$DEVENV_ROOT/transposed-grid-react" && yarn install --frozen-lockfile
-    cd "$DEVENV_ROOT/exemples/vite-react" && yarn install --frozen-lockfile
-    cd "$DEVENV_ROOT/exemples/exemple-api" && npm ci
+    cd "$DEVENV_ROOT" && npm ci && npm run build
   '';
 
+  # Ports distincts de ceux du parcours e2e, qui lance ses propres serveurs.
   processes = {
-    grid.exec = "cd $DEVENV_ROOT/transposed-grid && npm start";
-    api.exec = "cd $DEVENV_ROOT/exemples/exemple-api && npm start";
-    react-example.exec = "cd $DEVENV_ROOT/exemples/vite-react && yarn dev";
+    vanilla.exec = "cd $DEVENV_ROOT && npx vite examples/vanilla --port 5301 --strictPort";
+    react.exec = "cd $DEVENV_ROOT && npx vite examples/react --port 5302 --strictPort";
+    angular.exec = "cd $DEVENV_ROOT && npx vite examples/angular --port 5303 --strictPort";
   };
 
   enterShell = ''
-    echo "node $(node --version) | npm $(npm --version) | yarn $(yarn --version)"
-    echo "setup : installer les dépendances ; devenv up : lancer les serveurs"
+    echo "node $(node --version) | npm $(npm --version)"
+    echo "make setup : installer ; make dev : exemples sur les ports 5301 à 5303"
   '';
 }

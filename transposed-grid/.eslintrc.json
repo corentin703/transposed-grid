@@ -1,9 +1,0 @@
-{
-  "parserOptions": {
-    "project": "./tsconfig.json"
-  },
-  "extends": [
-    "plugin:@stencil-community/recommended",
-    "plugin:storybook/recommended"
-  ]
-}

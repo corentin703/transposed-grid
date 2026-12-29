@@ -1,6 +1,6 @@
 # Conception — cœur headless virtualisé
 
-Date : 2026-12-29. Statut : **à relire**. Base : branche `dev`.
+Date : 2026-12-29. Statut : **approuvé**. « `dev` » désigne ici l’ancien code, au commit `97d8c06`.
 « (mon choix) » signale une décision que je propose et qui n'a pas été discutée.
 
 ## 1. Intention

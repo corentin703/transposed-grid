@@ -11,7 +11,8 @@ help: ## Affiche cette aide
 setup: ## Installe les dépendances
 	$(DX)setup
 
-dev: ## Lance les serveurs en arrière-plan
+dev: ## Compile puis sert les exemples (ports 5301 à 5303)
+	$(DX)npm run build
 	$(DX)devenv up -d
 
 stop: ## Arrête les serveurs
