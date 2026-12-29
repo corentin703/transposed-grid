@@ -1,0 +1,41 @@
+---
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import angular from '../../../examples/angular/main.ts?raw';
+import react from '../../../examples/react/main.tsx?raw';
+import vanilla from '../../../examples/vanilla/main.ts?raw';
+
+interface Props {
+  /** The `?demo=` of the examples. */
+  id: string;
+  title: string;
+  /** Show the source of the example under each demo. */
+  code?: boolean;
+}
+
+const { id, title, code = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const frameworks = [
+  { label: 'JavaScript', folder: 'vanilla', source: vanilla, lang: 'ts' },
+  { label: 'React', folder: 'react', source: react, lang: 'tsx' },
+  { label: 'Angular', folder: 'angular', source: angular, lang: 'ts' },
+];
+---
+
+<Tabs syncKey="framework">
+  {
+    frameworks.map(({ label, folder, source, lang }) => (
+      <TabItem label={label}>
+        <iframe class="demo-frame" loading="lazy" title={`${title} (${label})`} src={`${base}/demos/${folder}/index.html?demo=${id}&embed`} />
+        <p>
+          <a href={`${base}/demos/${folder}/index.html?demo=${id}`}>Ouvrir en pleine page</a>
+        </p>
+        {code && (
+          <details>
+            <summary>Code de l’exemple {label}</summary>
+            <Code code={source} lang={lang} />
+          </details>
+        )}
+      </TabItem>
+    ))
+  }
+</Tabs>

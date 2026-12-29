@@ -6,14 +6,17 @@
     "packages/core",
     "packages/element",
     "packages/react",
-    "packages/angular"
+    "packages/angular",
+    "site"
   ],
   "scripts": {
-    "build": "npm run build --workspaces",
+    "build": "npm run build:packages",
     "lint": "eslint packages examples e2e",
     "typecheck": "tsc -p packages/core/tsconfig.spec.json && tsc -p packages/element/tsconfig.spec.json && tsc -p packages/react/tsconfig.spec.json && tsc -p packages/angular/tsconfig.spec.json --noEmit && tsc -p examples/tsconfig.json",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:packages": "npm run build -w packages/core -w packages/element -w packages/react -w packages/angular",
+    "build:site": "npm run build -w site"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

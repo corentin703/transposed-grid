@@ -3,6 +3,8 @@
 Grille transposée **headless** et virtualisée : un enregistrement par colonne, un champ par ligne. Pensée pour
 comparer des données techniques.
 
+Documentation et démos : `make site` (en ligne après publication).
+
 État : défilement, tri, sélection, édition avec validation, groupes repliables, lignes épinglées, cellules au rendu libre, comparaison à une référence, clavier, barre d'outils, redimensionnement des colonnes.
 
 | Paquet | Contenu |

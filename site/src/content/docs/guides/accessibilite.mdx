@@ -1,0 +1,20 @@
+---
+title: Clavier et accessibilité
+description: Se servir de la grille sans souris.
+---
+
+| Touche | Effet |
+|---|---|
+| `Tab`, `Maj+Tab` | entrer dans la grille, en sortir |
+| Flèches | cellule voisine |
+| `Début`, `Fin` | premier, dernier item (`Ctrl` : première, dernière cellule) |
+| `Page préc.`, `Page suiv.` | une page de champs |
+| `Entrée`, `F2` | modifier, activer le contrôle de la cellule, trier, replier un groupe |
+| `Espace` | sélectionner l'item |
+| `Échap` | abandonner la saisie, revenir à la cellule |
+| `Alt+←`, `Alt+→` | rétrécir, élargir la colonne |
+
+La grille suit le motif « grid » d'ARIA et annonce les rangs réels malgré la virtualisation. Les écarts de
+comparaison sont signalés par autre chose que la couleur.
+
+**Limites connues** : aucun essai avec un lecteur d'écran réel, et le redimensionnement au doigt n'a pas été vérifié.

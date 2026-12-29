@@ -1,0 +1,41 @@
+---
+title: Personnaliser
+description: Cellules, barre d’outils et couleurs.
+---
+
+## Cellules
+
+Avec le web component, une ligne peut dessiner ses cellules :
+
+```ts
+grid.rows = [
+  {
+    dataField: 'photo',
+    cellTemplate: ({ value }) => Object.assign(document.createElement('img'), { src: value, alt: '' }),
+  },
+];
+```
+
+En React et Angular, vous écrivez directement le contenu de la cellule.
+
+## Barre d'outils (web component)
+
+```ts
+grid.toolbar = { left: [{ caption: 'Exporter', onClick: exportData }] };
+```
+
+## Couleurs
+
+Le web component lit les variables `--transposed-table-*` :
+
+```css
+transposed-grid {
+  --transposed-table-header-bg: #e3f2fd;
+  --transposed-table-group-bg: #0d47a1;
+  --transposed-table-difference-bg: #fff3cd;
+  --transposed-table-selected-bg: #dbe7fb;
+}
+```
+
+Avec une politique de sécurité de contenu stricte, déclarez un nonce :
+`<meta name="csp-nonce" content="…">`.

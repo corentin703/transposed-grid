@@ -1,0 +1,24 @@
+---
+title: transposed-grid
+description: Grille transposée headless et virtualisée, pour comparer des données techniques.
+template: splash
+hero:
+  tagline: Comparer des données techniques, enregistrement contre enregistrement.
+---
+
+import { CardGrid, Card, LinkButton } from '@astrojs/starlight/components';
+import Demo from '../../components/Demo.astro';
+
+Une grille **verticale** : un enregistrement par colonne, un champ par ligne. C'est la forme d'un tableau comparatif
+de fiches techniques.
+
+<LinkButton href="demarrage/">Démarrer</LinkButton> <LinkButton href="demos/comparaison/" variant="secondary">Voir les démos</LinkButton>
+
+<Demo id="comparison" title="Comparaison de pompes" code={false} />
+
+<CardGrid>
+  <Card title="Headless" icon="puzzle">Un cœur TypeScript sans framework ; web component, React et Angular par-dessus.</Card>
+  <Card title="Gros volumes" icon="rocket">Virtualisation sur les deux axes : des milliers d'enregistrements restent fluides.</Card>
+  <Card title="Complète" icon="list-format">Tri, sélection, édition validée, groupes, comparaison, redimensionnement.</Card>
+  <Card title="Au clavier" icon="approve-check">Une seule étape de tabulation, rôles ARIA, contrôle axe-core.</Card>
+</CardGrid>

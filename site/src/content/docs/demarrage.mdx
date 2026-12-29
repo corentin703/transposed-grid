@@ -1,0 +1,112 @@
+---
+title: Démarrer
+description: Installer et afficher une première grille.
+---
+
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
+:::caution[Pas encore sur npm]
+La version 2.0 est en cours de développement : les commandes `npm install` ci-dessous ne la livrent pas encore.
+`transposed-grid` sur npm est toujours la 1.x. Pour essayer la 2.0, clonez le dépôt puis lancez `make setup` et
+`make dev`.
+:::
+
+<Tabs syncKey="framework">
+<TabItem label="JavaScript">
+
+```sh
+npm install transposed-grid
+```
+
+```ts
+import { defineCustomElements } from 'transposed-grid';
+
+defineCustomElements();
+
+const grid = document.querySelector('transposed-grid');
+grid.primaryKey = 'ref';
+grid.rows = [{ dataField: 'name', caption: 'Nom' }, { dataField: 'power', caption: 'Puissance (kW)' }];
+grid.items = [{ ref: 'P1', name: 'Pompe 1', power: 15 }, { ref: 'P2', name: 'Pompe 2', power: 18.5 }];
+```
+
+```html
+<transposed-grid aria-label="Pompes" height="400px"></transposed-grid>
+```
+
+Les styles sont fournis. Il faut un outil qui résout les imports de paquets (Vite, webpack…).
+
+</TabItem>
+<TabItem label="React">
+
+```sh
+npm install transposed-grid-react
+```
+
+```tsx
+import { useTransposedGrid } from 'transposed-grid-react';
+
+export function Pumps({ items }) {
+  const grid = useTransposedGrid({ items, primaryKey: 'ref', rows: [{ dataField: 'name', caption: 'Nom' }] });
+
+  return (
+    <div {...grid.viewportProps()} aria-label="Pompes" style={{ ...grid.viewportProps().style, height: 400 }}>
+      <div {...grid.canvasProps()}>
+        {grid.visibleRows.map((row) => (
+          <div key={row.id} {...grid.rowProps(row)}>
+            <div {...grid.headerProps(row)}>{row.caption}</div>
+            {row.kind === 'field' &&
+              grid.visibleColumns.map((column) => (
+                <div key={column.key} {...grid.cellProps(row, column)}>{column.item[row.dataField]}</div>
+              ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+```
+
+L'adaptateur n'apporte aucun style : vous écrivez le vôtre.
+
+</TabItem>
+<TabItem label="Angular">
+
+```sh
+npm install transposed-grid-angular
+```
+
+```ts
+import { Component, input } from '@angular/core';
+import { injectTransposedGrid, TransposedGridDirectives } from 'transposed-grid-angular';
+
+@Component({
+  selector: 'app-pumps',
+  imports: [TransposedGridDirectives],
+  template: `
+    <div [tgViewport]="grid" aria-label="Pompes" class="pumps">
+      <div tgCanvas>
+        @for (row of grid.visibleRows(); track row.id) {
+          <div [tgRow]="row">
+            <div tgHeader>{{ row.caption }}</div>
+            @if (row.kind === 'field') {
+              @for (column of grid.visibleColumns(); track column.key) {
+                <div [tgCell]="column">{{ column.item[row.dataField] }}</div>
+              }
+            }
+          </div>
+        }
+      </div>
+    </div>
+  `,
+  styles: `.pumps { height: 400px; }`,
+})
+export class Pumps {
+  readonly items = input.required<Record<string, string>[]>();
+  protected readonly grid = injectTransposedGrid(() => ({ items: this.items(), primaryKey: 'ref' }));
+}
+```
+
+</TabItem>
+</Tabs>
+
+La suite : [comparer](../guides/comparaison/), [modifier](../guides/edition/), [personnaliser](../guides/personnalisation/).

@@ -1,6 +1,6 @@
 SHELL := /usr/bin/env bash
 .DEFAULT_GOAL := help
-.PHONY: help setup dev stop build check
+.PHONY: help setup dev stop build check site
 
 # Relance via devenv si l'on n'est pas déjà dans son shell.
 DX := $(if $(DEVENV_ROOT),,devenv shell -- )
@@ -21,6 +21,11 @@ stop: ## Arrête les serveurs
 
 build: ## Compile les paquets
 	$(DX)npm run build
+
+site: ## Sert le site de documentation (http://localhost:4321/transposed-grid/)
+	$(DX)npm run build:packages
+	$(DX)npm run build:site
+	$(DX)npx vite preview site --base /transposed-grid/ --port 4321 --strictPort
 
 check: ## Même script que la CI
 	$(DX)bash scripts/ci.sh

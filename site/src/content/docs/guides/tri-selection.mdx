@@ -1,0 +1,23 @@
+---
+title: Trier et sélectionner
+description: Tri par l’en-tête et cases à cocher.
+---
+
+## Tri
+
+```ts
+grid.rows = [{ dataField: 'power', allowSorting: true, orderedBy: 'desc' }];
+```
+
+Un clic sur l'en-tête alterne croissant et décroissant. Le texte suit l'ordre naturel (« P2 » avant « P10 ») et les
+valeurs vides vont à la fin. Sans `rows`, l'option `allowSorting` vaut pour toute la grille.
+
+## Sélection
+
+```ts
+grid.selection = { mode: 'multiple', selectAction: 'click' };
+grid.addEventListener('itemSelectionChange', (event) => console.log(event.detail.selectedItems));
+```
+
+Modes `single` et `multiple` ; `selectAction` vaut `click`, `doubleClick` ou `checkboxOnly`. Annuler l'évènement
+refuse le changement. En React et Angular : `selection.onSelectionChange`, avec `event.canceled = true` pour refuser.

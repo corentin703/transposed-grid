@@ -28,3 +28,8 @@ devenv.local.yaml
 .superpowers/
 .idea/
 .vscode/
+
+# Site
+site/dist/
+site/.astro/
+site/public/demos/
