@@ -2,7 +2,7 @@
 
 > À mettre à jour à chaque fin de phase. Seul le code vérifié fait foi.
 
-**Plan actif** : `plans/jalon-1.md` (**brouillon, à valider**).
+**Plan actif** : `plans/jalon-1.md` (validé le 2026-12-29).
 
 ## État
 

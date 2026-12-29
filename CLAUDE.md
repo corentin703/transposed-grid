@@ -4,7 +4,7 @@
 > Instructions courtes, vérifiables par commande, zéro ambiguïté.
 
 Grille transposée (verticale) **headless**, 100 % front : un enregistrement par colonne, un champ par ligne.
-Cœur en TypeScript pur, adaptateur React, démo de comparaison de données techniques. Cahier des charges : **`BIBLE.md`**.
+Cœur en TypeScript pur, adaptateurs React et Angular, démo de comparaison de données techniques. Cahier des charges : **`BIBLE.md`**.
 
 ## Démarrage — contexte minimal (dans cet ordre, rien de plus)
 
@@ -34,12 +34,20 @@ Hiérarchie : `BIBLE.md` > `plans/*` > code > messages de commit. Un commit n'es
 |---|------|--------|
 | 1 | Compile, sans avertissement | sortie de `make build` |
 | 2 | Lint et types | sortie de `make check` |
-| 3 | Tests | unitaires (nominal + limite) et parcours navigateur si l'interface change ; bug corrigé = test de non-régression |
+| 3 | Tests (voir *Tests*) | sortie de `make check` ; bug corrigé = test de non-régression |
 | 4 | Branchement réel | le code est appelé par la bibliothèque ou la démo, pas seulement par ses tests |
 | 5 | Zéro placeholder | aucun stub ; sinon case `[ ]` + `(BLOCKED: raison)` |
 | 6 | Zéro doublon | `grep` montrant qu'aucun mécanisme équivalent n'existait |
 | 7 | API publique documentée | tout export nouveau ou modifié figure dans le README du paquet |
 | 8 | Plan coché et commit | `- [x]` avec preuve `fichier:ligne`, dans le même commit |
+
+## Tests — triptyque obligatoire
+
+| Niveau | Périmètre | Outil |
+|--------|-----------|-------|
+| Unitaire | cœur, sans DOM ; au moins un cas nominal et un cas limite | Vitest |
+| Intégration | chaque adaptateur avec son framework réel, dans un DOM simulé | Vitest |
+| E2E | même scénario sur les exemples React, Angular et JS, accessibilité comprise | Playwright, axe-core |
 
 ## Règles de code
 
