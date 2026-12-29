@@ -159,10 +159,15 @@ transposed-grid .toolbar {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.25rem 0;
+  padding: 0.25rem;
 }
 
 transposed-grid .toolbar__part {
   display: flex;
   gap: 0.5rem;
+}
+
+/* The focus colour would not show on the dark group rows. */
+transposed-grid .group_header[role='rowheader']:focus-visible {
+  outline-color: var(--transposed-table-group-focus-color, #fff);
 }

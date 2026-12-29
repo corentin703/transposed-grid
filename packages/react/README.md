@@ -24,6 +24,8 @@ const grid = useTransposedGrid({ rows, items, primaryKey: 'ref' });
 La zone de défilement doit avoir une hauteur (CSS). Un en-tête de groupe a `kind: 'group'` ; `toggleGroup(row.group)`
 le replie.
 
+Redimensionnement : `defaultDimensions: { allowResize: true }`, rien d'autre à écrire.
+
 Clavier : rien à faire, il est géré dès que la zone de défilement est branchée ; stylez
 `[role='gridcell']:focus-visible`.
 

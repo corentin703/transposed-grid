@@ -105,6 +105,7 @@ class PumpComparison {
     editing: demo.edits ? (editing as EditingOptions<Pump>) : undefined,
     comparison: demo.compares ? this.comparison() : undefined,
     primaryKey: 'ref',
+    defaultDimensions: { allowResize: true },
   }));
 
   constructor() {

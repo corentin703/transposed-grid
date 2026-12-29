@@ -16,6 +16,7 @@ export const DEFAULT_COLUMN_WIDTH = 150;
 export const DEFAULT_ROW_HEIGHT = 32;
 export const DEFAULT_HEADER_WIDTH = 200;
 export const OVERSCAN = 3;
+export const MIN_WIDTH = 40;
 
 export interface LayoutInput<T extends object> {
   options: GridOptions<T>;
@@ -25,12 +26,14 @@ export interface LayoutInput<T extends object> {
   isCollapsed: (group: Group) => boolean;
   keptRow?: string;
   keptColumn?: number;
+  /** Widths chosen by the user: by position for items, plus the row headers. */
+  widths?: { header?: number; columns: readonly (readonly [position: number, width: number])[] };
   /** Receives every row, rendered or not. */
   onRows?: (rows: WindowRow[]) => void;
   /** Row and position of the item being edited: rendered wherever the scroll is. */
   edited?: { row: string; column: number };
   /** The item shown at a position, with its pending changes. */
-  column: (index: number) => Omit<WindowColumn<T>, 'key' | 'left' | 'width' | 'index' | 'selected'>;
+  column: (index: number) => Omit<WindowColumn<T>, 'key' | 'left' | 'width' | 'index' | 'selected' | 'resizable'>;
   sort?: { dataField: string; order: SortOrder };
   isSortable: (row: Row) => boolean;
   reference?: { key: RecordKey; item: T };
@@ -45,10 +48,12 @@ type PlacedRow = Unplaced<WindowRow>;
 const clamp = (value: number, min = 0, max = Infinity) => Math.min(Math.max(value, min), max);
 
 export function computeWindow<T extends object>(input: LayoutInput<T>): GridWindow<T> {
-  const { options, rows, keys, viewport, isCollapsed, keptRow, sort, isSortable, reference, differing, selection, edited, column, keptColumn, onRows } = input;
+  const { options, rows, keys, viewport, isCollapsed, keptRow, sort, isSortable, reference, differing, selection, edited, column, keptColumn, onRows, widths } = input;
   const { defaultDimensions = {}, headerDimensions = {} } = options;
+  const headerResizable = (headerDimensions.allowResize ?? defaultDimensions.allowResize) === true;
+  const resizable = defaultDimensions.allowResize === true;
   const headerWidth = clamp(
-    headerDimensions.initialPixelWidth ?? DEFAULT_HEADER_WIDTH,
+    (headerResizable ? widths?.header : undefined) ?? headerDimensions.initialPixelWidth ?? DEFAULT_HEADER_WIDTH,
     headerDimensions.minPixelWidth,
     headerDimensions.maxPixelWidth,
   );
@@ -123,9 +128,28 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
 
   onRows?.(all);
 
-  const totalWidth = headerWidth + keys.length * columnWidth;
+  // Few columns differ from the common width: offsets are that width, corrected by those before.
+  const own = new Map(resizable ? widths?.columns : []);
+  const widthOf = (index: number) => own.get(index) ?? columnWidth;
+  const offsetOf = (index: number) => {
+    let total = index * columnWidth;
+    for (const [at, width] of own) if (at < index) total += width - columnWidth;
+    return total;
+  };
+  /** The first position whose offset goes past a limit. */
+  const firstAfter = (past: (index: number) => boolean) => {
+    let [low, high] = [0, keys.length];
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (past(middle)) high = middle;
+      else low = middle + 1;
+    }
+    return low;
+  };
+  const dataTotal = offsetOf(keys.length);
+  const totalWidth = headerWidth + dataTotal;
   const totalHeight = offset;
-  const empty = { totalWidth, totalHeight, headerWidth, rowCount: all.length, columnCount: keys.length };
+  const empty = { totalWidth, totalHeight, headerWidth, headerResizable, rowCount: all.length, columnCount: keys.length };
   const { width, height } = viewport;
   if (width <= 0 || height <= 0) return { rows: [], columns: [], ...empty };
 
@@ -140,9 +164,9 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
   const rowEnd = firstBelow === -1 ? scrolling.length : firstBelow + OVERSCAN;
 
   const dataWidth = Math.max(1, width - headerWidth);
-  const scrollLeft = clamp(viewport.scrollLeft, 0, Math.max(0, keys.length * columnWidth - dataWidth));
-  const columnStart = Math.max(0, Math.floor(scrollLeft / columnWidth) - OVERSCAN);
-  const columnEnd = Math.min(keys.length, Math.ceil((scrollLeft + dataWidth) / columnWidth) + OVERSCAN);
+  const scrollLeft = clamp(viewport.scrollLeft, 0, Math.max(0, dataTotal - dataWidth));
+  const columnStart = Math.max(0, firstAfter((at) => offsetOf(at + 1) > scrollLeft) - OVERSCAN);
+  const columnEnd = Math.min(keys.length, firstAfter((at) => offsetOf(at) >= scrollLeft + dataWidth) + OVERSCAN);
 
   const columns: WindowColumn<T>[] = [];
   const positions = Array.from({ length: Math.max(0, columnEnd - columnStart) }, (_, at) => columnStart + at);
@@ -155,8 +179,9 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
     columns.push({
       key: keys[index] as RecordKey,
       ...column(index),
-      left: headerWidth + index * columnWidth,
-      width: columnWidth,
+      left: headerWidth + offsetOf(index),
+      width: widthOf(index),
+      resizable,
       index,
       selected: selection?.keys.has(String(keys[index])),
     });

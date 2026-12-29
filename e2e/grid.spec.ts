@@ -186,6 +186,23 @@ test('works from the keyboard alone', async ({ page }) => {
   await expect(focused).toHaveText('33');
 });
 
+test('resizes a column with the pointer and the keyboard', async ({ page }) => {
+  const first = cell(page, 'P1', 'name');
+  const width = async () => Math.round((await first.boundingBox())!.width);
+  const before = await width();
+  const box = (await first.boundingBox())!;
+
+  await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width + 58, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(width).toBe(before + 60);
+
+  await first.focus();
+  await page.keyboard.press('Alt+ArrowLeft');
+  await expect.poll(width).toBe(before + 44);
+});
+
 test('keeps the keyboard in place while scrolling', async ({ page }) => {
   const toggle = page.getByRole('button', { name: 'Group 1' });
   await toggle.focus();

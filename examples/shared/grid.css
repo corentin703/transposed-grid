@@ -41,3 +41,8 @@
   outline: 2px solid var(--transposed-table-focus-color, #0d47a1);
   outline-offset: -2px;
 }
+
+/* The focus colour would not show on the dark group rows. */
+.group_header[role='rowheader']:focus-visible {
+  outline-color: var(--transposed-table-group-focus-color, #fff);
+}

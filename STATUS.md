@@ -2,13 +2,15 @@
 
 > À mettre à jour à chaque fin de phase. Seul le code vérifié fait foi.
 
-**Plan actif** : `plans/jalon-2.md` (le jalon 1 est terminé).
+**Plan actif** : `plans/jalon-3.md` (les jalons 1 et 2 sont terminés).
 
 ## État
 
 - **Base de travail : branche `dev`** (`main` est en retard).
-- J1 implémenté : cœur virtualisé, web component, adaptateurs React et Angular (lecture seule), trois exemples.
-- Jalon 2 : tri (J2-A), sélection (J2-B), édition (J2-C) et rendu libre des cellules (J2-D) faits. Jalon 3 : comparaison (J3-A) faite.
+- J1 implémenté : cœur virtualisé, web component, adaptateurs React et Angular, trois exemples.
+- Jalon 2 terminé : tri, sélection, édition, rendu libre des cellules, clavier, barre d'outils, redimensionnement.
+- Jalon 3 : comparaison (J3-A) faite. Reste le site, sa publication, les vérifications de production, npm.
+- Non vérifié : lecteur d'écran réel, redimensionnement au doigt (écran tactile).
 - Parcours commun `e2e/grid.spec.ts` : 9 combinaisons exemple × navigateur (Chromium, Firefox, WebKit de Nix).
   `@playwright/test` doit rester à la version de `playwright-driver` (`$PLAYWRIGHT_VERSION`).
 - Mesure locale du défilement (2026-12-29, Chromium sans affichage, 8 cœurs, 10 000 items × 201 champs,

@@ -6,6 +6,7 @@ export function sameWindow<T>(a: GridWindow<T>, b: GridWindow<T>): boolean {
     a.totalWidth === b.totalWidth &&
     a.totalHeight === b.totalHeight &&
     a.headerWidth === b.headerWidth &&
+    a.headerResizable === b.headerResizable &&
     a.rowCount === b.rowCount &&
     a.columnCount === b.columnCount &&
     sameList(a.rows, b.rows) &&

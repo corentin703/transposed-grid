@@ -1,3 +1,4 @@
+import { stepWidth, type ResizeGrid } from './resize.js';
 import type { CellPosition, GridMove, TransposedGrid } from './types.js';
 
 export type KeyboardGrid = Pick<
@@ -33,7 +34,7 @@ const isEditing = (cell: Element) => cell.classList.contains('cell-editing');
  * The grid pattern of ARIA: one tab stop, arrows between cells, controls inside cells reached with Enter or F2.
  * Renderers have nothing to do. Returns how to stop.
  */
-export function handleKeyboard(element: HTMLElement, grid: KeyboardGrid): () => void {
+export function handleKeyboard(element: HTMLElement, grid: KeyboardGrid & Partial<ResizeGrid>): () => void {
   let active: CellPosition | undefined;
   /** Set while the focus belongs to a cell that may not be rendered. */
   let owed = false;
@@ -161,6 +162,11 @@ export function handleKeyboard(element: HTMLElement, grid: KeyboardGrid): () => 
       event.preventDefault();
       if (waiting) pending = event.key;
       else act(target, event.key);
+      return;
+    }
+    if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight') && grid.setColumnWidth) {
+      // Only swallowed when used: elsewhere Alt and an arrow go back in history.
+      if (stepWidth(grid as ResizeGrid, target, event.key === 'ArrowRight' ? 1 : -1)) event.preventDefault();
       return;
     }
     let direction = MOVES[event.key];

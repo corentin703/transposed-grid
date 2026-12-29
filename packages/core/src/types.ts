@@ -237,6 +237,7 @@ export interface WindowColumn<T> {
   draft?: Readonly<Record<string, unknown>>;
   /** Set on the item being edited. */
   editing?: CellEdit;
+  resizable: boolean;
   /** Absent without selection. */
   selected?: boolean;
 }
@@ -247,6 +248,7 @@ export interface GridWindow<T> {
   totalWidth: number;
   totalHeight: number;
   headerWidth: number;
+  headerResizable: boolean;
   rowCount: number;
   columnCount: number;
 }
@@ -266,6 +268,8 @@ export interface TransposedGrid<T extends object> {
   setViewport(viewport: GridViewport): void;
   /** Same reference for as long as nothing visible changes. */
   getWindow(): GridWindow<T>;
+  /** Gives a column (the row headers without a key) another width, within its bounds. */
+  setColumnWidth(key: RecordKey | undefined, width: number): void;
   /** Keeps a row (and an item) rendered wherever the scroll is, so that the focus it holds survives. */
   keepRow(id: string | undefined, column?: RecordKey): void;
   toggleGroup(name: string): void;

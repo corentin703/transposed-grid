@@ -30,6 +30,7 @@ const demo = currentDemo();
 const grid = document.querySelector('transposed-grid') as HTMLElement & Components.TransposedGrid;
 if (demo.theme) grid.classList.add(demo.theme);
 grid.primaryKey = 'ref';
+grid.defaultDimensions = { allowResize: true };
 grid.rows = demo.rows.map((row) => ({ ...row, cellTemplate: templates[row.dataField] }));
 grid.groups = demo.groups;
 grid.fixedGroups = demo.fixedGroups;

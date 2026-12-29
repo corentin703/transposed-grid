@@ -1,5 +1,6 @@
 import type { ElementAttributes } from './attributes.js';
 import { handleKeyboard, type KeyboardGrid } from './keyboard.js';
+import { handleResize, type ResizeGrid } from './resize.js';
 import type { CellEdit, GridViewport, TransposedGrid } from './types.js';
 
 // What was set last time, so that the classes and styles of the host page are left alone.
@@ -99,7 +100,7 @@ export type EditorActions = Pick<
  */
 export function observeViewport(
   element: HTMLElement,
-  grid: { setViewport(viewport: GridViewport): void } & Partial<KeyboardGrid>,
+  grid: { setViewport(viewport: GridViewport): void } & Partial<KeyboardGrid & ResizeGrid>,
 ): () => void {
   const measure = () =>
     grid.setViewport({
@@ -114,10 +115,12 @@ export function observeViewport(
   observer?.observe(element);
   measure();
   const release = grid.navigate ? handleKeyboard(element, grid as KeyboardGrid) : undefined;
+  const releaseResize = grid.setColumnWidth ? handleResize(element, grid as ResizeGrid) : undefined;
 
   return () => {
     element.removeEventListener('scroll', measure);
     observer?.disconnect();
     release?.();
+    releaseResize?.();
   };
 }

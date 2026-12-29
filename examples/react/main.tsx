@@ -47,6 +47,7 @@ function PumpComparison() {
     editing: demo.edits ? (editing as EditingOptions<Pump>) : undefined,
     comparison: demo.compares ? comparison : undefined,
     primaryKey: 'ref',
+    defaultDimensions: { allowResize: true },
   });
   const { saveEdit, cancelEdit } = grid;
   useEffect(() => {

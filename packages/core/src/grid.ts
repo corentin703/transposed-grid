@@ -2,7 +2,7 @@ import { differingFields } from './comparison.js';
 import { readKeys, readRows } from './data.js';
 import { createEditing } from './editing.js';
 import { sameWindow } from './equal.js';
-import { computeWindow } from './layout.js';
+import { computeWindow, MIN_WIDTH } from './layout.js';
 import { move } from './navigation.js';
 import { describeSelection, keepSelectable } from './selection.js';
 import { sortPositions } from './sort.js';
@@ -25,6 +25,23 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
   let keptRow: string | undefined;
   let keptColumn: RecordKey | undefined;
   let rowIds: string[] = [];
+  let headerWidth: number | undefined;
+  const columnWidths = new Map<string, number>();
+  // Positions of the resized items, looked up again only when the order changes.
+  let placedWidths: { keys: readonly RecordKey[]; found: (readonly [number, number])[] } | undefined;
+  const widthsIn = (ordered: readonly RecordKey[]) => {
+    if (placedWidths?.keys !== ordered) {
+      const found: (readonly [number, number])[] = [];
+      if (columnWidths.size) {
+        ordered.forEach((key, at) => {
+          const width = columnWidths.get(String(key));
+          if (width !== undefined) found.push([at, width]);
+        });
+      }
+      placedWidths = { keys: ordered, found };
+    }
+    return { header: headerWidth, columns: placedWidths.found };
+  };
   let keys: RecordKey[] = readKeys(initial.items, initial.primaryKey);
   let rows: readonly Row[] = readRows(initial.rows, initial.items[0], initial.editing?.optionRowName);
   let viewport: GridViewport = { scrollLeft: 0, scrollTop: 0, width: 0, height: 0 };
@@ -160,6 +177,7 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       keptRow,
       keptColumn:
         keptColumn === undefined ? undefined : orderedKeys.findIndex((key) => String(key) === String(keptColumn)),
+      widths: widthsIn(orderedKeys),
       onRows: (all) => (rowIds = all.map((row) => row.id)),
       sort,
       isSortable,
@@ -205,6 +223,14 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
     keepRow(id, column) {
       keptRow = id;
       keptColumn = column;
+      update();
+    },
+    setColumnWidth(key, width) {
+      const bounds = (key === undefined ? options.headerDimensions : options.defaultDimensions) ?? {};
+      const within = Math.min(Math.max(width, bounds.minPixelWidth ?? MIN_WIDTH), bounds.maxPixelWidth ?? Infinity);
+      if (key === undefined) headerWidth = within;
+      else columnWidths.set(String(key), within);
+      placedWidths = undefined;
       update();
     },
     navigate: (from, direction, page = 1) => move(rowIds, sortedView(currentSort()).keys, from, direction, page),

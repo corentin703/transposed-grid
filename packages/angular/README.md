@@ -27,6 +27,8 @@ protected readonly grid = injectTransposedGrid<Pump>(() => ({ rows, items: this.
 La zone de défilement doit avoir une hauteur (CSS). Vos classes et vos styles sont conservés. Options propres à
 l'adaptateur : `striped` (une colonne sur deux porte `cell-striped`), `onGroupToggled`.
 
+Redimensionnement : `defaultDimensions: { allowResize: true }`, rien d'autre à écrire.
+
 Clavier : rien à faire, il est géré dès que la zone de défilement est branchée ; stylez
 `[role='gridcell']:focus-visible`.
 

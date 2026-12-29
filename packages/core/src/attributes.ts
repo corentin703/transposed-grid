@@ -49,6 +49,8 @@ export function headerAttributes<T>(window: GridWindow<T>, row: WindowRow): Elem
   return {
     role: 'rowheader',
     'aria-colindex': 1,
+    'data-resizable': window.headerResizable || undefined,
+    'aria-keyshortcuts': window.headerResizable ? 'Alt+ArrowLeft Alt+ArrowRight' : undefined,
     'aria-sort': row.sort && (row.sort === 'asc' ? 'ascending' : 'descending'),
     className: { field: 'cell_header', group: 'group_header', selection: 'cell_header selection_header' }[row.kind],
     style: {
@@ -101,6 +103,7 @@ export function cellAttributes<T>(row: WindowRow, column: WindowColumn<T>, strip
     'aria-description':
       comparison && (comparison === 'reference' ? 'Reference' : 'Differs from the reference'),
     'data-primary-key': String(column.key),
+    'data-resizable': column.resizable || undefined,
     style: {
       position: 'absolute',
       top: '0px',

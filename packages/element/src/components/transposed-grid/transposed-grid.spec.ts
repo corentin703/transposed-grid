@@ -494,4 +494,35 @@ describe('<transposed-grid>', () => {
       expect(fire(header(), 'contextmenu').defaultPrevented).toBe(true);
     });
   });
+  describe('column resizing', () => {
+    const open = () => mount({ defaultDimensions: { allowResize: true } });
+    const width = (element: Element, selector: string) => element.querySelector<HTMLElement>(selector)!.style.width;
+    const pointer = (node: Element | Document, type: string, clientX: number) =>
+      node.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX, button: 0 }));
+
+    it('follows a drag of the right edge, without clicking', async () => {
+      const element = await open();
+      const clicked = vi.fn();
+      element.addEventListener('itemClick', clicked);
+      const cell = element.querySelector<HTMLElement>('.cell_record')!;
+      cell.getBoundingClientRect = () => ({ left: 200, right: 350 }) as DOMRect;
+      pointer(cell, 'pointerdown', 348);
+      pointer(document, 'pointermove', 398);
+      pointer(document, 'pointerup', 398);
+      pointer(cell, 'click', 398);
+
+      await vi.waitFor(() => expect(width(element, '.cell_record')).toBe('200px'));
+      expect(clicked).not.toHaveBeenCalled();
+    });
+
+    it('resizes from the keyboard', async () => {
+      const element = await open();
+      await vi.waitFor(() => expect(element.querySelector('.cell_header[tabindex]')).not.toBeNull());
+      const header = element.querySelector<HTMLElement>('.cell_header')!;
+      header.focus();
+      header.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true }));
+
+      await vi.waitFor(() => expect(width(element, '.cell_header')).toBe('216px'));
+    });
+  });
 });

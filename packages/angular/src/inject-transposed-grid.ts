@@ -45,6 +45,7 @@ const EMPTY: GridWindow<never> = {
   totalWidth: 0,
   totalHeight: 0,
   headerWidth: 0,
+  headerResizable: false,
   rowCount: 0,
   columnCount: 0,
 };

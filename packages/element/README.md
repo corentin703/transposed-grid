@@ -35,6 +35,8 @@ grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
   Types `ToolbarOptions`, `ToolbarButtonOptions`, `ToolbarTemplate`.
 - Évènements de pointeur : `itemHovering`, `itemContextMenu` et `headerContextMenu` (annuler ferme le menu du
   navigateur).
+- Redimensionnement : `grid.defaultDimensions = { allowResize: true }` ; bord droit à la souris, `Alt+←/→` au
+  clavier.
 - Clavier : `Tab` entre et sort de la grille, les flèches parcourent les cellules, `Entrée`/`F2` agit, `Espace`
   sélectionne. Couleur du contour : `--transposed-table-focus-color`.
 - Tri : `allowSorting` (lignes déduites) ou `row.allowSorting`, ordre initial par `row.orderedBy`.
