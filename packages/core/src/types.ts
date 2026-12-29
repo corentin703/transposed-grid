@@ -1,0 +1,102 @@
+export type RecordKey = string | number;
+
+export interface RowDimensionSettings {
+  minPixelHeight?: number;
+  maxPixelHeight?: number;
+  pixelHeight?: number;
+}
+
+export interface ColumnDimensionSettings {
+  allowResize?: boolean;
+  minPixelWidth?: number;
+  maxPixelWidth?: number;
+  initialPixelWidth?: number;
+}
+
+export type DimensionSettings = ColumnDimensionSettings & RowDimensionSettings;
+
+export interface Row {
+  dataField: string;
+  caption?: string;
+  group?: string;
+  visible?: boolean;
+  dimensions?: RowDimensionSettings;
+}
+
+export interface Group {
+  name: string;
+  caption?: string;
+  collapsed: boolean;
+}
+
+export interface GroupToggledEvent {
+  group: Group;
+  rows: Row[];
+  /** A listener may change it to accept or refuse the toggle. */
+  collapsed: boolean;
+}
+
+export interface GridOptions<T extends object = Record<string, unknown>> {
+  /** Field definitions; inferred from the first item when absent. */
+  rows?: readonly Row[];
+  items: readonly T[];
+  /** Name of the item property that identifies an item. */
+  primaryKey: keyof T & string;
+  groups?: readonly Group[];
+  fixedGroups?: readonly Group[];
+  defaultDimensions?: DimensionSettings;
+  headerDimensions?: DimensionSettings;
+  onGroupToggled?: (event: GroupToggledEvent) => void;
+}
+
+export interface GridViewport {
+  scrollLeft: number;
+  scrollTop: number;
+  width: number;
+  height: number;
+}
+
+export interface WindowRow {
+  kind: 'field' | 'group';
+  /** Unique among field and group rows. */
+  id: string;
+  /** Set on field rows only. */
+  dataField?: string;
+  /** Set on group header rows only. */
+  group?: string;
+  collapsed?: boolean;
+  caption: string;
+  top: number;
+  height: number;
+  /** Position among all rows, rendered or not. */
+  index: number;
+  pinned: boolean;
+}
+
+export interface WindowColumn<T> {
+  key: RecordKey;
+  item: T;
+  /** Offset from the left of the canvas, header included. */
+  left: number;
+  width: number;
+  index: number;
+}
+
+export interface GridWindow<T> {
+  rows: WindowRow[];
+  columns: WindowColumn<T>[];
+  totalWidth: number;
+  totalHeight: number;
+  headerWidth: number;
+  rowCount: number;
+  columnCount: number;
+}
+
+export interface TransposedGrid<T extends object> {
+  setOptions(options: GridOptions<T>): void;
+  setViewport(viewport: GridViewport): void;
+  /** Same reference for as long as nothing visible changes. */
+  getWindow(): GridWindow<T>;
+  toggleGroup(name: string): void;
+  subscribe(listener: () => void): () => void;
+}

@@ -1,2 +1,4 @@
-export { createGrid, GridError } from './grid.js';
-export type { Cell, Column, Field, Grid, GridErrorCode, GridOptions, RecordKey, Row } from './grid.js';
+export { GridError } from './errors.js';
+export type { GridErrorCode } from './errors.js';
+export { createTransposedGrid } from './grid.js';
+export type * from './types.js';

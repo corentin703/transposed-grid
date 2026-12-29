@@ -1,25 +1,22 @@
 # @transposed-grid/core
 
-Cœur headless de la grille transposée : un enregistrement par colonne, un champ par ligne. Aucun DOM, aucun style.
+Cœur headless de la grille transposée : un item par colonne, un champ par ligne. Aucun DOM sur l'entrée principale.
 
 ```ts
-import { createGrid } from '@transposed-grid/core';
-
-const grid = createGrid({
-  fields: [{ id: 'flow', label: 'Débit (m³/h)' }, { id: 'pressure' }],
-  records: [{ ref: 'A', flow: 12, pressure: 6 }, { ref: 'B', flow: 18 }],
+const grid = createTransposedGrid({
+  rows: [{ dataField: 'flow', caption: 'Débit' }],
+  items: [{ ref: 'A', flow: 12 }],
   primaryKey: 'ref',
 });
-
-grid.columns; // [{ key: 'A', record }, { key: 'B', record }]
-grid.rows[0]; // { field, label: 'Débit (m³/h)', cells: [{ key: 'A', value: 12 }, { key: 'B', value: 18 }] }
+grid.subscribe(() => render(grid.getWindow()));
+grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
 ```
 
 ## Exports
 
-- `createGrid(options)` : calcule le modèle.
-- `GridError` : `code` vaut `duplicate-field-id`, `duplicate-record-key` ou `invalid-record-key`.
-  Une clé est une chaîne non vide ou un nombre fini ; `1` et `'1'` sont considérées comme la même clé.
-- Types : `GridOptions`, `Grid`, `Field`, `Column`, `Row`, `Cell`, `RecordKey`, `GridErrorCode`.
-
-Un champ lit la propriété de même nom sur l'enregistrement ; sans `label`, la ligne porte l'`id`.
+- `createTransposedGrid(options)` : `setOptions`, `setViewport`, `getWindow`, `toggleGroup`, `subscribe`.
+  `getWindow` renvoie la même référence tant que rien de visible ne change. Un item modifié sur place n'est pas
+  détecté : passer un nouvel objet.
+- `GridError` : `code` vaut `missing-primary-key`, `invalid-record-key`, `duplicate-record-key` ou
+  `duplicate-data-field`. Une clé est une chaîne non vide ou un nombre fini ; `1` et `'1'` sont la même clé.
+- Types : `GridOptions`, `GridViewport`, `GridWindow`, `WindowRow`, `WindowColumn`, `Row`, `Group`.

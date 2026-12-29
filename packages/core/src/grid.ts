@@ -1,80 +1,43 @@
-export type RecordKey = string | number;
+import { readKeys, readRows } from './data.js';
+import { sameWindow } from './equal.js';
+import { computeWindow } from './layout.js';
+import type { GridOptions, GridViewport, GridWindow, RecordKey, Row, TransposedGrid } from './types.js';
 
-export interface Field {
-  /** Name of the record property shown on this row. */
-  id: string;
-  label?: string;
-}
+export function createTransposedGrid<T extends object>(initial: GridOptions<T>): TransposedGrid<T> {
+  const listeners = new Set<() => void>();
+  let options = initial;
+  let keys: RecordKey[] = readKeys(initial.items, initial.primaryKey);
+  let rows: readonly Row[] = readRows(initial.rows, initial.items[0]);
+  let viewport: GridViewport = { scrollLeft: 0, scrollTop: 0, width: 0, height: 0 };
+  let current: GridWindow<T> = computeWindow({ options, rows, keys, viewport });
 
-export interface GridOptions<T extends object> {
-  fields: readonly Field[];
-  records: readonly T[];
-  /** Name of the record property that identifies a record. */
-  primaryKey: keyof T & string;
-}
+  const update = () => {
+    const next = computeWindow({ options, rows, keys, viewport });
+    if (sameWindow(current, next)) return;
+    current = next;
+    listeners.forEach((listener) => listener());
+  };
 
-export interface Column<T> {
-  key: RecordKey;
-  record: T;
-}
-
-export interface Cell {
-  /** Key of the record (column) the cell belongs to. */
-  key: RecordKey;
-  value: unknown;
-}
-
-export interface Row {
-  field: Field;
-  label: string;
-  cells: Cell[];
-}
-
-export interface Grid<T> {
-  columns: Column<T>[];
-  rows: Row[];
-}
-
-export type GridErrorCode = 'duplicate-field-id' | 'duplicate-record-key' | 'invalid-record-key';
-
-export class GridError extends Error {
-  constructor(
-    readonly code: GridErrorCode,
-    message: string,
-  ) {
-    super(message);
-    this.name = 'GridError';
-  }
-}
-
-export function createGrid<T extends object>({ fields, records, primaryKey }: GridOptions<T>): Grid<T> {
-  const fieldIds = new Set<string>();
-  for (const { id } of fields) {
-    if (fieldIds.has(id)) throw new GridError('duplicate-field-id', `Duplicate field id: ${id}`);
-    fieldIds.add(id);
-  }
-
-  // Compared as strings: 1 and '1' would collide as rendering keys.
-  const recordKeys = new Set<string>();
-  const columns = records.map((record) => {
-    const key: unknown = record[primaryKey];
-    if (!isRecordKey(key)) {
-      throw new GridError('invalid-record-key', `Missing or invalid "${primaryKey}" on a record`);
-    }
-    if (recordKeys.has(String(key))) throw new GridError('duplicate-record-key', `Duplicate record key: ${key}`);
-    recordKeys.add(String(key));
-    return { key, record };
-  });
-
-  const rows = fields.map((field) => ({
-    field,
-    label: field.label ?? field.id,
-    cells: columns.map(({ key, record }) => ({ key, value: (record as Record<string, unknown>)[field.id] })),
-  }));
-
-  return { columns, rows };
-}
-
-function isRecordKey(value: unknown): value is RecordKey {
-  return (typeof value === 'string' && value !== '') || Number.isFinite(value);
+  return {
+    setOptions(next) {
+      // Validate everything before touching the state.
+      const sameItems = next.items === options.items && next.primaryKey === options.primaryKey;
+      const nextKeys = sameItems ? keys : readKeys(next.items, next.primaryKey);
+      const nextRows = readRows(next.rows, next.items[0]);
+      options = next;
+      keys = nextKeys;
+      rows = nextRows;
+      update();
+    },
+    setViewport(next) {
+      viewport = next;
+      update();
+    },
+    getWindow: () => current,
+    toggleGroup() {},
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
 }
