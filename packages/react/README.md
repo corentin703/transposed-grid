@@ -24,6 +24,9 @@ const grid = useTransposedGrid({ rows, items, primaryKey: 'ref' });
 La zone de défilement doit avoir une hauteur (CSS). Un en-tête de groupe a `kind: 'group'` ; `toggleGroup(row.group)`
 le replie.
 
+Clavier : rien à faire, il est géré dès que la zone de défilement est branchée ; stylez
+`[role='gridcell']:focus-visible`.
+
 Édition : passer l'option `editing` ; quand `column.editing?.dataField === row.dataField`, rendre
 `<input {...grid.editorProps(row, column)} />` et `column.editing.error`. Puis `grid.saveEdit()` ou
 `grid.cancelEdit()` ; aussi `grid.startEdit(clé, champ)` et `grid.getChanges()`.

@@ -20,6 +20,7 @@ barre d'outils, redimensionnement des colonnes, et les évènements et méthodes
 | Édition : toute valeur saisie devenait du texte | le type est conservé ; les objets exigent `editionCellTemplate` | ajuster le code qui lisait du texte |
 | `focus` d'un template d'édition : `focusInput()` | `focus` renvoyé par le template, appelé à l'ouverture | adapter les éditeurs personnalisés |
 | `editing.texts`, `confirmDelete` | sans effet tant que la barre d'outils n'existe pas | fournir ses propres boutons |
+| Chaque contrôle d'une cellule était dans l'ordre de tabulation | la grille est une seule étape de tabulation ; `Entrée` ou `F2` atteint le contrôle | rien |
 | Éléments `item-cell`, `default-cell-template`… | non publiés | ne plus les cibler |
 | `data-data-field` sur chaque cellule | sur la ligne (`.grid_row`) ; la cellule garde `data-primary-key` | cibler `[data-data-field="x"] [data-primary-key="A"]` |
 | Dates affichées avec `toUTCString()` | `String(date)`, donc en heure locale | passer une chaîne déjà formatée |

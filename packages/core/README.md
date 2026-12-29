@@ -39,6 +39,11 @@ grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
   champ (type `EditorActions`). Types `EditingOptions`, `StartEditAction`, `EditorType`, `CellEdit`, `EditEvent`,
   `EditionResult`, `EditionValidationEvent`, `EditionCancelEvent`. Après enregistrement, les valeurs restent
   affichées jusqu'à ce que l'application fournisse un nouveau tableau d'items.
+- Clavier : `observeViewport` (`core/dom`) applique le motif « grid » d'ARIA sans rien demander au rendu : une seule
+  étape de tabulation, flèches, `Début`/`Fin` (`Ctrl` : première et dernière cellule), `Page préc./suiv.`,
+  `Entrée`/`F2` (éditeur, sinon contrôle de la cellule ; en-tête : tri ou repli), `Espace` (sélection), `Échap`
+  (revenir à la cellule). Les contrôles dans les cellules sortent de l'ordre de tabulation. `navigate(position,
+  déplacement, page?)` et `keepRow(ligne, item?)` le servent. Types `CellPosition`, `GridMove`.
 - `GridError` : `code` vaut `missing-primary-key`, `invalid-record-key`, `duplicate-record-key` ou
   `duplicate-data-field`. Une clé est une chaîne non vide ou un nombre fini ; `1` et `'1'` sont la même clé.
 - Pour les moteurs de rendu : `viewportAttributes`, `canvasAttributes`, `rowAttributes`, `headerAttributes`,

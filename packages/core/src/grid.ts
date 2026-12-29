@@ -3,6 +3,7 @@ import { readKeys, readRows } from './data.js';
 import { createEditing } from './editing.js';
 import { sameWindow } from './equal.js';
 import { computeWindow } from './layout.js';
+import { move } from './navigation.js';
 import { describeSelection, keepSelectable } from './selection.js';
 import { sortPositions } from './sort.js';
 import type { Group, GridOptions, GridViewport, GridWindow, RecordKey, Row, SortOrder, TransposedGrid } from './types.js';
@@ -22,6 +23,8 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
   // Own copy, matching the keys: the caller may mutate its array.
   let items: readonly T[] = [...initial.items];
   let keptRow: string | undefined;
+  let keptColumn: RecordKey | undefined;
+  let rowIds: string[] = [];
   let keys: RecordKey[] = readKeys(initial.items, initial.primaryKey);
   let rows: readonly Row[] = readRows(initial.rows, initial.items[0], initial.editing?.optionRowName);
   let viewport: GridViewport = { scrollLeft: 0, scrollTop: 0, width: 0, height: 0 };
@@ -155,6 +158,9 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       viewport,
       isCollapsed,
       keptRow,
+      keptColumn:
+        keptColumn === undefined ? undefined : orderedKeys.findIndex((key) => String(key) === String(keptColumn)),
+      onRows: (all) => (rowIds = all.map((row) => row.id)),
       sort,
       isSortable,
       reference: reference && { key: reference.key, item: editing.itemOf(reference.key, reference.item) },
@@ -196,10 +202,12 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       update();
     },
     getWindow: () => current,
-    keepRow(id) {
+    keepRow(id, column) {
       keptRow = id;
+      keptColumn = column;
       update();
     },
+    navigate: (from, direction, page = 1) => move(rowIds, sortedView(currentSort()).keys, from, direction, page),
     toggleGroup(name) {
       const group = [...(options.fixedGroups ?? []), ...(options.groups ?? [])].find((candidate) => candidate.name === name);
       if (!group) return;

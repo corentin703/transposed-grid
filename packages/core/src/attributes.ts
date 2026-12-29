@@ -18,7 +18,6 @@ export function viewportAttributes<T>(window: GridWindow<T>): ElementAttributes 
     'aria-rowcount': window.rowCount,
     'aria-colcount': window.columnCount + 1,
     'aria-multiselectable': window.rows.some((row) => row.kind === 'selection' && row.mode === 'multiple') || undefined,
-    tabIndex: 0,
     className: 'table_container',
     style: { overflow: 'auto', position: 'relative' },
   };

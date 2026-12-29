@@ -24,6 +24,9 @@ export interface LayoutInput<T extends object> {
   viewport: GridViewport;
   isCollapsed: (group: Group) => boolean;
   keptRow?: string;
+  keptColumn?: number;
+  /** Receives every row, rendered or not. */
+  onRows?: (rows: WindowRow[]) => void;
   /** Row and position of the item being edited: rendered wherever the scroll is. */
   edited?: { row: string; column: number };
   /** The item shown at a position, with its pending changes. */
@@ -42,7 +45,7 @@ type PlacedRow = Unplaced<WindowRow>;
 const clamp = (value: number, min = 0, max = Infinity) => Math.min(Math.max(value, min), max);
 
 export function computeWindow<T extends object>(input: LayoutInput<T>): GridWindow<T> {
-  const { options, rows, keys, viewport, isCollapsed, keptRow, sort, isSortable, reference, differing, selection, edited, column } = input;
+  const { options, rows, keys, viewport, isCollapsed, keptRow, sort, isSortable, reference, differing, selection, edited, column, keptColumn, onRows } = input;
   const { defaultDimensions = {}, headerDimensions = {} } = options;
   const headerWidth = clamp(
     headerDimensions.initialPixelWidth ?? DEFAULT_HEADER_WIDTH,
@@ -118,6 +121,8 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
     return positioned;
   });
 
+  onRows?.(all);
+
   const totalWidth = headerWidth + keys.length * columnWidth;
   const totalHeight = offset;
   const empty = { totalWidth, totalHeight, headerWidth, rowCount: all.length, columnCount: keys.length };
@@ -141,10 +146,11 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
 
   const columns: WindowColumn<T>[] = [];
   const positions = Array.from({ length: Math.max(0, columnEnd - columnStart) }, (_, at) => columnStart + at);
-  if (edited && edited.column >= 0) {
-    if (edited.column < columnStart) positions.unshift(edited.column);
-    if (edited.column >= columnEnd) positions.push(edited.column);
-  }
+  const wanted = [...new Set([edited?.column, keptColumn])]
+    .filter((at): at is number => at !== undefined && at >= 0 && (at < columnStart || at >= columnEnd))
+    .sort((a, b) => a - b);
+  positions.unshift(...wanted.filter((at) => at < columnStart));
+  positions.push(...wanted.filter((at) => at >= columnEnd));
   for (const index of positions) {
     columns.push({
       key: keys[index] as RecordKey,

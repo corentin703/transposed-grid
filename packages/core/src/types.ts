@@ -249,13 +249,23 @@ export interface GridWindow<T> {
   columnCount: number;
 }
 
+/** A cell by its row and item; no `column` for the row header. */
+export interface CellPosition {
+  row: string;
+  column?: RecordKey;
+}
+
+export type GridMove = 'left' | 'right' | 'up' | 'down' | 'home' | 'end' | 'first' | 'last' | 'pageUp' | 'pageDown';
+
 export interface TransposedGrid<T extends object> {
+  /** Where a move leads from a cell, rendered or not. `page` is the number of rows of a page. */
+  navigate(from: CellPosition, move: GridMove, page?: number): CellPosition | undefined;
   setOptions(options: GridOptions<T>): void;
   setViewport(viewport: GridViewport): void;
   /** Same reference for as long as nothing visible changes. */
   getWindow(): GridWindow<T>;
-  /** Keeps a row rendered wherever the scroll is, so that the focus it holds survives. */
-  keepRow(id: string | undefined): void;
+  /** Keeps a row (and an item) rendered wherever the scroll is, so that the focus it holds survives. */
+  keepRow(id: string | undefined, column?: RecordKey): void;
   toggleGroup(name: string): void;
   /** Orders the items by a field: ascending first, then alternating. */
   toggleSort(dataField: string): void;

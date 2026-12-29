@@ -353,4 +353,64 @@ describe('<transposed-grid>', () => {
       expect(element.querySelector('.cell-updated')).not.toBeNull();
     });
   });
+  describe('keyboard', () => {
+    const rows = [{ dataField: 'flow', caption: 'Flow', allowSorting: true }, { dataField: 'ref' }];
+    const values = [
+      { ref: 'A', flow: 2 },
+      { ref: 'B', flow: 1 },
+    ];
+    const open = (more = {}) => mount({ items: values, rows, ...more });
+    const press = (key: string, more = {}) =>
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...more }));
+    const focused = () => document.activeElement!.textContent;
+    const enter = async (element: Element) => {
+      await vi.waitFor(() => expect(element.querySelector('[tabindex="0"]')).not.toBeNull());
+      element.querySelector<HTMLElement>('[tabindex="0"]')!.focus();
+    };
+
+    it('is a single tab stop, inner controls included', async () => {
+      const element = await open({ selection: { mode: 'multiple' } });
+      await enter(element);
+
+      expect(element.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+      expect([...element.querySelectorAll('button, input')].every((node) => node.getAttribute('tabindex') === '-1')).toBe(true);
+    });
+
+    it('moves with the arrows and acts on Enter and Space', async () => {
+      const element = await open({ selection: { mode: 'multiple' }, editing: { allowUpdating: true } });
+      await enter(element);
+      press('ArrowDown');
+      expect(focused()).toBe('2');
+      press('ArrowRight');
+      expect(focused()).toBe('1');
+      press(' ');
+      await vi.waitFor(() => expect(element.querySelector('.cell-selected')).not.toBeNull());
+      press('Enter');
+      await vi.waitFor(() => expect(document.activeElement!.className).toContain('cell_editor'));
+    });
+
+    it('sorts from a focused header', async () => {
+      const element = await open();
+      await enter(element);
+      press('ArrowLeft');
+      press('Enter');
+
+      await vi.waitFor(() => expect(texts(element, '[data-data-field="flow"] .cell_record')).toEqual(['1', '2']));
+    });
+
+    it('takes the focus back when a custom editor closes', async () => {
+      const cellTemplate = ({ value }: { value: unknown }) => {
+        const span = document.createElement('span');
+        span.textContent = String(value);
+        return span;
+      };
+      const element = await open({ rows: [{ dataField: 'flow', cellTemplate }], editing: { allowUpdating: true } });
+      await enter(element);
+      press('Enter');
+      await vi.waitFor(() => expect(document.activeElement!.tagName).toBe('INPUT'));
+      press('Enter');
+
+      await vi.waitFor(() => expect([document.activeElement!.getAttribute('role'), focused()]).toEqual(['gridcell', '2']));
+    });
+  });
 });

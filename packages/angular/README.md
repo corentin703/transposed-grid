@@ -27,6 +27,9 @@ protected readonly grid = injectTransposedGrid<Pump>(() => ({ rows, items: this.
 La zone de défilement doit avoir une hauteur (CSS). Vos classes et vos styles sont conservés. Options propres à
 l'adaptateur : `striped` (une colonne sur deux porte `cell-striped`), `onGroupToggled`.
 
+Clavier : rien à faire, il est géré dès que la zone de défilement est branchée ; stylez
+`[role='gridcell']:focus-visible`.
+
 Édition : passer l'option `editing` ; quand `column.editing?.dataField === row.dataField`, placer
 `<input tgEditor />` dans la cellule et afficher `column.editing.error`. Puis `grid.saveEdit()` ou
 `grid.cancelEdit()` ; aussi `grid.startEdit(clé, champ)` et `grid.getChanges()`. Export `TgEditor`.

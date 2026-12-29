@@ -15,7 +15,7 @@ const [pinned, group, field] = window.rows;
 
 describe('attributes', () => {
   it('describes the whole grid to assistive technology, headers included', () => {
-    expect(viewportAttributes(window)).toMatchObject({ role: 'grid', 'aria-rowcount': 3, 'aria-colcount': 3, tabIndex: 0 });
+    expect(viewportAttributes(window)).toMatchObject({ role: 'grid', 'aria-rowcount': 3, 'aria-colcount': 3 });
   });
 
   it('sticks pinned rows and positions the others', () => {
@@ -70,18 +70,21 @@ describe('dom helpers', () => {
 
     expect(setViewport.mock.calls.map(([viewport]) => viewport.scrollTop)).toEqual([0, 40]);
   });
-  it('tells the grid which row has the focus', () => {
+  it('keeps the focused cell rendered, even once the focus has left', () => {
     const element = document.createElement('div');
-    element.innerHTML = '<div role="row" data-data-field="name"><button></button></div>';
+    element.innerHTML =
+      '<div role="row" data-data-field="name"><div role="gridcell" data-primary-key="A"></div></div>';
     document.body.append(element);
     const keepRow = vi.fn();
-    const disconnect = observeViewport(element, { setViewport: () => {}, keepRow });
-    const button = element.querySelector('button')!;
-    button.focus();
-    button.blur();
+    const grid = { setViewport: () => {}, keepRow, navigate: () => undefined };
+    const disconnect = observeViewport(element, grid as unknown as Parameters<typeof observeViewport>[1]);
+    const cell = element.querySelector<HTMLElement>('[role="gridcell"]')!;
+    expect(cell.tabIndex).toBe(0);
+    cell.focus();
+    cell.blur();
     disconnect();
     element.remove();
 
-    expect(keepRow.mock.calls).toEqual([['field:name'], [undefined]]);
+    expect(keepRow.mock.calls).toEqual([['field:name', 'A']]);
   });
 });

@@ -138,3 +138,9 @@ transposed-grid .cell_header button:focus-visible,
 transposed-grid .group_header button:focus-visible {
   outline: 2px solid currentColor;
 }
+
+transposed-grid [role='gridcell']:focus-visible,
+transposed-grid [role='rowheader']:focus-visible {
+  outline: 2px solid var(--transposed-table-focus-color, #0d47a1);
+  outline-offset: -2px;
+}

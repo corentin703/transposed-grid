@@ -152,6 +152,40 @@ test('edits values, refuses a wrong one, then saves', async ({ page }) => {
   await expect(cell(page, 'P1', 'power')).not.toHaveClass(/cell-updated/);
 });
 
+test('works from the keyboard alone', async ({ page }) => {
+  await page.goto('/?demo=editing');
+  await cell(page, 'P1', 'name').waitFor();
+  const focused = page.locator(':focus');
+  const tabInto = async () => {
+    for (let press = 0; press < 15; press++) {
+      if ((await page.evaluate(() => document.activeElement?.getAttribute('role'))) === 'gridcell') return;
+      await page.keyboard.press('Tab');
+    }
+  };
+  await tabInto();
+  await expect(focused).toHaveText('Pump 1');
+
+  await page.keyboard.press('Control+End');
+  // Last item, last field.
+  await expect(focused).toHaveAttribute('data-primary-key', 'P30');
+  await expect(focused).toHaveText('true');
+  await page.keyboard.press('Control+Home');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  const power = page.getByRole('spinbutton', { name: 'Power (kW) of P1' });
+  await expect(power).toBeFocused();
+  await power.fill('33');
+  await page.keyboard.press('Enter');
+  await expect(focused).toHaveText('33');
+
+  // One tab stop: a single press leaves the grid, another comes back to the same cell.
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(focused).toHaveText('33');
+});
+
 test('keeps the keyboard in place while scrolling', async ({ page }) => {
   const toggle = page.getByRole('button', { name: 'Group 1' });
   await toggle.focus();

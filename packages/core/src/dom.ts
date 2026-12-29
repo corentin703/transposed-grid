@@ -1,4 +1,5 @@
 import type { ElementAttributes } from './attributes.js';
+import { handleKeyboard, type KeyboardGrid } from './keyboard.js';
 import type { CellEdit, GridViewport, TransposedGrid } from './types.js';
 
 // What was set last time, so that the classes and styles of the host page are left alone.
@@ -92,20 +93,13 @@ export type EditorActions = Pick<
   'editNext' | 'commitEdit' | 'revertEdit' | 'undoEdit' | 'setEditValue'
 >;
 
-function rowId(target: EventTarget | null): string | undefined {
-  const row = target instanceof Element ? target.closest<HTMLElement>('[role="row"]') : null;
-  if (!row) return undefined;
-  const { dataField, groupName } = row.dataset;
-  return dataField !== undefined ? `field:${dataField}` : `group:${groupName}`;
-}
-
 /**
- * Feeds the grid with the size and scroll position of its scrolling element, and with the row holding the focus.
+ * Feeds the grid with the size and scroll position of its scrolling element, and handles the keyboard.
  * Returns how to stop.
  */
 export function observeViewport(
   element: HTMLElement,
-  grid: { setViewport(viewport: GridViewport): void; keepRow?(id: string | undefined): void },
+  grid: { setViewport(viewport: GridViewport): void } & Partial<KeyboardGrid>,
 ): () => void {
   const measure = () =>
     grid.setViewport({
@@ -115,21 +109,15 @@ export function observeViewport(
       height: element.clientHeight,
     });
 
-  const focus = (event: FocusEvent) => grid.keepRow?.(rowId(event.target));
-  const blur = (event: FocusEvent) => {
-    if (!element.contains(event.relatedTarget as Node | null)) grid.keepRow?.(undefined);
-  };
-  element.addEventListener('focusin', focus);
-  element.addEventListener('focusout', blur);
   element.addEventListener('scroll', measure, { passive: true });
   const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
   observer?.observe(element);
   measure();
+  const release = grid.navigate ? handleKeyboard(element, grid as KeyboardGrid) : undefined;
 
   return () => {
-    element.removeEventListener('focusin', focus);
-    element.removeEventListener('focusout', blur);
     element.removeEventListener('scroll', measure);
     observer?.disconnect();
+    release?.();
   };
 }

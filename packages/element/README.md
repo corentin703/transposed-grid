@@ -30,6 +30,8 @@ grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
   ligne : `editionCellTemplate` (type `EditCellTemplateProps`). Méthodes `saveEdit()`, `cancelEdit()` ;
   évènements `editionStarted`, `editionValidation`, `editionEnded`, `save`, `cancel` (annulable). Types
   `EditingOptions`, `EditionResult`, `EditionValidationEvent`, `EditionCancelEvent`.
+- Clavier : `Tab` entre et sort de la grille, les flèches parcourent les cellules, `Entrée`/`F2` agit, `Espace`
+  sélectionne. Couleur du contour : `--transposed-table-focus-color`.
 - Tri : `allowSorting` (lignes déduites) ou `row.allowSorting`, ordre initial par `row.orderedBy`.
 - Évènements : `groupToggled` (annulable), `headerClick` (annulable : empêche le tri), `contentRendered`. Méthode : `redraw()`.
 - Le rendu est asynchrone : `await grid.redraw()` avant de lire le DOM.
