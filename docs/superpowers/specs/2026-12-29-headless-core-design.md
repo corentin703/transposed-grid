@@ -6,7 +6,7 @@ Date : 2026-12-29. Statut : **à relire**. Base : branche `dev`.
 ## 1. Intention
 
 Vitrine de compétences, à partir d'un besoin réel : comparer des données techniques dans un MES, avec des
-milliers d'enregistrements. Le résultat doit être utilisable, pas seulement démonstratif.
+milliers d'enregistrements. La bibliothèque doit être **utilisable en production** dans des projets réels.
 
 ## 2. Objectifs et limites
 
@@ -100,7 +100,8 @@ vocabulaire : **il est à remplacer**. Ses règles sur les clés (absentes, inva
 - **Enregistrement** : `defineCustomElements()`.
 - **Templates** : mêmes signatures, avec `constructor`, `destructor`, `focus`. Ils sont appelés à chaque entrée
   d'une cellule dans la fenêtre, donc plus souvent qu'avant.
-- **Style** : pas de Shadow DOM ; feuille ajoutée une fois à la racine qui contient l'élément. Les variables
+- **Style** : pas de Shadow DOM ; feuille constructible (`adoptedStyleSheets`), ajoutée une fois à la racine qui
+  contient l'élément, pour rester compatible avec une politique de sécurité de contenu stricte. Les variables
   `--transposed-table-*` et les classes principales (`.cell_header`, `.cell-selected`, `.cell-striped`,
   `.cell-updated`, `.group_header`, `.table_container`) sont conservées.
 
@@ -148,17 +149,33 @@ Jeu de référence : 10 000 enregistrements × 200 champs en 10 groupes, fenêtr
 
 Les seuils de durée en CI sont multipliés par 3, pour éviter les échecs dus à la machine.
 
-## 10. Tests
+## 10. Exigences de production (mon choix)
+
+| Exigence | Vérification |
+|---|---|
+| Versionnage sémantique et journal des changements | `CHANGELOG.md`, contrôlé à la publication |
+| Le paquet publié s'installe et fonctionne | test qui installe l'archive (`npm pack`) dans un projet vierge |
+| Versions des frameworks encore maintenues, pas seulement la dernière | même test sur la plus ancienne annoncée |
+| Aucune donnée interprétée comme du HTML | test avec des valeurs contenant du balisage |
+| Pas de fuite mémoire : templates détruits, écouteurs retirés | test après défilement et retrait de l'élément |
+| Import possible sans DOM (rendu serveur) | test d'import sous Node |
+| Navigateurs : deux dernières versions de Chrome, Edge, Firefox et Safari | scénario navigateur sur Chromium, Firefox et WebKit |
+| Un template qui échoue ne casse pas la grille | test ; l'erreur est signalée dans la console |
+
+Les seuils de performance (§9) et l'accessibilité (§8) en font partie. La publication n'a lieu qu'une fois ces
+contrôles verts.
+
+## 11. Tests
 
 Unitaires sur le cœur ; intégration de `element`, `react` et `angular` dans un DOM simulé ; un même scénario
 Playwright et axe-core sur les trois exemples ; une vérification de types de la surface publique reprise de `dev`.
 
-## 11. Laissé au réalisateur
+## 12. Laissé au réalisateur
 
 Découpage interne des fichiers, structure de l'état, stratégie de recyclage, noms des classes nouvelles,
 outils de l'exemple Angular.
 
-## 12. Ouvert, sans bloquer le jalon 1
+## 13. Ouvert, sans bloquer le jalon 1
 
 Noms de publication npm. Proposition : l'élément reste `transposed-grid` en version 2. Le site de démo et la mise en
 évidence des écarts relèvent du jalon 3.

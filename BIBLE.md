@@ -5,6 +5,8 @@
 Vitrine de compétences : partir d'un besoin concret (comparer des données techniques dans un MES) et en faire
 un composant réellement utilisable.
 
+C'est une vitrine **et** une bibliothèque utilisable en production dans des projets réels.
+
 ## 2. Décisions validées
 
 - Grille **verticale** : un enregistrement par colonne, un champ par ligne (dans l'esprit de la VerticalGrid de DevExpress WebForms).
