@@ -1,6 +1,6 @@
 {
-  "name": "@transposed-grid/core",
-  "version": "0.0.0",
+  "name": "transposed-grid-core",
+  "version": "2.0.0",
   "private": true,
   "description": "Cœur headless de la grille transposée.",
   "license": "MIT",

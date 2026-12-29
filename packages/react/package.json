@@ -1,6 +1,6 @@
 {
-  "name": "@transposed-grid/react",
-  "version": "0.0.0",
+  "name": "transposed-grid-react",
+  "version": "2.0.0",
   "private": true,
   "description": "Adaptateur React de la grille transposée.",
   "license": "MIT",
@@ -18,7 +18,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@transposed-grid/core": "0.0.0"
+    "transposed-grid-core": "2.0.0"
   },
   "peerDependencies": {
     "react": ">=18"

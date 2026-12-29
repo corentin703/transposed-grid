@@ -1,5 +1,5 @@
-import type { EditingOptions } from '@transposed-grid/core';
-import { useTransposedGrid } from '@transposed-grid/react';
+import type { EditingOptions } from 'transposed-grid-core';
+import { useTransposedGrid } from 'transposed-grid-react';
 import { useEffect, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getComparison, selection, shownItems, subscribeComparison } from '../shared/comparison';

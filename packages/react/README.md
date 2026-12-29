@@ -1,4 +1,4 @@
-# @transposed-grid/react
+# transposed-grid-react
 
 Adaptateur React headless : tu écris le HTML et le CSS, le hook fournit la fenêtre visible, les rôles ARIA et la
 géométrie nécessaire à la virtualisation. Lecture seule pour l'instant (J1).

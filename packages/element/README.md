@@ -1,9 +1,9 @@
-# @transposed-grid/element
+# transposed-grid
 
 Web component `<transposed-grid>`, écrit avec Stencil (runtime inclus : rien d'autre à installer). Lecture seule pour l'instant (J1).
 
 ```js
-import { defineCustomElements } from '@transposed-grid/element';
+import { defineCustomElements } from 'transposed-grid';
 
 defineCustomElements();
 const grid = document.querySelector('transposed-grid');

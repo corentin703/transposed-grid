@@ -1,4 +1,4 @@
-import { defineCustomElements, type Components, type Row } from '@transposed-grid/element';
+import { defineCustomElements, type Components, type Row } from 'transposed-grid';
 import { getComparison, select, shownItems, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
 import { editing } from '../shared/editing';

@@ -1,6 +1,6 @@
 {
-  "name": "@transposed-grid/element",
-  "version": "0.0.0",
+  "name": "transposed-grid",
+  "version": "2.0.0",
   "private": true,
   "description": "Web component de la grille transposée.",
   "license": "MIT",
@@ -19,7 +19,7 @@
     "build": "stencil build"
   },
   "dependencies": {
-    "@transposed-grid/core": "0.0.0"
+    "transposed-grid-core": "2.0.0"
   },
   "devDependencies": {
     "@stencil/core": "^4.45.8"

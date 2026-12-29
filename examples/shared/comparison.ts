@@ -1,4 +1,4 @@
-import type { ComparisonOptions, SelectionOptions } from '@transposed-grid/core';
+import type { ComparisonOptions, SelectionOptions } from 'transposed-grid-core';
 
 let comparison: ComparisonOptions = { reference: 'P1', onlyDifferences: false };
 const listeners = new Set<() => void>();

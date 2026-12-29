@@ -1,4 +1,4 @@
-# @transposed-grid/core
+# transposed-grid-core
 
 Cœur headless de la grille transposée : un item par colonne, un champ par ligne. Aucun DOM sur l'entrée principale.
 
@@ -52,7 +52,7 @@ grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
   `duplicate-data-field`. Une clé est une chaîne non vide ou un nombre fini ; `1` et `'1'` sont la même clé.
 - Pour les moteurs de rendu : `viewportAttributes`, `canvasAttributes`, `rowAttributes`, `headerAttributes`,
   `cellAttributes` (rôles ARIA, classes, géométrie), type `ElementAttributes`.
-- Entrée `@transposed-grid/core/dom` : `applyAttributes(element, attributs)` (conserve les classes et styles de la
+- Entrée `transposed-grid-core/dom` : `applyAttributes(element, attributs)` (conserve les classes et styles de la
   page) et `observeViewport(element, grid)` (taille, défilement, ligne qui a le focus ; renvoie la fonction d'arrêt).
 - Types : `RecordKey`, `GridOptions`, `GridViewport`, `GridWindow`, `WindowRow` (union selon `kind` :
   `FieldWindowRow`, `GroupWindowRow`), `WindowColumn`, `Row`, `Group`, `GroupToggledEvent`, `DimensionSettings`,

@@ -10,8 +10,8 @@ import {
   type GridOptions,
   type WindowColumn,
   type WindowRow,
-} from '@transposed-grid/core';
-import { fillEditor, handleEditorKey, isControl, observeViewport, readEditor } from '@transposed-grid/core/dom';
+} from 'transposed-grid-core';
+import { fillEditor, handleEditorKey, isControl, observeViewport, readEditor } from 'transposed-grid-core/dom';
 import {
   useCallback,
   useEffect,

@@ -1,7 +1,7 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import type { EditingOptions } from '@transposed-grid/core';
-import { injectTransposedGrid, TransposedGridDirectives } from '@transposed-grid/angular';
+import type { EditingOptions } from 'transposed-grid-core';
+import { injectTransposedGrid, TransposedGridDirectives } from 'transposed-grid-angular';
 import { getComparison, selection, shownItems, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
 import { editing, editingControls } from '../shared/editing';

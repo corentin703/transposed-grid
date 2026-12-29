@@ -16,7 +16,7 @@
             "tsConfig": "tsconfig.json",
             "outputPath": "dist",
             "allowedNonPeerDependencies": [
-              "@transposed-grid/core",
+              "transposed-grid-core",
               "tslib"
             ]
           }

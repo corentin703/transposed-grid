@@ -12,6 +12,7 @@ Les fonctions de l'ancien composant sont reprises (jalon 2). `allowHeaderFilteri
 | Avant | Maintenant | À faire |
 |---|---|---|
 | `defineCustomElements` depuis `transposed-grid/loader` | exporté par le paquet | changer l'import |
+| `transposed-grid-react` 1.x : composant React autour du web component | 2.0 : hook `useTransposedGrid`, headless ; vous écrivez le rendu | réécrire le rendu, ou utiliser le web component `transposed-grid` directement |
 | Largeurs et hauteurs calculées d'après le contenu | déclarées : colonne 150 px, ligne 32 px, en-têtes 200 px | régler `defaultDimensions`, `headerDimensions`, `row.dimensions` |
 | Hauteur libre sans `height` | 400 px par défaut | définir `height` ou une hauteur CSS |
 | Structure `table` / `tr` / `td` | éléments `div` avec rôles ARIA | revoir les sélecteurs CSS qui en dépendent |

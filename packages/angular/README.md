@@ -1,4 +1,4 @@
-# @transposed-grid/angular
+# transposed-grid-angular
 
 Adaptateur Angular headless : tu écris le HTML et le CSS, la bibliothèque fournit la fenêtre visible, les rôles ARIA
 et la géométrie nécessaire à la virtualisation. Lecture seule pour l'instant (J1).

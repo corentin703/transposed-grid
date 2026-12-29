@@ -21,4 +21,4 @@ export type {
   GroupToggledEvent,
   SelectionOptions,
   SelectionState,
-} from '@transposed-grid/core';
+} from 'transposed-grid-core';

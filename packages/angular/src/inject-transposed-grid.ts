@@ -8,8 +8,8 @@ import {
   type TransposedGrid,
   type WindowColumn,
   type WindowRow,
-} from '@transposed-grid/core';
-import { observeViewport, type EditorActions } from '@transposed-grid/core/dom';
+} from 'transposed-grid-core';
+import { observeViewport, type EditorActions } from 'transposed-grid-core/dom';
 
 export type InjectTransposedGridOptions<T extends object> = GridOptions<T> & {
   /** Set to false to remove the class on every other column. */

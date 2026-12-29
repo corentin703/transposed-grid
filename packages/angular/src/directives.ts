@@ -9,8 +9,8 @@ import {
   type ElementAttributes,
   type WindowColumn,
   type WindowRow,
-} from '@transposed-grid/core';
-import { applyAttributes, fillEditor, handleEditorKey, isControl, readEditor } from '@transposed-grid/core/dom';
+} from 'transposed-grid-core';
+import { applyAttributes, fillEditor, handleEditorKey, isControl, readEditor } from 'transposed-grid-core/dom';
 import type { GridHandle } from './inject-transposed-grid';
 
 function bindAttributes(attributes: () => ElementAttributes): void {

@@ -1,4 +1,4 @@
-import type { EditingOptions, EditionResult, EditionValidationEvent } from '@transposed-grid/core';
+import type { EditingOptions, EditionResult, EditionValidationEvent } from 'transposed-grid-core';
 import { announce } from './navigation';
 
 const plural = (count: number) => `${count} item${count === 1 ? '' : 's'}`;

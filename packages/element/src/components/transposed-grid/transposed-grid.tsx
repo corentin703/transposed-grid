@@ -26,8 +26,8 @@ import {
   type TransposedGrid,
   type WindowColumn,
   type WindowRow,
-} from '@transposed-grid/core';
-import { fillEditor, handleEditorKey, isControl, observeViewport, readEditor } from '@transposed-grid/core/dom';
+} from 'transposed-grid-core';
+import { fillEditor, handleEditorKey, isControl, observeViewport, readEditor } from 'transposed-grid-core/dom';
 import type { CheckBoxTemplate, Row, ToolbarOptions, ToolbarTemplate } from '../../types.js';
 import { CellTemplates, type TemplatedCell } from './cell-templates';
 

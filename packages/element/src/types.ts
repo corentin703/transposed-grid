@@ -1,4 +1,4 @@
-import type { Group, Row as CoreRow } from '@transposed-grid/core';
+import type { Group, Row as CoreRow } from 'transposed-grid-core';
 
 /** What a cell template receives, as in the previous component. */
 export interface CellTemplateProps {
