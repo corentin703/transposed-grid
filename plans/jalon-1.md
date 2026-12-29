@@ -3,12 +3,13 @@
 Référence : `BIBLE.md` §2 et §3. Une case = une tâche = un commit `J1-<id>: …`.
 
 - [x] J1-A1 : espace de travail (`packages/core`, `react`, `angular`), TypeScript strict, Vitest, lint, branchés sur `make check` — preuve : `scripts/ci.sh:12`, `package.json:5`
-- [x] J1-B1 : modèle du cœur : champs, enregistrements, clé primaire — preuve : `packages/core/src/grid.ts:58`, `packages/core/src/grid.spec.ts`
-  (branchement réel : appelé par les adaptateurs à partir de J1-C1)
-- [ ] J1-B2 : groupes de champs, repliables
-- [ ] J1-C1 : adaptateur React
-- [ ] J1-C2 : adaptateur Angular
-- [ ] J1-D1 : exemples React, Angular et JS sur les mêmes fiches fictives
-- [ ] J1-D2 : scénario Playwright + axe-core commun aux trois exemples
+- [x] J1-B1 : premier modèle du cœur (`createGrid`), remplacé par J1-T1
+- [ ] J1-T1 : cœur, données et clés
+- [ ] J1-T2 : cœur, virtualisation
+- [ ] J1-T3 : cœur, groupes et lignes épinglées
+- [ ] J1-T4 : web component
+- [ ] J1-T5 : adaptateur React
+- [ ] J1-T6 : adaptateur Angular
+- [ ] J1-T7 : exemples et parcours commun
 
-Suite : `plans/jalon-2.md` (interactions), `plans/jalon-3.md` (vitrine).
+Détail : `docs/superpowers/plans/2026-12-29-j1-virtualized-read-grid.md`. Suite : `plans/jalon-2.md`, `plans/jalon-3.md`.
