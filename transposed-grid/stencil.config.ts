@@ -27,6 +27,10 @@ export const config: Config = {
       serviceWorker: null, // disable service workers
     },
   ],
+  testing: {
+    // Fourni par devenv.nix ; indéfini ailleurs, Stencil choisit alors le navigateur.
+    browserExecutablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
+  },
   globalStyle: "src/global/variables.scss",
   plugins: [
     sass({

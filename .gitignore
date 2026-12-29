@@ -223,3 +223,10 @@ fabric.properties
 # Built Visual Studio Code Extensions
 *.vsix
 
+
+# devenv
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+.direnv
+.pre-commit-config.yaml
