@@ -7,8 +7,11 @@
 ## État
 
 - Environnement devenv et harnais en place.
+- J1-A1 fait : paquets `core`, `react`, `angular` vides, compilés et lintés. **Aucun test encore** : J1-B1 ajoute les premiers
+  et retire `--passWithNoTests` (`package.json`).
+- TypeScript figé en 6.0 (exigence d'Angular 22).
 - Code existant (`transposed-grid/`, `transposed-grid-react/`, `exemples/`) : référence fonctionnelle, à remplacer.
-- `make check` couvre seulement : format Nix, compilation et tests navigateur de la grille existante.
+- `make check` couvre : format Nix, nouveaux paquets, compilation et tests navigateur de la grille existante.
 
 ## Défauts connus de l'existant (hors `make check`)
 

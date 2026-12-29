@@ -17,8 +17,8 @@ dev: ## Lance les serveurs en arrière-plan
 stop: ## Arrête les serveurs
 	$(DX)devenv processes down
 
-build: ## Compile
-	cd transposed-grid && $(DX)npm run build
+build: ## Compile les paquets
+	$(DX)npm run build
 
 check: ## Même script que la CI
 	$(DX)bash scripts/ci.sh

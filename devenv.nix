@@ -23,6 +23,7 @@
 
   scripts.setup.exec = ''
     set -e
+    cd "$DEVENV_ROOT" && npm ci
     cd "$DEVENV_ROOT/transposed-grid" && npm ci
     cd "$DEVENV_ROOT/transposed-grid-react" && yarn install --frozen-lockfile
     cd "$DEVENV_ROOT/exemples/vite-react" && yarn install --frozen-lockfile

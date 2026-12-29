@@ -8,12 +8,22 @@ step() { printf '\n== %s\n' "$1"; }
 step "Nix formatting"
 alejandra --check "$root/devenv.nix"
 
-cd "$root/transposed-grid"
-step "Dependencies"
+cd "$root"
+step "Packages: dependencies"
 npm ci --no-audit --no-fund
-step "Build"
+step "Packages: build"
 npm run build
-step "Browser tests"
+step "Packages: lint"
+npm run lint -- --max-warnings=0
+step "Packages: tests"
+npm test
+
+cd "$root/transposed-grid"
+step "Legacy grid: dependencies"
+npm ci --no-audit --no-fund
+step "Legacy grid: build"
+npm run build
+step "Legacy grid: browser tests"
 npx stencil test --e2e
 
 step "CI: all green"
