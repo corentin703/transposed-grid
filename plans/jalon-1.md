@@ -5,7 +5,7 @@ Référence : `BIBLE.md` §2 et §3. Une case = une tâche = un commit `J1-<id>:
 - [x] J1-A1 : espace de travail (`packages/core`, `react`, `angular`), TypeScript strict, Vitest, lint, branchés sur `make check` — preuve : `scripts/ci.sh:12`, `package.json:5`
 - [x] J1-B1 : premier modèle du cœur (`createGrid`), remplacé par J1-T1
 - [x] J1-T1 : cœur, données et clés — preuve : `packages/core/src/grid.ts`, `grid.spec.ts`
-- [ ] J1-T2 : cœur, virtualisation
+- [x] J1-T2 : cœur, virtualisation — preuve : `packages/core/src/layout.ts`, `layout.spec.ts`
 - [ ] J1-T3 : cœur, groupes et lignes épinglées
 - [ ] J1-T4 : web component
 - [ ] J1-T5 : adaptateur React
