@@ -23,6 +23,7 @@ Hiérarchie : `BIBLE.md` > `plans/*` > code > messages de commit. Un commit n'es
 - Autonomie sur une case validée ; s'arrêter si bloqué, ambigu, en écart avec la BIBLE ou avant une décision irréversible.
 - Refactor, nouvelle dépendance, élargissement du périmètre : demande explicite.
 - Un commit = une intention, dès qu'une étape est verte. Format `<Plan>-<Tâche>: <résumé>`, en français, qui dit le pourquoi.
+- Travail sur la branche `dev`.
 - **Aucun push sans demande** (dépôt public).
 - Dire ce qui est testé et ce qui ne l'est pas. Jamais de succès non vérifié.
 - Sous-agents : travail borné et vérifiable seulement ; fichiers disjoints ; jamais de commit ; relecture obligatoire.

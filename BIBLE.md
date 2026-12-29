@@ -17,15 +17,16 @@ un composant réellement utilisable.
   est décrit dans un **guide de migration**.
 - **Parité** : une fonction n'est terminée que si elle marche dans les trois exemples (React, Angular, JS), vérifiée par le même scénario navigateur.
 
-## 3. Fonctions de référence (issues de l'existant)
+## 3. Fonctions de référence (issues de l'existant, branche `dev`)
 
 Tri des enregistrements, groupes de champs repliables ou fixes, sélection, édition en cellule avec validation,
-rendu personnalisé des cellules.
+rendu personnalisé des cellules et des cases à cocher, barre d'outils,
+redimensionnement des colonnes, en-têtes fixes.
 
 ## 4. Proposé, à valider
 
 - Rétrocompatibilité : un élément `<transposed-grid>` reconstruit sur le cœur, reprenant propriétés, évènements et
-  méthodes. Version de référence à fixer (code du dépôt ou paquet npm 1.0.2, qui diffèrent).
+  méthodes. La référence est le code de la branche `dev` (décidé le 2026-12-29).
 - Site en Astro Starlight ; chaque exemple est une petite application autonome, affichée dans la page à côté de son code.
   Les trois frameworks y sont traités à égalité.
 - Démo en ligne : comparaison de fiches techniques, écarts mis en évidence, filtre « uniquement les différences ».

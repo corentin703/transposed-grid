@@ -6,6 +6,7 @@
 
 ## État
 
+- **Base de travail : branche `dev`** (le travail headless s'y trouve ; `main` est en retard).
 - Environnement devenv et harnais en place.
 - J1-A1 fait : paquets `core`, `react`, `angular` compilés et lintés ; `react` et `angular` encore vides.
 - J1-B1 fait : `createGrid` dans le cœur, testé. Pas encore appelé par un adaptateur.
@@ -13,10 +14,11 @@
 - Code existant (`transposed-grid/`, `transposed-grid-react/`, `exemples/`) : référence fonctionnelle, à remplacer.
 - `make check` couvre : format Nix, nouveaux paquets, compilation et tests navigateur de la grille existante.
 
-## Défauts connus de l'existant (hors `make check`)
+## Défauts connus de l'existant (hors `make check`, revérifiés sur `dev`)
 
 - Tests unitaires : les 5 suites échouent.
-- Lint : ESLint 9 ne lit pas `.eslintrc.json`.
+- Lint : `npm run lint` échoue (ESLint 9, configuration à l'ancien format).
+- Les libellés d'édition personnalisés sont écrasés par l'anglais.
 - Wrapper React : ne compile pas (`transposed-grid` seulement en `peerDependency`).
 - L'exemple React utilise les paquets publiés sur npm, pas les sources locales.
 - `_getAlteredData` : valeur d'origine possiblement celle d'un autre enregistrement.
