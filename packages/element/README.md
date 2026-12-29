@@ -13,12 +13,15 @@ grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
 ```
 
 - Exports : `defineCustomElements()`, `setNonce()`, types `Components`, `JSX`, `Row`, `CellTemplateProps`, `CellTemplateResult`, `Group`, `GroupToggledEvent`,
-  `DimensionSettings`.
+  `DimensionSettings`, `ComparisonOptions`.
 - Propriétés : `rows`, `items`, `primaryKey`, `groups`, `fixedGroups`, `height` (400 px par défaut), `striped`,
   `defaultDimensions`, `headerDimensions`, `tableClass`.
 - Attributs : `primary-key`, `height`, `striped`, `table-class`, `allow-sorting`, `aria-label`, `aria-labelledby` (les deux derniers
   nomment la grille).
 - Un tableau `items` modifié sur place n'est pas détecté : en affecter un nouveau.
+- Comparaison : `grid.comparison = { reference: 'A', onlyDifferences: true }` (un nouvel objet à chaque
+  changement). Couleurs : `--transposed-table-reference-bg`, `--transposed-table-difference-bg`,
+  `--transposed-table-difference-color`.
 - Tri : `allowSorting` (lignes déduites) ou `row.allowSorting`, ordre initial par `row.orderedBy`.
 - Évènements : `groupToggled` (annulable), `headerClick` (annulable : empêche le tri), `contentRendered`. Méthode : `redraw()`.
 - Le rendu est asynchrone : `await grid.redraw()` avant de lire le DOM.

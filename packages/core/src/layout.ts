@@ -26,6 +26,9 @@ export interface LayoutInput<T extends object> {
   keptRow?: string;
   sort?: { dataField: string; order: SortOrder };
   isSortable: (row: Row) => boolean;
+  reference?: { key: RecordKey; item: T };
+  /** Given to show only these fields. */
+  differing?: ReadonlySet<string>;
 }
 
 type Unplaced<R> = R extends WindowRow ? Omit<R, 'top' | 'index' | 'pinned'> : never;
@@ -34,7 +37,7 @@ type PlacedRow = Unplaced<WindowRow>;
 const clamp = (value: number, min = 0, max = Infinity) => Math.min(Math.max(value, min), max);
 
 export function computeWindow<T extends object>(input: LayoutInput<T>): GridWindow<T> {
-  const { options, items, rows, keys, viewport, isCollapsed, keptRow, sort, isSortable } = input;
+  const { options, items, rows, keys, viewport, isCollapsed, keptRow, sort, isSortable, reference, differing } = input;
   const { defaultDimensions = {}, headerDimensions = {} } = options;
   const headerWidth = clamp(
     headerDimensions.initialPixelWidth ?? DEFAULT_HEADER_WIDTH,
@@ -60,6 +63,9 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
   let pinnedCount = 0;
   for (const section of arrangeRows(rows, options.groups ?? [], options.fixedGroups ?? [])) {
     const { group } = section;
+    const fields = differing ? section.rows.filter((row) => differing.has(row.dataField)) : section.rows;
+    // A group none of whose fields differ has nothing to show.
+    if (differing && group && fields.length === 0) continue;
     const collapsed = group !== undefined && isCollapsed(group);
     if (group) {
       placed.push({
@@ -72,7 +78,7 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
       });
     }
     if (!collapsed) {
-      for (const row of section.rows) {
+      for (const row of fields) {
         placed.push({
           kind: 'field',
           id: `field:${row.dataField}`,
@@ -81,6 +87,8 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
           height: heightOf(row),
           sortable: isSortable(row),
           sort: sort?.dataField === row.dataField ? sort.order : undefined,
+          referenceKey: reference?.key,
+          referenceItem: reference?.item,
         });
       }
     }

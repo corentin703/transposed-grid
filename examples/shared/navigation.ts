@@ -1,3 +1,4 @@
+import { comparisonControls } from './comparison';
 import { currentDemo, demos } from './demos';
 
 // The three examples are served on ports ending in 1, 2 and 3.
@@ -38,7 +39,11 @@ export function mountNavigation() {
   status.setAttribute('role', 'status');
   status.className = 'announcement';
   document.body.prepend(header);
-  document.querySelector('h1')?.after(status);
+  const title = document.querySelector('h1');
+  title?.after(status);
+  if (demo.compares) {
+    title?.after(comparisonControls(demo.makeItems().map((item) => ({ value: item.ref, text: item.name }))));
+  }
 }
 
 /** Shows what a cell just did. */

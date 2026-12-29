@@ -1,3 +1,4 @@
+import { differingFields } from './comparison.js';
 import { readKeys, readRows } from './data.js';
 import { sameWindow } from './equal.js';
 import { computeWindow } from './layout.js';
@@ -51,7 +52,27 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
     return view;
   };
 
+  // Taken in the given order, so that sorting does not change the reference.
+  const findReference = () => {
+    if (!options.comparison || items.length === 0) return undefined;
+    const wanted = String(options.comparison.reference);
+    const at = Math.max(0, keys.findIndex((key) => String(key) === wanted));
+    return { key: keys[at] as RecordKey, item: items[at] as T };
+  };
+
+  // Reading every value is only worth it when the items, the fields or the reference change.
+  let differences: { items: readonly T[]; fields: string; reference: T; found: Set<string> } | undefined;
+  const findDifferences = (reference: T) => {
+    const fields = rows.map((row) => row.dataField).join('\n');
+    if (differences?.items !== items || differences.fields !== fields || differences.reference !== reference) {
+      differences = { items, fields, reference, found: differingFields(items, rows, reference) };
+    }
+    return differences.found;
+  };
+
   const compute = () => {
+    const reference = findReference();
+    const differing = reference && options.comparison?.onlyDifferences ? findDifferences(reference.item) : undefined;
     const sort = currentSort();
     const { items: ordered, keys: orderedKeys } = sortedView(sort);
     return computeWindow({
@@ -64,6 +85,8 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       keptRow,
       sort,
       isSortable,
+      reference,
+      differing,
     });
   };
   let current: GridWindow<T> = compute();

@@ -6,6 +6,7 @@ import {
   headerAttributes,
   rowAttributes,
   viewportAttributes,
+  type ComparisonOptions,
   type DimensionSettings,
   type ElementAttributes,
   type FieldWindowRow,
@@ -38,6 +39,8 @@ export class TransposedGridComponent {
   @Prop() fixedGroups?: Group[];
   /** For inferred rows: whether they can be sorted. */
   @Prop() allowSorting?: boolean;
+  /** Marks what differs from a reference item. */
+  @Prop() comparison?: ComparisonOptions;
   @Prop() defaultDimensions?: DimensionSettings;
   @Prop() headerDimensions?: DimensionSettings;
   @Prop() height?: string;
@@ -110,6 +113,7 @@ export class TransposedGridComponent {
       groups: this.groups,
       fixedGroups: this.fixedGroups,
       allowSorting: this.allowSorting,
+      comparison: this.comparison,
       defaultDimensions: this.defaultDimensions,
       headerDimensions: this.headerDimensions,
       onGroupToggled: (event: GroupToggledEvent) => this.announceToggle(event),

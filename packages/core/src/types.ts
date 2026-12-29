@@ -42,6 +42,13 @@ export interface GroupToggledEvent {
   collapsed: boolean;
 }
 
+export interface ComparisonOptions {
+  /** Key of the item the others are compared to; the first one when absent or unknown. */
+  reference?: RecordKey;
+  /** Hides the fields on which every item matches the reference. */
+  onlyDifferences?: boolean;
+}
+
 export interface GridOptions<T extends object = Record<string, unknown>> {
   /** Field definitions; inferred from the first item when absent. */
   rows?: readonly Row[];
@@ -52,6 +59,8 @@ export interface GridOptions<T extends object = Record<string, unknown>> {
   fixedGroups?: readonly Group[];
   /** For inferred rows: whether they can be sorted. */
   allowSorting?: boolean;
+  /** Marks what differs from a reference item. */
+  comparison?: ComparisonOptions;
   defaultDimensions?: DimensionSettings;
   headerDimensions?: DimensionSettings;
   onGroupToggled?: (event: GroupToggledEvent) => void;
@@ -83,6 +92,9 @@ export interface FieldWindowRow extends RowBox {
   sortable: boolean;
   /** Set on the row the items are ordered by. */
   sort?: SortOrder;
+  /** Set while comparing. */
+  referenceKey?: RecordKey;
+  referenceItem?: object;
 }
 
 export interface GroupWindowRow extends RowBox {
@@ -92,6 +104,8 @@ export interface GroupWindowRow extends RowBox {
   collapsed: boolean;
   sortable?: undefined;
   sort?: undefined;
+  referenceKey?: undefined;
+  referenceItem?: undefined;
 }
 
 /** Narrow on `kind` to read `dataField` or `group`. */

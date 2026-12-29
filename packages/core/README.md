@@ -20,6 +20,10 @@ grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
 - Tri : `row.allowSorting` (ou `allowSorting` global pour des lignes déduites), `row.orderedBy` pour l'ordre
   initial, `toggleSort(dataField)` (croissant puis alternance, un seul champ). Les valeurs vides restent à la fin ;
   le tableau fourni n'est pas modifié. La ligne de fenêtre porte `sortable` et `sort`. Type `SortOrder`.
+- Comparaison : `comparison: { reference?, onlyDifferences? }`. Les cellules portent `cell-reference` ou
+  `cell-different` et une `aria-description` ; la référence est le premier item fourni par défaut. `sameValue(a, b)`
+  dit si deux valeurs sont tenues pour égales (vides, dates, tableaux et objets simples par contenu ; `Map`,
+  `Set` et instances de classes seulement à elles-mêmes). Type `ComparisonOptions`.
 - `GridError` : `code` vaut `missing-primary-key`, `invalid-record-key`, `duplicate-record-key` ou
   `duplicate-data-field`. Une clé est une chaîne non vide ou un nombre fini ; `1` et `'1'` sont la même clé.
 - Pour les moteurs de rendu : `viewportAttributes`, `canvasAttributes`, `rowAttributes`, `headerAttributes`,

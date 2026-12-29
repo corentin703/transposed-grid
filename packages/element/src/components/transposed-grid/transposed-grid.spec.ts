@@ -229,4 +229,13 @@ describe('<transposed-grid>', () => {
       expect(element.querySelector('.cell_header button')).toBeNull();
     });
   });
+  it('compares the items to a reference', async () => {
+    const element = await mount({ comparison: { reference: 'B' } });
+    expect(texts(element, '.cell-reference')).toEqual(['Pump B']);
+    expect(element.querySelector('.cell-different')!.getAttribute('aria-description')).toBe('Differs from the reference');
+
+    element.comparison = undefined;
+    await vi.waitFor(() => expect(element.querySelector('.cell-reference')).toBeNull());
+    expect(element.querySelector('[aria-description]')).toBeNull();
+  });
 });

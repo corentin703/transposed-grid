@@ -17,6 +17,8 @@ export interface Demo {
   makeItems: () => Pump[];
   /** Class setting the `--transposed-table-*` variables. */
   theme?: string;
+  /** Adds the comparison controls, and compares the items. */
+  compares?: boolean;
 }
 
 // Drawn here: nothing is loaded from elsewhere.
@@ -45,6 +47,31 @@ const fields = (group: string, label: string, from: number, count: number): Demo
 const name: DemoRow = { dataField: 'name', caption: 'Name', allowSorting: true };
 const photo: DemoRow = { dataField: 'photo', caption: 'Photo', dimensions: { pixelHeight: 80 } };
 const status: DemoRow = { dataField: 'status', caption: 'Status', allowSorting: true };
+
+// Mostly the same pump, so that what differs stands out.
+const makeVariants = (count: number): Pump[] =>
+  Array.from({ length: count }, (_, i) => ({
+    ref: `P${i + 1}`,
+    name: `Pump ${i + 1}`,
+    model: 'CP-200',
+    power: i % 3 === 1 ? 18.5 : 15,
+    flow: i % 4 === 1 ? 130 : 120,
+    head: 32,
+    noise: i % 7 === 3 ? 72 : 68,
+    material: i % 5 === 2 ? 'Stainless steel' : 'Cast iron',
+    seal: 'Ceramic',
+    weight: i % 5 === 2 ? 91 : 84,
+    protection: 'IP55',
+    voltage: 400,
+    frequency: 50,
+  }));
+
+const spec = (dataField: string, caption: string, group: string): DemoRow => ({
+  dataField,
+  caption,
+  group,
+  allowSorting: true,
+});
 
 export const demos: [Demo, ...Demo[]] = [
   { id: 'volume', title: 'Large volume', rows, groups, makeItems: () => makePumps() },
@@ -79,6 +106,31 @@ export const demos: [Demo, ...Demo[]] = [
     ],
     makeItems: () => makeRichPumps(30),
     theme: 'theme-ocean',
+  },
+  {
+    id: 'comparison',
+    title: 'Comparison',
+    rows: [
+      name,
+      spec('model', 'Model', 'performance'),
+      spec('power', 'Power (kW)', 'performance'),
+      spec('flow', 'Flow (m³/h)', 'performance'),
+      spec('head', 'Head (m)', 'performance'),
+      spec('noise', 'Noise (dB)', 'performance'),
+      spec('material', 'Material', 'construction'),
+      spec('seal', 'Seal', 'construction'),
+      spec('weight', 'Weight (kg)', 'construction'),
+      spec('protection', 'Protection', 'construction'),
+      spec('voltage', 'Voltage (V)', 'electrics'),
+      spec('frequency', 'Frequency (Hz)', 'electrics'),
+    ],
+    groups: [
+      { name: 'performance', caption: 'Performance', collapsed: false },
+      { name: 'construction', caption: 'Construction', collapsed: false },
+      { name: 'electrics', caption: 'Electrics', collapsed: false },
+    ],
+    makeItems: () => makeVariants(40),
+    compares: true,
   },
 ];
 

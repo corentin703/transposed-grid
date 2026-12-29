@@ -1,6 +1,7 @@
-import { Component, provideZonelessChangeDetection } from '@angular/core';
+import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { injectTransposedGrid, TransposedGridDirectives } from '@transposed-grid/angular';
+import { getComparison, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
 import '../shared/grid.css';
 import { announce, mountNavigation } from '../shared/navigation';
@@ -63,13 +64,19 @@ const pumps = demo.makeItems();
 })
 class PumpComparison {
   protected readonly theme = demo.theme ?? '';
+  private readonly comparison = signal(getComparison());
   protected readonly grid = injectTransposedGrid<Pump>(() => ({
     rows: demo.rows,
     groups: demo.groups,
     fixedGroups: demo.fixedGroups,
     items: pumps,
+    comparison: demo.compares ? this.comparison() : undefined,
     primaryKey: 'ref',
   }));
+
+  constructor() {
+    subscribeComparison(() => this.comparison.set(getComparison()));
+  }
 
   protected open(pump: Pump) {
     announce(`Datasheet ${pump['datasheet']} of ${pump.name}`);

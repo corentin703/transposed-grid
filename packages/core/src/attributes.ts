@@ -1,3 +1,4 @@
+import { sameValue } from './comparison.js';
 import type { GridWindow, WindowColumn, WindowRow } from './types.js';
 
 /** What every renderer puts on an element: ARIA, class names and the geometry virtualization needs. */
@@ -61,11 +62,28 @@ export function headerAttributes<T>(window: GridWindow<T>, row: WindowRow): Elem
   };
 }
 
+/** How a cell stands in a comparison. */
+function comparisonState<T>(row: WindowRow, column: WindowColumn<T>): 'reference' | 'different' | undefined {
+  if (row.kind !== 'field' || !row.referenceItem) return undefined;
+  if (column.key === row.referenceKey) return 'reference';
+
+  const read = (item: unknown) => (item as Record<string, unknown>)[row.dataField];
+  return sameValue(read(column.item), read(row.referenceItem)) ? undefined : 'different';
+}
+
 export function cellAttributes<T>(row: WindowRow, column: WindowColumn<T>, striped = true): ElementAttributes {
+  const comparison = comparisonState(row, column);
+  const classes = ['cell', 'cell_record'];
+  if (striped && column.index % 2 !== 0) classes.push('cell-striped');
+  if (comparison) classes.push(`cell-${comparison}`);
+
   return {
     role: 'gridcell',
     'aria-colindex': column.index + 2,
-    className: striped && column.index % 2 !== 0 ? 'cell cell_record cell-striped' : 'cell cell_record',
+    className: classes.join(' '),
+    // Said as well as coloured.
+    'aria-description':
+      comparison && (comparison === 'reference' ? 'Reference' : 'Differs from the reference'),
     'data-primary-key': String(column.key),
     style: {
       position: 'absolute',

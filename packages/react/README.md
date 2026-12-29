@@ -24,6 +24,9 @@ const grid = useTransposedGrid({ rows, items, primaryKey: 'ref' });
 La zone de défilement doit avoir une hauteur (CSS). Un en-tête de groupe a `kind: 'group'` ; `toggleGroup(row.group)`
 le replie.
 
+Comparaison : passer l'option `comparison` ; `cellProps` / `tgCell` posent les classes `cell-reference` et
+`cell-different`, à styler.
+
 Tri : sur une ligne `sortable`, appeler `grid.toggleSort(row.dataField)` ; `row.sort` vaut `asc` ou `desc`.
 
 Options : celles du cœur, dont `onGroupToggled`, plus `striped`. Elles sont relues à chaque rendu ; construire les

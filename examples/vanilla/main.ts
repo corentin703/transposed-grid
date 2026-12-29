@@ -1,4 +1,5 @@
 import { defineCustomElements, type Components, type Row } from '@transposed-grid/element';
+import { getComparison, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
 import { announce, mountNavigation } from '../shared/navigation';
 import '../shared/page.css';
@@ -32,3 +33,7 @@ grid.rows = demo.rows.map((row) => ({ ...row, cellTemplate: templates[row.dataFi
 grid.groups = demo.groups;
 grid.fixedGroups = demo.fixedGroups;
 grid.items = demo.makeItems();
+if (demo.compares) {
+  grid.comparison = getComparison();
+  subscribeComparison(() => (grid.comparison = getComparison()));
+}

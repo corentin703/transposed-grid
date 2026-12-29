@@ -57,6 +57,17 @@ transposed-grid .cell_record:hover {
   background: var(--transposed-table-hover-bg, #eee);
 }
 
+transposed-grid .cell_record.cell-reference {
+  background: var(--transposed-table-reference-bg, #e8eaf6);
+}
+
+/* A bar and a heavier weight: the colour alone would not be seen by everyone. */
+transposed-grid .cell_record.cell-different {
+  background: var(--transposed-table-difference-bg, #fff3cd);
+  box-shadow: inset 3px 0 0 var(--transposed-table-difference-color, #8a5300);
+  font-weight: 600;
+}
+
 transposed-grid .group,
 transposed-grid .group_header {
   color: var(--transposed-table-group-color, #fff);

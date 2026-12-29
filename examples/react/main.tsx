@@ -1,5 +1,7 @@
 import { useTransposedGrid } from '@transposed-grid/react';
+import { useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
+import { getComparison, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
 import '../shared/grid.css';
 import { announce, mountNavigation } from '../shared/navigation';
@@ -32,11 +34,13 @@ function CellContent({ field, pump }: { field: string; pump: Pump }) {
 }
 
 function PumpComparison() {
+  const comparison = useSyncExternalStore(subscribeComparison, getComparison);
   const grid = useTransposedGrid<Pump>({
     rows: demo.rows,
     groups: demo.groups,
     fixedGroups: demo.fixedGroups,
     items: pumps,
+    comparison: demo.compares ? comparison : undefined,
     primaryKey: 'ref',
   });
   const viewport = grid.viewportProps();

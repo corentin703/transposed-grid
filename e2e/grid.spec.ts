@@ -74,10 +74,10 @@ test('keeps a fixed group in view', async ({ page }) => {
   await expect(cell(page, 'P1', 'photo')).toBeInViewport();
 });
 
-for (const demo of ['rich', 'pinned']) {
+for (const demo of ['rich', 'pinned', 'comparison']) {
   test(`has no accessibility violation in the ${demo} demo`, async ({ page }) => {
     await page.goto(`/?demo=${demo}`);
-    await expect(cell(page, 'P1', 'photo')).toBeVisible();
+    await expect(cell(page, 'P1', 'name')).toBeVisible();
 
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
@@ -93,6 +93,21 @@ test('sorts the items from a row header', async ({ page }) => {
 
   await expect(header).toHaveAttribute('aria-sort', 'descending');
   await expect(first).toHaveText('Pump 10000');
+});
+
+test('compares the items to a reference and can show only what differs', async ({ page }) => {
+  await page.goto('/?demo=comparison');
+  const power = cell(page, 'P2', 'power');
+  await expect(cell(page, 'P1', 'power')).toHaveClass(/cell-reference/);
+  await expect(power).toHaveClass(/cell-different/);
+  await expect(cell(page, 'P1', 'voltage')).toBeVisible();
+
+  await page.getByRole('checkbox', { name: 'Only differences' }).check();
+  await expect(cell(page, 'P1', 'voltage')).toHaveCount(0);
+  await expect(power).toBeVisible();
+
+  await page.getByRole('combobox', { name: 'Reference' }).selectOption('P2');
+  await expect(power).toHaveClass(/cell-reference/);
 });
 
 test('keeps the keyboard in place while scrolling', async ({ page }) => {

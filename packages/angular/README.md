@@ -27,6 +27,9 @@ protected readonly grid = injectTransposedGrid<Pump>(() => ({ rows, items: this.
 La zone de défilement doit avoir une hauteur (CSS). Vos classes et vos styles sont conservés. Options propres à
 l'adaptateur : `striped` (une colonne sur deux porte `cell-striped`), `onGroupToggled`.
 
+Comparaison : passer l'option `comparison` ; `cellProps` / `tgCell` posent les classes `cell-reference` et
+`cell-different`, à styler.
+
 Tri : sur une ligne `sortable`, appeler `grid.toggleSort(row.dataField)` ; `row.sort` vaut `asc` ou `desc`.
 
 ## Exports
