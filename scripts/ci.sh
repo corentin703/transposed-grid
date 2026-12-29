@@ -19,7 +19,10 @@ step "Packages: lint"
 npm run lint -- --max-warnings=0
 step "Packages: tests"
 npm test
-step "Examples: same browser scenario on vanilla, React and Angular"
+step "Examples and documentation site in browsers"
 npm run e2e
+
+step "Packages: installed from their archives in a blank project"
+bash scripts/release-check/run.sh
 
 step "CI: all green"

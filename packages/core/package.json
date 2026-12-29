@@ -20,5 +20,23 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/corentin703/transposed-grid.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://corentin703.github.io/transposed-grid/",
+  "bugs": "https://github.com/corentin703/transposed-grid/issues",
+  "keywords": [
+    "transposed-grid",
+    "vertical-grid",
+    "data-grid",
+    "comparison",
+    "virtualization",
+    "headless"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

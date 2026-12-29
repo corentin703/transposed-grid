@@ -23,5 +23,25 @@
   },
   "devDependencies": {
     "@stencil/core": "^4.45.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/corentin703/transposed-grid.git",
+    "directory": "packages/element"
+  },
+  "homepage": "https://corentin703.github.io/transposed-grid/",
+  "bugs": "https://github.com/corentin703/transposed-grid/issues",
+  "keywords": [
+    "transposed-grid",
+    "vertical-grid",
+    "data-grid",
+    "comparison",
+    "virtualization",
+    "web-component",
+    "custom-element",
+    "stencil"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

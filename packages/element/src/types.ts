@@ -1,4 +1,4 @@
-import type { Group, Row as CoreRow } from 'transposed-grid-core';
+import type { Group, RecordKey, Row as CoreRow } from 'transposed-grid-core';
 
 /** What a cell template receives, as in the previous component. */
 export interface CellTemplateProps {
@@ -11,19 +11,29 @@ export interface CellTemplateProps {
   primaryKey: string;
 }
 
-/** An element, or an element with its life cycle. `undefined` keeps the default text. */
+/** An element with what has to happen when it goes. */
+export interface CellTemplateContent {
+  element: HTMLElement;
+  /** Called when the cell leaves the screen or is built again. */
+  destructor?: () => void;
+  /** Called once an editor is in its cell. */
+  focus?: () => void;
+}
+
+/**
+ * An element, or an element with its life cycle. `undefined` keeps the default text.
+ *
+ * `constructor` is declared apart: every object has one, so as an optional member it would reject
+ * any object written without it.
+ */
 export type CellTemplateResult =
   | HTMLElement
   | undefined
-  | {
-      element: HTMLElement;
+  | CellTemplateContent
+  | (CellTemplateContent & {
       /** Called once the element is in its cell, which it receives. */
-      constructor?: (cell: HTMLElement) => void;
-      /** Called when the cell leaves the screen or is built again. */
-      destructor?: () => void;
-      /** Called once an editor is in its cell. */
-      focus?: () => void;
-    };
+      constructor: (cell: HTMLElement) => void;
+    });
 
 /** What a checkbox template receives. */
 export interface CheckBoxTemplateProps {
@@ -40,6 +50,16 @@ export type CheckBoxTemplate = (props: CheckBoxTemplateProps) => CellTemplateRes
 /** What an edition template receives. */
 export interface EditCellTemplateProps extends CellTemplateProps {
   onValueChange: (value: unknown) => void;
+}
+
+/** Detail of the events about one item. */
+export interface ItemEvent {
+  item: Record<string, unknown>;
+  /** Position on screen, sorting included. */
+  itemIdx: number;
+  primaryKey: string;
+  primaryKeyValue: RecordKey;
+  row?: Row;
 }
 
 export interface ToolbarButtonOptions {

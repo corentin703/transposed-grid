@@ -2,6 +2,8 @@ import {
   canvasAttributes,
   cellAttributes,
   createTransposedGrid,
+  type EditionResult,
+  type RecordKey,
   editorAttributes,
   headerAttributes,
   rowAttributes,
@@ -33,7 +35,27 @@ export type GridElementProps = HTMLAttributes<HTMLDivElement>;
 // Core styles use camelCase names, which is what React expects.
 const toProps = (attributes: ElementAttributes) => attributes as GridElementProps;
 
-export function useTransposedGrid<T extends object>(options: UseTransposedGridOptions<T>) {
+/** Written out rather than inferred: the published types must not depend on the version of React they were built with. */
+export interface ReactTransposedGrid<T extends object> {
+  visibleRows: WindowRow[];
+  visibleColumns: WindowColumn<T>[];
+  toggleGroup(name: string): void;
+  toggleSort(dataField: string): void;
+  toggleSelection(key: RecordKey, selected?: boolean): void;
+  selectAll(selected: boolean): void;
+  startEdit(key: RecordKey, dataField: string): boolean;
+  saveEdit(): boolean;
+  cancelEdit(): void;
+  getChanges(): EditionResult<T>;
+  editorProps(row: WindowRow, column: WindowColumn<T>): ComponentPropsWithRef<'input'> & { key: number };
+  viewportProps(): GridElementProps & { ref: (element: HTMLDivElement | null) => void };
+  canvasProps(): GridElementProps;
+  rowProps(row: WindowRow): GridElementProps;
+  headerProps(row: WindowRow): GridElementProps;
+  cellProps(row: WindowRow, column: WindowColumn<T>): GridElementProps;
+}
+
+export function useTransposedGrid<T extends object>(options: UseTransposedGridOptions<T>): ReactTransposedGrid<T> {
   const [grid] = useState(() => createTransposedGrid<T>(options));
   // Options are applied while rendering, without notifying: items built again at each render would
   // otherwise render forever. The window read just below already reflects them.
@@ -64,7 +86,7 @@ export function useTransposedGrid<T extends object>(options: UseTransposedGridOp
     saveEdit: grid.saveEdit,
     cancelEdit: grid.cancelEdit,
     getChanges: grid.getChanges,
-    editorProps: (row: WindowRow, column: WindowColumn<T>): ComponentPropsWithRef<'input'> & { key: number } => ({
+    editorProps: (row, column) => ({
       ...(editorAttributes(row, column) as ComponentPropsWithRef<'input'>),
       key: column.editing?.revision ?? 0,
       type: column.editing?.type,
@@ -78,7 +100,7 @@ export function useTransposedGrid<T extends object>(options: UseTransposedGridOp
     canvasProps: () => toProps(canvasAttributes(window)),
     rowProps: (row: WindowRow) => toProps(rowAttributes(window, row)),
     headerProps: (row: WindowRow) => toProps(headerAttributes(window, row)),
-    cellProps: (row: WindowRow, column: WindowColumn<T>): GridElementProps => {
+    cellProps: (row, column) => {
       const props = toProps(cellAttributes(row, column, options.striped ?? true));
       if (column.selected === undefined && !options.editing) return props;
 

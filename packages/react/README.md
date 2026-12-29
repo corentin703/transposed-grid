@@ -48,4 +48,4 @@ invalides lèvent une `GridError` pendant le rendu (à intercepter par une *erro
 
 ## Exports
 
-`useTransposedGrid`, types `UseTransposedGridOptions`, `GridElementProps`, `Row`, `Group`, `WindowRow`, `WindowColumn`.
+`useTransposedGrid`, types `UseTransposedGridOptions`, `ReactTransposedGrid`, `GridElementProps`, `Row`, `Group`, `WindowRow`, `WindowColumn`.

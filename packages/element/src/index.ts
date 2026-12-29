@@ -1,10 +1,12 @@
 export type { Components, JSX } from './components.js';
 export type {
+  CellTemplateContent,
   CellTemplateProps,
   CellTemplateResult,
   CheckBoxTemplate,
   CheckBoxTemplateProps,
   EditCellTemplateProps,
+  ItemEvent,
   Row,
   ToolbarButtonOptions,
   ToolbarOptions,

@@ -30,5 +30,24 @@
     "@types/react-dom": "^19.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/corentin703/transposed-grid.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://corentin703.github.io/transposed-grid/",
+  "bugs": "https://github.com/corentin703/transposed-grid/issues",
+  "keywords": [
+    "transposed-grid",
+    "vertical-grid",
+    "data-grid",
+    "comparison",
+    "virtualization",
+    "react",
+    "hook"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

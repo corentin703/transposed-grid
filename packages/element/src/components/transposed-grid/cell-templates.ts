@@ -67,7 +67,10 @@ export class CellTemplates {
       host.replaceChildren(result.element);
       entry.destructor = result.destructor;
       // Every object has a `constructor`: only the one the template wrote counts.
-      if (Object.prototype.hasOwnProperty.call(result, 'constructor')) safely(() => result.constructor?.(host));
+      if (Object.prototype.hasOwnProperty.call(result, 'constructor')) {
+        const own = result as { constructor: (cell: HTMLElement) => void };
+        safely(() => own.constructor(host));
+      }
       if (props.editor) safely(() => result.focus?.());
     }
   }

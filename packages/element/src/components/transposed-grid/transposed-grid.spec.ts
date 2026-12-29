@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 // The built package: what an application would load.
 import { defineCustomElements } from '../../../dist/components/index.js';
 import type { Components } from '../../components.js';
+import type { Row } from '../../types.js';
 
 type TransposedGridElement = HTMLElement & Components.TransposedGrid;
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'transposed-grid.css'), 'utf8');
@@ -524,5 +525,33 @@ describe('<transposed-grid>', () => {
 
       await vi.waitFor(() => expect(width(element, '.cell_header')).toBe('216px'));
     });
+  });
+  it('leaves no listener nor template behind once removed', async () => {
+    const destructor = vi.fn();
+    const added = new Map<string, number>();
+    const count = (type: string, by: number) => added.set(type, (added.get(type) ?? 0) + by);
+    const targets = [HTMLDivElement.prototype, document];
+    const spies = targets.flatMap((target) => [
+      vi.spyOn(target, 'addEventListener').mockImplementation(function (this: EventTarget, ...args) {
+        count(args[0], 1);
+        EventTarget.prototype.addEventListener.apply(this, args);
+      }),
+      vi.spyOn(target, 'removeEventListener').mockImplementation(function (this: EventTarget, ...args) {
+        count(args[0], -1);
+        EventTarget.prototype.removeEventListener.apply(this, args);
+      }),
+    ]);
+    const cellTemplate: Row['cellTemplate'] = () => ({ element: document.createElement('b'), destructor: () => void destructor() });
+    const element = await mount({ rows: [{ dataField: 'name', cellTemplate }], defaultDimensions: { allowResize: true } });
+    // Only the listeners set on the scrolling area and the document are ours to remove.
+    const observed = ['scroll', 'focusin', 'focusout', 'keydown', 'pointerdown', 'pointermove'];
+    const balance = () => observed.map((type) => added.get(type) ?? 0);
+    const mounted = balance();
+    element.remove();
+    spies.forEach((spy) => spy.mockRestore());
+
+    expect(mounted.some((total) => total > 0)).toBe(true);
+    expect(balance()).toEqual(observed.map(() => 0));
+    expect(destructor).toHaveBeenCalledTimes(2);
   });
 });

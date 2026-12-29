@@ -28,19 +28,10 @@ import {
   type WindowRow,
 } from 'transposed-grid-core';
 import { fillEditor, handleEditorKey, isControl, observeViewport, readEditor } from 'transposed-grid-core/dom';
-import type { CheckBoxTemplate, Row, ToolbarOptions, ToolbarTemplate } from '../../types.js';
+import type { CheckBoxTemplate, ItemEvent, Row, ToolbarOptions, ToolbarTemplate } from '../../types.js';
 import { CellTemplates, type TemplatedCell } from './cell-templates';
 
 type Item = Record<string, unknown>;
-
-interface ItemEvent {
-  item: Item;
-  /** Position on screen, sorting included. */
-  itemIdx: number;
-  primaryKey: string;
-  primaryKeyValue: RecordKey;
-  row?: Row;
-}
 
 interface CheckBoxSpec {
   label: string;

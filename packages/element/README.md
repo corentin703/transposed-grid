@@ -33,6 +33,10 @@ grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
 - Barre d'outils : `grid.toolbar = { left, center, right }` (boutons `{ caption, onClick }`) ; « Save » et « Cancel »
   s'ajoutent quand l'édition est permise, libellés par `editing.texts`. `toolbarTemplate` la dessine à votre place.
   Types `ToolbarOptions`, `ToolbarButtonOptions`, `ToolbarTemplate`.
+- TypeScript : `moduleResolution: "bundler"` (les types générés par Stencil n'ont pas d'extensions).
+- Un template renvoie un élément ou un `CellTemplateContent` (`element`, `destructor?`, `focus?`), avec au besoin
+  un `constructor(cellule)`.
+- Détail des évènements d'item : type `ItemEvent`.
 - Évènements de pointeur : `itemHovering`, `itemContextMenu` et `headerContextMenu` (annuler ferme le menu du
   navigateur).
 - Redimensionnement : `grid.defaultDimensions = { allowResize: true }` ; bord droit à la souris, `Alt+←/→` au
