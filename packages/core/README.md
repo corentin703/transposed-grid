@@ -14,15 +14,15 @@ grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
 
 ## Exports
 
-- `createTransposedGrid(options)` : `setOptions`, `setViewport`, `getWindow`, `toggleGroup`, `subscribe`.
+- `createTransposedGrid(options)` : `setOptions`, `setViewport`, `getWindow`, `toggleGroup`, `keepRow`, `subscribe`.
   `getWindow` renvoie la même référence tant que rien de visible ne change. Un item modifié sur place n'est pas
-  détecté : passer un nouvel objet.
+  détecté : passer un nouvel objet, dans un nouveau tableau.
 - `GridError` : `code` vaut `missing-primary-key`, `invalid-record-key`, `duplicate-record-key` ou
   `duplicate-data-field`. Une clé est une chaîne non vide ou un nombre fini ; `1` et `'1'` sont la même clé.
 - Pour les moteurs de rendu : `viewportAttributes`, `canvasAttributes`, `rowAttributes`, `headerAttributes`,
   `cellAttributes` (rôles ARIA, classes, géométrie), type `ElementAttributes`.
 - Entrée `@transposed-grid/core/dom` : `applyAttributes(element, attributs)` (conserve les classes et styles de la
-  page) et `observeViewport(element, grid)` (taille et défilement ; renvoie la fonction d'arrêt).
+  page) et `observeViewport(element, grid)` (taille, défilement, ligne qui a le focus ; renvoie la fonction d'arrêt).
 - Types : `RecordKey`, `GridOptions`, `GridViewport`, `GridWindow`, `WindowRow` (union selon `kind` :
   `FieldWindowRow`, `GroupWindowRow`), `WindowColumn`, `Row`, `Group`, `GroupToggledEvent`, `DimensionSettings`,
   `RowDimensionSettings`, `ColumnDimensionSettings`, `TransposedGrid`.

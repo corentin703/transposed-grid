@@ -1,4 +1,4 @@
-const CSS = `
+export const CSS_TEXT = `
 :where(transposed-grid) { display: block; height: 400px; }
 transposed-grid {
   font-family: var(--transposed-table-font-family, 'Roboto', Arial, sans-serif);
@@ -20,9 +20,23 @@ transposed-grid .group_header {
 }
 transposed-grid .cell_header {
   background: var(--transposed-table-header-bg, #f5f5f5);
+  border-right-color: var(--transposed-table-header-border-color, #c7c7c7);
+  font-family: var(--transposed-table-header-font-family, var(--transposed-table-font-family, 'Roboto', Arial, sans-serif));
+  font-size: var(--transposed-table-header-font-size, 1.1em);
+  line-height: var(--transposed-table-header-line-height, 1.375rem);
   font-weight: var(--transposed-table-header-font-weight, 500);
+  letter-spacing: var(--transposed-table-header-letter-spacing, 0.0071428571em);
+  text-decoration: var(--transposed-table-header-text-decoration, inherit);
+  text-transform: var(--transposed-table-header-text-transform, inherit);
 }
-transposed-grid .cell-striped { background: var(--transposed-table-striped-bg, #f5f5f5); }
+transposed-grid .cell-striped {
+  color: var(--transposed-table-striped-color, var(--transposed-table-color, #222));
+  background: var(--transposed-table-striped-bg, #f5f5f5);
+}
+transposed-grid .cell_record:hover {
+  color: var(--transposed-table-hover-color, var(--transposed-table-color, #222));
+  background: var(--transposed-table-hover-bg, #eee);
+}
 transposed-grid .group,
 transposed-grid .group_header {
   color: var(--transposed-table-group-color, #fff);
@@ -33,6 +47,8 @@ transposed-grid .group_header button {
   display: block;
   width: 100%;
   cursor: pointer;
+  padding: var(--transposed-table-group-header-padding, 0);
+  font-family: var(--transposed-table-group-header-font-family, inherit);
   font-size: var(--transposed-table-group-header-font-size, 1.1em);
 }
 transposed-grid .group_header button:focus-visible { outline: 2px solid currentColor; }
@@ -47,11 +63,11 @@ export function injectStyle(root: Document | ShadowRoot): void {
 
   if ('adoptedStyleSheets' in root && 'replaceSync' in CSSStyleSheet.prototype) {
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync(CSS);
+    sheet.replaceSync(CSS_TEXT);
     root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
     return;
   }
   const style = document.createElement('style');
-  style.textContent = CSS;
+  style.textContent = CSS_TEXT;
   (root instanceof Document ? root.head : root).append(style);
 }

@@ -15,7 +15,7 @@ protected readonly grid = injectTransposedGrid<Pump>(() => ({ rows, items: this.
         <div tgHeader>{{ row.caption }}</div>
         @if (row.kind === 'field') {
           @for (column of grid.visibleColumns(); track column.key) {
-            <div [tgCell]="column">{{ column.item.name }}</div>
+            <div [tgCell]="column">{{ column.item[row.dataField] }}</div>
           }
         }
       </div>
@@ -24,7 +24,8 @@ protected readonly grid = injectTransposedGrid<Pump>(() => ({ rows, items: this.
 </div>
 ```
 
-La zone de défilement doit avoir une hauteur (CSS). Vos classes et vos styles sont conservés.
+La zone de défilement doit avoir une hauteur (CSS). Vos classes et vos styles sont conservés. Options propres à
+l'adaptateur : `striped` (une colonne sur deux porte `cell-striped`), `onGroupToggled`.
 
 ## Exports
 

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { defineCustomElements, type TransposedGridElement } from './index.js';
+import { CSS_TEXT } from './style.js';
 
 const size = { width: 800, height: 400 };
 let resize: () => void = () => {};
@@ -124,5 +125,68 @@ describe('<transposed-grid>', () => {
 
     document.body.append(element);
     expect(element.querySelectorAll('[role="grid"]')).toHaveLength(1);
+  });
+  it('keeps the focused row while scrolling away from it', async () => {
+    const rows = Array.from({ length: 100 }, (_, i) => ({ dataField: `f${i}`, group: `g${Math.floor(i / 10)}` }));
+    const groups = Array.from({ length: 10 }, (_, i) => ({ name: `g${i}`, collapsed: false }));
+    const element = await mount({ rows, groups });
+    const viewport = element.querySelector<HTMLElement>('[role="grid"]')!;
+    const button = element.querySelector<HTMLButtonElement>('.group_header button')!;
+    button.focus();
+    viewport.scrollTop = 2000;
+    viewport.dispatchEvent(new Event('scroll'));
+
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('accepts the plain attributes of the previous component', async () => {
+    const element = document.createElement('transposed-grid') as TransposedGridElement;
+    element.setAttribute('primary-key', 'ref');
+    element.setAttribute('height', '250px');
+    element.setAttribute('striped', 'false');
+    element.setAttribute('table-class', 'mine');
+    element.items = items;
+    document.body.append(element);
+    await element.redraw();
+
+    expect(element.querySelectorAll('.cell_record')).toHaveLength(4);
+    expect(element.querySelector('.cell-striped')).toBeNull();
+    expect(element.style.height).toBe('250px');
+    expect(element.querySelector('[role="grid"]')!.classList).toContain('mine');
+  });
+
+  it('names the grid after its own label', async () => {
+    const element = document.createElement('transposed-grid') as TransposedGridElement;
+    element.setAttribute('aria-label', 'Pumps');
+    Object.assign(element, { items, primaryKey: 'ref' });
+    document.body.append(element);
+    await element.redraw();
+
+    expect(element.querySelector('[role="grid"]')!.getAttribute('aria-label')).toBe('Pumps');
+  });
+
+  it('renders once per change, and not at all for an unchanged value', async () => {
+    const element = await mount();
+    // Bounded: without the fix this handler loops on microtasks and freezes the page.
+    let reassignments = 0;
+    const rendered = vi.fn(() => {
+      const same = element.items;
+      if (reassignments++ < 100) element.items = same;
+    });
+    element.addEventListener('contentRendered', rendered);
+    element.items = [{ ref: 'C', name: 'Pump C' }];
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(rendered).toHaveBeenCalledTimes(1);
+  });
+
+  it('still reads the previous theme variables', () => {
+    const variables = [
+      'striped-color', 'hover-color', 'hover-bg', 'header-border-color', 'header-font-family', 'header-font-size',
+      'header-line-height', 'header-letter-spacing', 'header-text-decoration', 'header-text-transform',
+      'group-header-padding', 'group-header-font-family',
+    ];
+
+    expect(variables.filter((name) => !CSS_TEXT.includes(`var(--transposed-table-${name},`))).toEqual([]);
   });
 });

@@ -108,6 +108,8 @@ export interface TransposedGrid<T extends object> {
   setViewport(viewport: GridViewport): void;
   /** Same reference for as long as nothing visible changes. */
   getWindow(): GridWindow<T>;
+  /** Keeps a row rendered wherever the scroll is, so that the focus it holds survives. */
+  keepRow(id: string | undefined): void;
   toggleGroup(name: string): void;
   subscribe(listener: () => void): () => void;
 }

@@ -45,7 +45,7 @@ export function injectTransposedGrid<T extends object>(
 ): AngularTransposedGrid<T> {
   const window = signal<GridWindow<T>>(EMPTY);
   let grid: TransposedGrid<T> | undefined;
-  let striped = true;
+  const striped = signal(true);
   let element: HTMLElement | undefined;
   let disconnect: (() => void) | undefined;
 
@@ -57,7 +57,7 @@ export function injectTransposedGrid<T extends object>(
   effect(() => {
     const next = options();
     untracked(() => {
-      striped = next.striped ?? true;
+      striped.set(next.striped ?? true);
       if (grid) {
         grid.setOptions(next);
       } else {
@@ -74,7 +74,7 @@ export function injectTransposedGrid<T extends object>(
     window,
     visibleRows: computed(() => window().rows),
     visibleColumns: computed(() => window().columns),
-    striped: () => striped,
+    striped: striped.asReadonly(),
     toggleGroup: (name) => grid?.toggleGroup(name),
     attach(target) {
       element = target;

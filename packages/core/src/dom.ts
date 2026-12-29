@@ -29,10 +29,20 @@ export function applyAttributes(element: HTMLElement, attributes: ElementAttribu
   applied.set(element, next);
 }
 
-/** Feeds the grid with the size and scroll position of its scrolling element. Returns how to stop. */
+function rowId(target: EventTarget | null): string | undefined {
+  const row = target instanceof Element ? target.closest<HTMLElement>('[role="row"]') : null;
+  if (!row) return undefined;
+  const { dataField, groupName } = row.dataset;
+  return dataField !== undefined ? `field:${dataField}` : `group:${groupName}`;
+}
+
+/**
+ * Feeds the grid with the size and scroll position of its scrolling element, and with the row holding the focus.
+ * Returns how to stop.
+ */
 export function observeViewport(
   element: HTMLElement,
-  grid: { setViewport(viewport: GridViewport): void },
+  grid: { setViewport(viewport: GridViewport): void; keepRow?(id: string | undefined): void },
 ): () => void {
   const measure = () =>
     grid.setViewport({
@@ -42,12 +52,20 @@ export function observeViewport(
       height: element.clientHeight,
     });
 
+  const focus = (event: FocusEvent) => grid.keepRow?.(rowId(event.target));
+  const blur = (event: FocusEvent) => {
+    if (!element.contains(event.relatedTarget as Node | null)) grid.keepRow?.(undefined);
+  };
+  element.addEventListener('focusin', focus);
+  element.addEventListener('focusout', blur);
   element.addEventListener('scroll', measure, { passive: true });
   const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
   observer?.observe(element);
   measure();
 
   return () => {
+    element.removeEventListener('focusin', focus);
+    element.removeEventListener('focusout', blur);
     element.removeEventListener('scroll', measure);
     observer?.disconnect();
   };

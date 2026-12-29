@@ -70,4 +70,18 @@ describe('dom helpers', () => {
 
     expect(setViewport.mock.calls.map(([viewport]) => viewport.scrollTop)).toEqual([0, 40]);
   });
+  it('tells the grid which row has the focus', () => {
+    const element = document.createElement('div');
+    element.innerHTML = '<div role="row" data-data-field="name"><button></button></div>';
+    document.body.append(element);
+    const keepRow = vi.fn();
+    const disconnect = observeViewport(element, { setViewport: () => {}, keepRow });
+    const button = element.querySelector('button')!;
+    button.focus();
+    button.blur();
+    disconnect();
+    element.remove();
+
+    expect(keepRow.mock.calls).toEqual([['field:name'], [undefined]]);
+  });
 });

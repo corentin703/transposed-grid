@@ -19,6 +19,15 @@ import { injectStyle } from './style.js';
 
 type Item = Record<string, unknown>;
 
+/** Plain attributes of the previous component, still accepted. */
+const ATTRIBUTES: Record<string, [string, (value: string | null) => unknown]> = {
+  'primary-key': ['primaryKey', (value) => value ?? undefined],
+  height: ['height', (value) => value ?? undefined],
+  striped: ['striped', (value) => value !== 'false'],
+  'table-class': ['tableClass', (value) => value ?? undefined],
+};
+const LABELS = ['aria-label', 'aria-labelledby'];
+
 const PROPERTIES = [
   'rows',
   'items',
@@ -61,6 +70,11 @@ export class TransposedGridElement extends Base {
   private canvas?: HTMLElement;
   private disconnectViewport?: () => void;
   private scheduled = false;
+  private syncing = false;
+  private sizedByProperty = false;
+  private tableClasses: string[] = [];
+
+  static observedAttributes = [...Object.keys(ATTRIBUTES), ...LABELS];
 
   static {
     for (const name of PROPERTIES) {
@@ -70,11 +84,22 @@ export class TransposedGridElement extends Base {
           return this.values[name];
         },
         set(this: TransposedGridElement, value: unknown) {
+          if (this.values[name] === value) return;
           this.values[name] = value;
           this.schedule();
         },
       });
     }
+  }
+
+  attributeChangedCallback(attribute: string, _previous: string | null, value: string | null): void {
+    const known = ATTRIBUTES[attribute];
+    if (!known) {
+      this.schedule();
+      return;
+    }
+    const [property, read] = known;
+    (this as unknown as Record<string, unknown>)[property] = read(value);
   }
 
   connectedCallback(): void {
@@ -119,7 +144,8 @@ export class TransposedGridElement extends Base {
   private sync(): void {
     this.scheduled = false;
     if (!this.viewport) return;
-    if (this.height !== undefined) this.style.height = this.height;
+    if (this.height !== undefined || this.sizedByProperty) this.style.height = this.height ?? '';
+    this.sizedByProperty = this.height !== undefined;
 
     const items = this.items ?? [];
     if (!this.primaryKey && items.length === 0) return;
@@ -134,18 +160,22 @@ export class TransposedGridElement extends Base {
       onGroupToggled: (event) => this.announceToggle(event),
     };
 
+    // The grid notifies from setOptions; this method renders by itself, once.
+    this.syncing = true;
     try {
       if (this.grid) {
         this.grid.setOptions(options);
       } else {
         this.grid = createTransposedGrid(options);
-        this.grid.subscribe(() => this.render());
+        this.grid.subscribe(() => void (this.syncing || this.render()));
         this.observe();
       }
     } catch (error) {
       // Invalid data must not break the host page: keep the last valid state.
       console.error(error);
       return;
+    } finally {
+      this.syncing = false;
     }
     this.render();
   }
@@ -166,7 +196,15 @@ export class TransposedGridElement extends Base {
     const window = this.grid.getWindow();
 
     applyAttributes(this.viewport, viewportAttributes(window));
-    if (this.tableClass) this.viewport.classList.add(...this.tableClass.split(' ').filter(Boolean));
+    const tableClasses = this.tableClass?.split(' ').filter(Boolean) ?? [];
+    this.viewport.classList.remove(...this.tableClasses);
+    this.viewport.classList.add(...tableClasses);
+    this.tableClasses = tableClasses;
+    for (const label of LABELS) {
+      const value = this.getAttribute(label);
+      if (value === null) this.viewport.removeAttribute(label);
+      else this.viewport.setAttribute(label, value);
+    }
     applyAttributes(this.canvas, canvasAttributes(window));
 
     const wanted = new Set(window.rows.map((row) => row.id));

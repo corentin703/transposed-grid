@@ -113,3 +113,52 @@ describe('updates', () => {
     expect(grid.getWindow().columns).toHaveLength(2);
   });
 });
+
+describe('state consistency', () => {
+  const groupsOf = (collapsed: boolean) => [{ name: 'g', collapsed }];
+  const options = (collapsed: boolean) => ({
+    rows: [{ dataField: 'a', group: 'g' }],
+    groups: groupsOf(collapsed),
+    items: [{ id: 'x' }],
+    primaryKey: 'id' as const,
+  });
+
+  it('lets the application reopen a group the user collapsed and it mirrored', () => {
+    const grid = createTransposedGrid(options(false));
+    grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 400 });
+    grid.toggleGroup('g');
+    grid.setOptions(options(true));
+    grid.setOptions(options(false));
+
+    expect(grid.getWindow().rows.map((row) => row.kind)).toEqual(['group', 'field']);
+  });
+
+  it('is not broken by an items array shortened in place', () => {
+    const items = Array.from({ length: 50 }, (_, i) => ({ id: `P${i}` }));
+    const grid = createTransposedGrid({ items, primaryKey: 'id' });
+    grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 400 });
+    items.length = 2;
+    grid.setViewport({ scrollLeft: 6000, scrollTop: 0, width: 800, height: 400 });
+
+    expect(grid.getWindow().columns.every((column) => column.item !== undefined)).toBe(true);
+  });
+
+  it('keeps a given row rendered once scrolled away from it', () => {
+    const rows = Array.from({ length: 200 }, (_, i) => ({ dataField: `f${i}` }));
+    const grid = createTransposedGrid({ rows, items: [{ id: 'x' }], primaryKey: 'id' });
+    const scrollTo = (scrollTop: number) => grid.setViewport({ scrollLeft: 0, scrollTop, width: 800, height: 320 });
+    const ids = () => grid.getWindow().rows.map((row) => row.id);
+    scrollTo(0);
+    grid.keepRow('field:f0');
+    scrollTo(3200);
+
+    expect(ids()[0]).toBe('field:f0');
+    expect(ids()).toContain('field:f100');
+    scrollTo(0);
+    expect(ids().filter((id) => id === 'field:f0')).toHaveLength(1);
+    grid.keepRow('field:f150');
+    expect(ids().at(-1)).toBe('field:f150');
+    grid.keepRow(undefined);
+    expect(ids()).not.toContain('field:f150');
+  });
+});

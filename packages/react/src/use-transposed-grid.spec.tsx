@@ -93,4 +93,23 @@ describe('useTransposedGrid', () => {
 
     expect(cells(container)).toEqual([]);
   });
+  it('accepts items built again at every render', () => {
+    function Derived() {
+      // Same component as the hook: the items are new at each of its renders.
+      const grid = useTransposedGrid({ items: many.map((pump) => ({ ...pump })), primaryKey: 'ref' });
+
+      return (
+        <div {...grid.viewportProps()}>
+          {grid.visibleColumns.map((column) => (
+            <div key={column.key} role="gridcell">
+              {column.item.name}
+            </div>
+          ))}
+        </div>
+      );
+    }
+    const { container } = render(<Derived />);
+
+    expect(cells(container)).toHaveLength(7);
+  });
 });

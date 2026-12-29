@@ -45,11 +45,13 @@ const many: Pump[] = Array.from({ length: 100 }, (_, i) => ({ ref: `P${i}`, name
 class Grid {
   readonly pumps = input.required<Pump[]>();
   readonly grouped = input(false);
+  readonly striped = input(true);
   protected readonly grid = injectTransposedGrid<Pump>(() => ({
     rows: [{ dataField: 'name', caption: 'Name', group: this.grouped() ? 'g' : undefined }],
     groups: [{ name: 'g', caption: 'General', collapsed: false }],
     items: this.pumps(),
     primaryKey: 'ref',
+    striped: this.striped(),
   }));
 }
 
@@ -107,5 +109,13 @@ describe('injectTransposedGrid', () => {
     await fixture.whenStable();
 
     expect(cells()).toEqual([]);
+  });
+  it('follows a change of striping', async () => {
+    const { fixture, host } = await mount(many);
+    expect(host.querySelector('.cell-striped')).not.toBeNull();
+    fixture.componentRef.setInput('striped', false);
+    await fixture.whenStable();
+
+    expect(host.querySelector('.cell-striped')).toBeNull();
   });
 });

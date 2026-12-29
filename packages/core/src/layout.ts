@@ -21,6 +21,8 @@ export interface LayoutInput<T extends object> {
   keys: readonly RecordKey[];
   viewport: GridViewport;
   isCollapsed: (group: Group) => boolean;
+  items: readonly T[];
+  keptRow?: string;
 }
 
 type Unplaced<R> = R extends WindowRow ? Omit<R, 'top' | 'index' | 'pinned'> : never;
@@ -29,7 +31,7 @@ type PlacedRow = Unplaced<WindowRow>;
 const clamp = (value: number, min = 0, max = Infinity) => Math.min(Math.max(value, min), max);
 
 export function computeWindow<T extends object>(input: LayoutInput<T>): GridWindow<T> {
-  const { options, rows, keys, viewport, isCollapsed } = input;
+  const { options, items, rows, keys, viewport, isCollapsed, keptRow } = input;
   const { defaultDimensions = {}, headerDimensions = {} } = options;
   const headerWidth = clamp(
     headerDimensions.initialPixelWidth ?? DEFAULT_HEADER_WIDTH,
@@ -116,12 +118,18 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
   for (let index = columnStart; index < columnEnd; index++) {
     columns.push({
       key: keys[index] as RecordKey,
-      item: options.items[index] as T,
+      item: items[index] as T,
       left: headerWidth + index * columnWidth,
       width: columnWidth,
       index,
     });
   }
 
-  return { rows: [...pinned, ...scrolling.slice(rowStart, rowEnd)], columns, ...empty };
+  const visible = scrolling.slice(rowStart, rowEnd);
+  const kept = scrolling.findIndex((row) => row.id === keptRow);
+  // Added at its own end of the window, so that rows stay in order.
+  if (kept !== -1 && kept < rowStart) visible.unshift(scrolling[kept] as WindowRow);
+  if (kept >= rowEnd) visible.push(scrolling[kept] as WindowRow);
+
+  return { rows: [...pinned, ...visible], columns, ...empty };
 }

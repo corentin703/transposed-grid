@@ -24,6 +24,10 @@ const grid = useTransposedGrid({ rows, items, primaryKey: 'ref' });
 La zone de défilement doit avoir une hauteur (CSS). Un en-tête de groupe a `kind: 'group'` ; `toggleGroup(row.group)`
 le replie.
 
+Options : celles du cœur, dont `onGroupToggled`, plus `striped`. Elles sont relues à chaque rendu ; construire les
+items à la volée fonctionne mais refait la lecture des clés, mieux vaut un tableau stable (`useMemo`). Des données
+invalides lèvent une `GridError` pendant le rendu (à intercepter par une *error boundary*).
+
 ## Exports
 
 `useTransposedGrid`, types `UseTransposedGridOptions`, `GridElementProps`, `Row`, `Group`, `WindowRow`, `WindowColumn`.

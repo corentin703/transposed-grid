@@ -6,6 +6,9 @@ import type { Group, GridOptions, GridViewport, GridWindow, RecordKey, Row, Tran
 export function createTransposedGrid<T extends object>(initial: GridOptions<T>): TransposedGrid<T> {
   const listeners = new Set<() => void>();
   let options = initial;
+  // Own copy, matching the keys: the caller may mutate its array.
+  let items: readonly T[] = [...initial.items];
+  let keptRow: string | undefined;
   let keys: RecordKey[] = readKeys(initial.items, initial.primaryKey);
   let rows: readonly Row[] = readRows(initial.rows, initial.items[0]);
   let viewport: GridViewport = { scrollLeft: 0, scrollTop: 0, width: 0, height: 0 };
@@ -15,7 +18,7 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
     const toggle = toggles.get(group.name);
     return toggle && toggle.from === group.collapsed ? toggle.collapsed : group.collapsed;
   };
-  const compute = () => computeWindow({ options, rows, keys, viewport, isCollapsed });
+  const compute = () => computeWindow({ options, items, rows, keys, viewport, isCollapsed, keptRow });
   let current: GridWindow<T> = compute();
 
   const update = () => {
@@ -30,10 +33,16 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       // Validate everything before touching the state.
       const sameItems = next.items === options.items && next.primaryKey === options.primaryKey;
       const nextKeys = sameItems ? keys : readKeys(next.items, next.primaryKey);
+      const nextItems = sameItems ? items : [...next.items];
       const nextRows = readRows(next.rows, next.items[0]);
+      items = nextItems;
       options = next;
       keys = nextKeys;
       rows = nextRows;
+      // Once the options disagree with what a toggle was made from, the application has taken over.
+      for (const group of [...(next.fixedGroups ?? []), ...(next.groups ?? [])]) {
+        if (toggles.get(group.name)?.from !== group.collapsed) toggles.delete(group.name);
+      }
       update();
     },
     setViewport(next) {
@@ -41,6 +50,10 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
       update();
     },
     getWindow: () => current,
+    keepRow(id) {
+      keptRow = id;
+      update();
+    },
     toggleGroup(name) {
       const group = [...(options.fixedGroups ?? []), ...(options.groups ?? [])].find((candidate) => candidate.name === name);
       if (!group) return;

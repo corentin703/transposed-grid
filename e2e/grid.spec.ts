@@ -46,6 +46,19 @@ test('keeps at most 1000 cells in the document', async ({ page }) => {
   expect(await page.getByRole('gridcell').count()).toBeLessThanOrEqual(1000);
 });
 
+test('keeps the keyboard in place while scrolling', async ({ page }) => {
+  const toggle = page.getByRole('button', { name: 'Group 1' });
+  await toggle.focus();
+  for (let press = 0; press < 4; press++) await page.keyboard.press('PageDown');
+
+  await expect.poll(() => grid(page).evaluate((element) => element.scrollTop)).toBeGreaterThan(1500);
+  await expect(toggle).toBeFocused();
+});
+
+test('has a name for assistive technology', async ({ page }) => {
+  await expect(page.getByRole('grid', { name: 'Pumps' })).toBeVisible();
+});
+
 test('has no accessibility violation', async ({ page }) => {
   const { violations } = await new AxeBuilder({ page }).analyze();
 

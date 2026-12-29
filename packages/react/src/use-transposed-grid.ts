@@ -11,7 +11,7 @@ import {
   type WindowRow,
 } from '@transposed-grid/core';
 import { observeViewport } from '@transposed-grid/core/dom';
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type HTMLAttributes } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, type HTMLAttributes } from 'react';
 
 export type UseTransposedGridOptions<T extends object> = GridOptions<T> & {
   /** Set to false to remove the class on every other column. */
@@ -25,13 +25,22 @@ const toProps = (attributes: ElementAttributes) => attributes as GridElementProp
 
 export function useTransposedGrid<T extends object>(options: UseTransposedGridOptions<T>) {
   const [grid] = useState(() => createTransposedGrid<T>(options));
-  const window = useSyncExternalStore(grid.subscribe, grid.getWindow, grid.getWindow);
+  // Options are applied while rendering, without notifying: items built again at each render would
+  // otherwise render forever. The window read just below already reflects them.
+  const [applying] = useState(() => ({ options: false }));
+  const subscribe = useCallback(
+    (listener: () => void) => grid.subscribe(() => void (applying.options || listener())),
+    [grid, applying],
+  );
+  applying.options = true;
+  try {
+    grid.setOptions(options);
+  } finally {
+    applying.options = false;
+  }
+  const window = useSyncExternalStore(subscribe, grid.getWindow, grid.getWindow);
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
 
-  // Cheap on every render: the grid only notifies when something visible changes.
-  useLayoutEffect(() => {
-    grid.setOptions(options);
-  });
   useEffect(() => (viewport ? observeViewport(viewport, grid) : undefined), [viewport, grid]);
 
   return {
