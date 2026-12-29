@@ -8,14 +8,16 @@ import {
   viewportAttributes,
   type DimensionSettings,
   type ElementAttributes,
+  type FieldWindowRow,
   type GridWindow,
   type Group,
   type GroupToggledEvent,
-  type Row,
   type TransposedGrid,
   type WindowRow,
 } from '@transposed-grid/core';
 import { observeViewport } from '@transposed-grid/core/dom';
+import type { Row } from '../../types.js';
+import { CellTemplates, type TemplatedCell } from './cell-templates';
 
 type Item = Record<string, unknown>;
 
@@ -56,14 +58,20 @@ export class TransposedGridComponent {
   private applyingOptions = false;
   private stale = false;
   private waitingForRender: (() => void)[] = [];
+  private readonly templates = new CellTemplates();
+  /** Templated cells of the current rendering, in the order of their `data-template` attribute. */
+  private templated: Omit<TemplatedCell, 'host'>[] = [];
 
   connectedCallback() {
     this.observe();
+    // Back in the document: templates were released when it left.
+    if (this.grid) this.renderAgain();
   }
 
   disconnectedCallback() {
     this.stopObserving?.();
     this.stopObserving = undefined;
+    this.templates.clear();
   }
 
   componentWillRender() {
@@ -72,15 +80,17 @@ export class TransposedGridComponent {
   }
 
   componentDidRender() {
+    this.mountTemplates();
     this.observe();
     // Measuring the viewport may have asked for another pass: callers wait for that one.
     if (!this.stale) this.waitingForRender.splice(0).forEach((resolve) => resolve());
     if (this.grid) this.contentRendered.emit();
   }
 
-  /** Renders again and resolves once done. */
+  /** Renders again, templates included, and resolves once done. */
   @Method()
   redraw(): Promise<void> {
+    this.templates.clear();
     return new Promise((resolve) => {
       this.waitingForRender.push(resolve);
       this.renderAgain();
@@ -119,6 +129,16 @@ export class TransposedGridComponent {
     }
   }
 
+  private mountTemplates() {
+    const hosts = this.viewport?.querySelectorAll<HTMLElement>('[data-template]') ?? [];
+    this.templates.sync(
+      Array.from(hosts, (host) => ({
+        host,
+        ...(this.templated[Number(host.dataset.template)] as Omit<TemplatedCell, 'host'>),
+      })),
+    );
+  }
+
   private renderAgain() {
     this.stale = true;
     this.revision++;
@@ -136,6 +156,7 @@ export class TransposedGridComponent {
   }
 
   render() {
+    this.templated = [];
     const window = this.grid?.getWindow();
 
     return (
@@ -173,14 +194,39 @@ export class TransposedGridComponent {
             row.caption
           )}
         </div>
-        {row.kind === 'field' &&
-          window.columns.map((column) => (
-            // Values are rendered as text nodes: data is never interpreted as markup.
-            <div key={column.key} {...toProps(cellAttributes(row, column, this.striped))}>
-              {String(column.item[row.dataField] ?? '')}
-            </div>
-          ))}
+        {row.kind === 'field' && this.renderCells(window, row)}
       </div>
     );
+  }
+
+  private renderCells(window: GridWindow<Item>, row: FieldWindowRow) {
+    const source = this.rows?.find((candidate) => candidate.dataField === row.dataField);
+    const template = source?.cellTemplate;
+    const group = [...(this.fixedGroups ?? []), ...(this.groups ?? [])].find(({ name }) => name === source?.group);
+
+    return window.columns.map((column) => {
+      const attributes = toProps(cellAttributes(row, column, this.striped));
+      const value = column.item[row.dataField];
+      if (!source || !template) {
+        // Values are rendered as text nodes: data is never interpreted as markup.
+        return (
+          <div key={column.key} {...attributes}>
+            {String(value ?? '')}
+          </div>
+        );
+      }
+
+      const props = {
+        value,
+        originalValue: value,
+        data: column.item,
+        row: source,
+        group,
+        primaryKey: this.primaryKey ?? '',
+      };
+      const index = this.templated.push({ template, props }) - 1;
+      // Its content belongs to the template: a distinct key keeps the renderer away from it.
+      return <div key={`template:${column.key}`} {...attributes} data-template={index} />;
+    });
   }
 }

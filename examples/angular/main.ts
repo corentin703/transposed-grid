@@ -1,17 +1,20 @@
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { injectTransposedGrid, TransposedGridDirectives } from '@transposed-grid/angular';
+import { currentDemo } from '../shared/demos';
 import '../shared/grid.css';
+import { announce, mountNavigation } from '../shared/navigation';
 import '../shared/page.css';
-import { groups, makePumps, rows, type Pump } from '../shared/pumps';
+import type { Pump } from '../shared/pumps';
 
-const pumps = makePumps();
+const demo = currentDemo();
+const pumps = demo.makeItems();
 
 @Component({
   selector: 'app-pumps',
   imports: [TransposedGridDirectives],
   template: `
-    <div [tgViewport]="grid" class="pumps" aria-label="Pumps">
+    <div [tgViewport]="grid" [class]="'pumps ' + theme" aria-label="Pumps">
       <div tgCanvas>
         @for (row of grid.visibleRows(); track row.id) {
           <div [tgRow]="row">
@@ -26,7 +29,26 @@ const pumps = makePumps();
             </div>
             @if (row.kind === 'field') {
               @for (column of grid.visibleColumns(); track column.key) {
-                <div [tgCell]="column">{{ column.item[row.dataField] }}</div>
+                <div [tgCell]="column">
+                  <!-- The adapter is headless: a cell holds whatever you write. -->
+                  @switch (row.dataField) {
+                    @case ('photo') {
+                      <img class="photo" [src]="column.item['photo']" [alt]="'Drawing of ' + column.item.name" />
+                    }
+                    @case ('status') {
+                      <span [class]="'badge badge-' + column.item['status']">{{ column.item['status'] }}</span>
+                    }
+                    @case ('load') {
+                      <meter max="100" [value]="column.item['load']" [attr.aria-label]="'Load ' + column.item['load'] + '%'"></meter>
+                    }
+                    @case ('datasheet') {
+                      <button type="button" class="datasheet" (click)="open(column.item)">{{ column.item['datasheet'] }}</button>
+                    }
+                    @default {
+                      {{ column.item[row.dataField] }}
+                    }
+                  }
+                </div>
               }
             }
           </div>
@@ -36,7 +58,20 @@ const pumps = makePumps();
   `,
 })
 class PumpComparison {
-  protected readonly grid = injectTransposedGrid<Pump>(() => ({ rows, groups, items: pumps, primaryKey: 'ref' }));
+  protected readonly theme = demo.theme ?? '';
+  protected readonly grid = injectTransposedGrid<Pump>(() => ({
+    rows: demo.rows,
+    groups: demo.groups,
+    fixedGroups: demo.fixedGroups,
+    items: pumps,
+    primaryKey: 'ref',
+  }));
+
+  protected open(pump: Pump) {
+    announce(`Datasheet ${pump['datasheet']} of ${pump.name}`);
+  }
 }
+
+mountNavigation();
 
 bootstrapApplication(PumpComparison, { providers: [provideZonelessChangeDetection()] });

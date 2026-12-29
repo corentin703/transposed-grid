@@ -1,17 +1,48 @@
 import { useTransposedGrid } from '@transposed-grid/react';
 import { createRoot } from 'react-dom/client';
+import { currentDemo } from '../shared/demos';
 import '../shared/grid.css';
+import { announce, mountNavigation } from '../shared/navigation';
 import '../shared/page.css';
-import { groups, makePumps, rows, type Pump } from '../shared/pumps';
+import type { Pump } from '../shared/pumps';
 
-const pumps = makePumps();
+const demo = currentDemo();
+const pumps = demo.makeItems();
+
+/** The adapter is headless: a cell holds whatever you render. */
+function CellContent({ field, pump }: { field: string; pump: Pump }) {
+  const value = pump[field];
+
+  switch (field) {
+    case 'photo':
+      return <img className="photo" src={String(value)} alt={`Drawing of ${pump.name}`} />;
+    case 'status':
+      return <span className={`badge badge-${value}`}>{value}</span>;
+    case 'load':
+      return <meter max={100} value={Number(value)} aria-label={`Load ${value}%`} />;
+    case 'datasheet':
+      return (
+        <button type="button" className="datasheet" onClick={() => announce(`Datasheet ${value} of ${pump.name}`)}>
+          {value}
+        </button>
+      );
+    default:
+      return <>{value}</>;
+  }
+}
 
 function PumpComparison() {
-  const grid = useTransposedGrid<Pump>({ rows, groups, items: pumps, primaryKey: 'ref' });
+  const grid = useTransposedGrid<Pump>({
+    rows: demo.rows,
+    groups: demo.groups,
+    fixedGroups: demo.fixedGroups,
+    items: pumps,
+    primaryKey: 'ref',
+  });
   const viewport = grid.viewportProps();
 
   return (
-    <div {...viewport} className={`${viewport.className} pumps`} aria-label="Pumps">
+    <div {...viewport} className={`${viewport.className} pumps ${demo.theme ?? ''}`} aria-label="Pumps">
       <div {...grid.canvasProps()}>
         {grid.visibleRows.map((row) => (
           <div key={row.id} {...grid.rowProps(row)}>
@@ -27,7 +58,7 @@ function PumpComparison() {
             {row.kind === 'field' &&
               grid.visibleColumns.map((column) => (
                 <div key={column.key} {...grid.cellProps(row, column)}>
-                  {column.item[row.dataField]}
+                  <CellContent field={row.dataField} pump={column.item} />
                 </div>
               ))}
           </div>
@@ -37,4 +68,5 @@ function PumpComparison() {
   );
 }
 
+mountNavigation();
 createRoot(document.getElementById('root') as HTMLElement).render(<PumpComparison />);

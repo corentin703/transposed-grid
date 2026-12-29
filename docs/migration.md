@@ -4,7 +4,7 @@ Référence : l'ancien composant Stencil (`transposed-grid` 1.x, commit `97d8c06
 
 ## Pas encore disponible (jalon 2)
 
-Ne pas migrer si vous en dépendez : tri, sélection, édition, templates de cellule et de case à cocher,
+Ne pas migrer si vous en dépendez : tri, sélection, édition, templates de case à cocher et d'édition,
 barre d'outils, redimensionnement des colonnes, et les évènements et méthodes associés.
 
 ## Changements cassants

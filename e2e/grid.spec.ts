@@ -46,6 +46,43 @@ test('keeps at most 1000 cells in the document', async ({ page }) => {
   expect(await page.getByRole('gridcell').count()).toBeLessThanOrEqual(1000);
 });
 
+test('switches demo from the tab bar', async ({ page }) => {
+  const demos = page.getByRole('navigation', { name: 'Demos' });
+  await expect(demos.getByRole('link', { name: 'Large volume' })).toHaveAttribute('aria-current', 'page');
+
+  await demos.getByRole('link', { name: 'Rich cells' }).click();
+
+  await expect(demos.getByRole('link', { name: 'Rich cells' })).toHaveAttribute('aria-current', 'page');
+  await expect(grid(page)).toHaveAttribute('aria-colcount', '201');
+});
+
+test('renders images and other elements in cells', async ({ page }) => {
+  await page.goto('/?demo=rich');
+
+  await expect(cell(page, 'P1', 'photo').getByRole('img', { name: 'Drawing of Pump 1' })).toBeVisible();
+  await expect(cell(page, 'P2', 'status').locator('.badge')).toHaveText('Standby');
+  await expect(cell(page, 'P2', 'load').locator('meter')).toHaveAttribute('value', '17');
+  await cell(page, 'P2', 'datasheet').getByRole('button', { name: 'DS-1001' }).click();
+  await expect(page.getByRole('status')).toHaveText('Datasheet DS-1001 of Pump 2');
+});
+
+test('keeps a fixed group in view', async ({ page }) => {
+  await page.goto('/?demo=pinned');
+  await grid(page).evaluate((element) => element.scrollTo(0, element.scrollHeight));
+
+  await expect(cell(page, 'P1', 'f29')).toBeInViewport();
+  await expect(cell(page, 'P1', 'photo')).toBeInViewport();
+});
+
+for (const demo of ['rich', 'pinned']) {
+  test(`has no accessibility violation in the ${demo} demo`, async ({ page }) => {
+    await page.goto(`/?demo=${demo}`);
+    await expect(cell(page, 'P1', 'photo')).toBeVisible();
+
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+}
+
 test('keeps the keyboard in place while scrolling', async ({ page }) => {
   const toggle = page.getByRole('button', { name: 'Group 1' });
   await toggle.focus();

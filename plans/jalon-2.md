@@ -5,5 +5,5 @@ Chaque case : cœur, puis les deux adaptateurs, les trois exemples et le scénar
 - [ ] J2-A : tri des enregistrements
 - [ ] J2-B : sélection
 - [ ] J2-C : édition en cellule et validation
-- [ ] J2-D : rendu personnalisé des cellules
+- [x] J2-D : rendu personnalisé des cellules — preuve : `packages/element/src/components/transposed-grid/cell-templates.ts`, `e2e/grid.spec.ts`
 - [ ] J2-E : clavier et accessibilité

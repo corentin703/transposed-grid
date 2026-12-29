@@ -3,7 +3,7 @@
 Grille transposée **headless** et virtualisée : un enregistrement par colonne, un champ par ligne. Pensée pour
 comparer des données techniques.
 
-État : **lecture seule** (défilement, groupes repliables, lignes épinglées). Tri, sélection et édition arrivent.
+État : **lecture seule** (défilement, groupes repliables, lignes épinglées, cellules au rendu libre). Tri, sélection et édition arrivent.
 
 | Paquet | Contenu |
 |---|---|
@@ -18,7 +18,7 @@ Avec [devenv](https://devenv.sh) :
 
 ```sh
 make setup   # installe et compile
-make dev     # JavaScript : 5301, React : 5302, Angular : 5303
+make dev     # JavaScript : 5301, React : 5302, Angular : 5303 (onglets en haut de page)
 make stop
 make check   # la même vérification que la CI
 ```

@@ -12,7 +12,7 @@ grid.items = [{ ref: 'A', flow: 12 }];
 grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
 ```
 
-- Exports : `defineCustomElements()`, `setNonce()`, types `Components`, `JSX`, `Row`, `Group`, `GroupToggledEvent`,
+- Exports : `defineCustomElements()`, `setNonce()`, types `Components`, `JSX`, `Row`, `CellTemplateProps`, `CellTemplateResult`, `Group`, `GroupToggledEvent`,
   `DimensionSettings`.
 - Propriétés : `rows`, `items`, `primaryKey`, `groups`, `fixedGroups`, `height` (400 px par défaut), `striped`,
   `defaultDimensions`, `headerDimensions`, `tableClass`.
@@ -22,6 +22,28 @@ grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
 - Évènements : `groupToggled` (annulable), `contentRendered`. Méthode : `redraw()`.
 - Le rendu est asynchrone : `await grid.redraw()` avant de lire le DOM.
 - Des données invalides sont signalées par `console.error` ; la grille garde son dernier état valide.
+
+## Afficher autre chose que du texte
+
+`row.cellTemplate` remplit la cellule comme on veut : image, bouton, jauge… Même signature que l'ancien composant.
+
+```js
+grid.rows = [
+  {
+    dataField: 'photo',
+    dimensions: { pixelHeight: 80 },
+    cellTemplate: ({ value, data }) => Object.assign(document.createElement('img'), { src: value, alt: data.name }),
+  },
+];
+```
+
+- Reçoit `value`, `originalValue`, `data` (l'item), `row`, `group`, `primaryKey`.
+- Renvoie un élément, `{ element, constructor?, destructor?, focus? }`, ou `undefined` pour garder le texte.
+  `constructor(cellule)` est appelé une fois l'élément en place, `destructor()` quand la cellule quitte l'écran.
+- Appelé quand une cellule entre à l'écran, puis quand son item change ou sur `redraw()` : ne pas y garder d'état.
+- La hauteur ne s'adapte pas au contenu : la fixer avec `dimensions.pixelHeight`.
+- La grille n'interprète jamais de chaîne comme du HTML ; construire les éléments avec le DOM.
+- Une exception dans un template est signalée par `console.error` et la cellule affiche le texte.
 
 ## Politique de sécurité du contenu (CSP)
 
