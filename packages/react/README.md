@@ -1,5 +1,29 @@
 # @transposed-grid/react
 
-Adaptateur React de la grille transposée.
+Adaptateur React headless : tu écris le HTML et le CSS, le hook fournit la fenêtre visible, les rôles ARIA et la
+géométrie nécessaire à la virtualisation. Lecture seule pour l'instant (J1).
 
-Aucun export pour l'instant.
+```tsx
+const grid = useTransposedGrid({ rows, items, primaryKey: 'ref' });
+
+<div {...grid.viewportProps()} style={{ ...grid.viewportProps().style, height: 500 }}>
+  <div {...grid.canvasProps()}>
+    {grid.visibleRows.map((row) => (
+      <div key={row.id} {...grid.rowProps(row)}>
+        <div {...grid.headerProps(row)}>{row.caption}</div>
+        {row.kind === 'field' &&
+          grid.visibleColumns.map((column) => (
+            <div key={column.key} {...grid.cellProps(row, column)}>{column.item[row.dataField]}</div>
+          ))}
+      </div>
+    ))}
+  </div>
+</div>
+```
+
+La zone de défilement doit avoir une hauteur (CSS). Un en-tête de groupe a `kind: 'group'` ; `toggleGroup(row.group)`
+le replie.
+
+## Exports
+
+`useTransposedGrid`, types `UseTransposedGridOptions`, `GridElementProps`, `Row`, `Group`, `WindowRow`, `WindowColumn`.

@@ -56,15 +56,9 @@ export interface GridViewport {
   height: number;
 }
 
-export interface WindowRow {
-  kind: 'field' | 'group';
+interface RowBox {
   /** Unique among field and group rows. */
   id: string;
-  /** Set on field rows only. */
-  dataField?: string;
-  /** Set on group header rows only. */
-  group?: string;
-  collapsed?: boolean;
   caption: string;
   top: number;
   height: number;
@@ -72,6 +66,23 @@ export interface WindowRow {
   index: number;
   pinned: boolean;
 }
+
+export interface FieldWindowRow extends RowBox {
+  kind: 'field';
+  dataField: string;
+  group?: undefined;
+  collapsed?: undefined;
+}
+
+export interface GroupWindowRow extends RowBox {
+  kind: 'group';
+  dataField?: undefined;
+  group: string;
+  collapsed: boolean;
+}
+
+/** Narrow on `kind` to read `dataField` or `group`. */
+export type WindowRow = FieldWindowRow | GroupWindowRow;
 
 export interface WindowColumn<T> {
   key: RecordKey;

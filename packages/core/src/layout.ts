@@ -23,7 +23,8 @@ export interface LayoutInput<T extends object> {
   isCollapsed: (group: Group) => boolean;
 }
 
-type PlacedRow = Omit<WindowRow, 'top' | 'index' | 'pinned'>;
+type Unplaced<R> = R extends WindowRow ? Omit<R, 'top' | 'index' | 'pinned'> : never;
+type PlacedRow = Unplaced<WindowRow>;
 
 const clamp = (value: number, min = 0, max = Infinity) => Math.min(Math.max(value, min), max);
 

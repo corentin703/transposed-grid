@@ -212,7 +212,7 @@ export class TransposedGridElement extends Base {
         cells.set(key, cell);
       }
       applyAttributes(cell, cellAttributes(row, column, this.striped ?? true));
-      setText(cell, column.item[row.dataField as string]);
+      setText(cell, column.item[row.dataField ?? '']);
       placeAt(element, cell, position + 1);
     });
 
@@ -228,7 +228,7 @@ export class TransposedGridElement extends Base {
     if (!button) {
       button = document.createElement('button');
       button.type = 'button';
-      button.addEventListener('click', () => this.grid?.toggleGroup(row.group as string));
+      button.addEventListener('click', () => this.grid?.toggleGroup(row.group ?? ''));
       header.replaceChildren(button);
     }
     button.setAttribute('aria-expanded', String(!row.collapsed));
