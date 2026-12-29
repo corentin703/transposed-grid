@@ -49,6 +49,16 @@ describe('dom helpers', () => {
     expect([element.style.position, element.style.left]).toEqual(['sticky', '']);
   });
 
+  it('keeps the classes and styles it did not set', () => {
+    const element = document.createElement('div');
+    element.className = 'pumps';
+    element.style.height = '500px';
+    applyAttributes(element, { className: 'cell cell-striped', style: { left: '5px' } });
+    applyAttributes(element, { className: 'cell', style: {} });
+
+    expect([element.className, element.style.height, element.style.left]).toEqual(['pumps cell', '500px', '']);
+  });
+
   it('reports the area now and on scroll, until disconnected', () => {
     const element = document.createElement('div');
     const setViewport = vi.fn();

@@ -11,7 +11,7 @@
   "scripts": {
     "build": "npm run build --workspaces",
     "lint": "eslint packages",
-    "typecheck": "tsc -p packages/core/tsconfig.spec.json && tsc -p packages/element/tsconfig.spec.json && tsc -p packages/react/tsconfig.spec.json",
+    "typecheck": "tsc -p packages/core/tsconfig.spec.json && tsc -p packages/element/tsconfig.spec.json && tsc -p packages/react/tsconfig.spec.json && tsc -p packages/angular/tsconfig.spec.json --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {

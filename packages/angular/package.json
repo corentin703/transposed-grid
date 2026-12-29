@@ -16,11 +16,14 @@
     "@angular/core": ">=22"
   },
   "devDependencies": {
+    "@analogjs/vite-plugin-angular": "^3.2.1",
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
+    "@angular/common": "^22.3.4",
     "@angular/compiler": "^22.3.4",
     "@angular/compiler-cli": "^22.3.4",
     "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
     "rxjs": "^7.8.2"
   },
   "exports": {

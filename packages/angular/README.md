@@ -1,7 +1,34 @@
 # @transposed-grid/angular
 
-Adaptateur Angular de la grille transposée.
+Adaptateur Angular headless : tu écris le HTML et le CSS, la bibliothèque fournit la fenêtre visible, les rôles ARIA
+et la géométrie nécessaire à la virtualisation. Lecture seule pour l'instant (J1).
 
-Aucun export pour l'instant.
+```ts
+protected readonly grid = injectTransposedGrid<Pump>(() => ({ rows, items: this.pumps(), primaryKey: 'ref' }));
+```
+
+```html
+<div [tgViewport]="grid" class="pumps">
+  <div tgCanvas>
+    @for (row of grid.visibleRows(); track row.id) {
+      <div [tgRow]="row">
+        <div tgHeader>{{ row.caption }}</div>
+        @if (row.kind === 'field') {
+          @for (column of grid.visibleColumns(); track column.key) {
+            <div [tgCell]="column">{{ column.item.name }}</div>
+          }
+        }
+      </div>
+    }
+  </div>
+</div>
+```
+
+La zone de défilement doit avoir une hauteur (CSS). Vos classes et vos styles sont conservés.
+
+## Exports
+
+`injectTransposedGrid`, `TransposedGridDirectives` (`TgViewport`, `TgCanvas`, `TgRow`, `TgHeader`, `TgCell`), types
+`AngularTransposedGrid`, `GridHandle`, `InjectTransposedGridOptions`, `Row`, `Group`, `WindowRow`, `WindowColumn`.
 
 Le paquet publiable est `dist/` ; `exports` désigne la source, comme l'attend `@angular/build:library`.
