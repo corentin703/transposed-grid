@@ -13,6 +13,8 @@ un composant réellement utilisable.
 - Adaptateurs **React** et **Angular**, plus un exemple d'utilisation en **JavaScript sans framework**.
 - **Site de démo** agréable à lire et à utiliser.
 - **Tout est testé.**
+- L'API JavaScript sans framework reste **à peu près rétrocompatible** avec l'existant ; tout changement cassant
+  est décrit dans un **guide de migration**.
 - **Parité** : une fonction n'est terminée que si elle marche dans les trois exemples (React, Angular, JS), vérifiée par le même scénario navigateur.
 
 ## 3. Fonctions de référence (issues de l'existant)
@@ -22,6 +24,8 @@ rendu personnalisé des cellules.
 
 ## 4. Proposé, à valider
 
+- Rétrocompatibilité : un élément `<transposed-grid>` reconstruit sur le cœur, reprenant propriétés, évènements et
+  méthodes. Version de référence à fixer (code du dépôt ou paquet npm 1.0.2, qui diffèrent).
 - Site en Astro Starlight ; chaque exemple est une petite application autonome, affichée dans la page à côté de son code.
   Les trois frameworks y sont traités à égalité.
 - Démo en ligne : comparaison de fiches techniques, écarts mis en évidence, filtre « uniquement les différences ».
