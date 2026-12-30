@@ -6,7 +6,7 @@
 
 ## State
 
-- **Working branch: `dev`** (`main` is behind).
+- **Working branch: `main`**. The previous generation (1.x) is on the `legacy` branch.
 - Milestone 1 implemented: virtualized core, web component, React and Angular adapters, three examples.
 - Milestone 2 done: sorting, selection, editing, free cell rendering, keyboard, toolbar, resizing.
 - Milestone 3: comparison, site (`site/`, `make site`), site publication and production requirements done. Only npm

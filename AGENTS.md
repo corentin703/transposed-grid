@@ -24,7 +24,7 @@ Precedence: `BIBLE.md` > `plans/*` > code > commit messages. A commit is not pro
   irreversible decision.
 - Refactoring, a new dependency, a wider scope: only on explicit request.
 - One commit = one intent, as soon as a step is green. Format `<Plan>-<Task>: <summary>`, in French, saying why.
-- Work on the `dev` branch.
+- Work on the `main` branch. The previous generation is kept on `legacy`.
 - **No push without being asked** (public repository).
 - Say what is tested and what is not. Never claim an unverified success.
 - Subagents: bounded, checkable work only; disjoint files; never a commit; review is mandatory.
