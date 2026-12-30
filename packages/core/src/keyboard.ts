@@ -23,9 +23,10 @@ const MOVES: Record<string, GridMove> = {
 export function rowId(target: EventTarget | null): string | undefined {
   const row = target instanceof Element ? target.closest<HTMLElement>('[role="row"]') : null;
   if (!row) return undefined;
-  const { dataField, groupName } = row.dataset;
+  const { dataField, groupName, selection } = row.dataset;
   if (dataField !== undefined) return `field:${dataField}`;
-  return groupName !== undefined ? `group:${groupName}` : 'selection';
+  if (groupName !== undefined) return `group:${groupName}`;
+  return selection === 'bottom' ? 'selection:bottom' : 'selection';
 }
 
 const isEditing = (cell: Element) => cell.classList.contains('cell-editing');
@@ -66,11 +67,14 @@ export function handleKeyboard(element: HTMLElement, grid: KeyboardGrid & Partia
       if (box.left < left) element.scrollLeft -= left - box.left;
       else if (box.right > view.right) element.scrollLeft += box.right - view.right;
     }
-    const stays = (row: WindowRow) => row.pinned || row.stuckAt !== undefined;
-    if (grid.getWindow().rows.some((row) => stays(row) && row.id === rowId(cell))) return;
-    const top = view.top + grid.getWindow().rows.reduce((sum, row) => sum + (stays(row) ? row.height : 0), 0);
+    const atBottom = (row: WindowRow) => row.kind === 'selection' && row.edge === 'bottom';
+    const atTop = (row: WindowRow) => (row.pinned && !atBottom(row)) || row.stuckAt !== undefined;
+    const { rows } = grid.getWindow();
+    if (rows.some((row) => (atTop(row) || atBottom(row)) && row.id === rowId(cell))) return;
+    const covered = (by: (row: WindowRow) => boolean) => rows.reduce((sum, row) => sum + (by(row) ? row.height : 0), 0);
+    const [top, bottom] = [view.top + covered(atTop), view.bottom - covered(atBottom)];
     if (box.top < top) element.scrollTop -= top - box.top;
-    else if (box.bottom > view.bottom) element.scrollTop += box.bottom - view.bottom;
+    else if (box.bottom > bottom) element.scrollTop += box.bottom - bottom;
   };
 
   /** One cell carries the tab stop; nothing else in the grid is tabbable. */

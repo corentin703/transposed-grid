@@ -125,6 +125,8 @@ export type SelectionEvent<T = Record<string, unknown>> = SelectionState<T> & {
   canceled?: boolean;
 };
 
+export type SelectionPosition = 'top' | 'bottom' | 'both';
+
 export interface SelectionOptions<T = Record<string, unknown>> {
   mode?: SelectionMode;
   /** In multiple mode; true by default. */
@@ -132,6 +134,8 @@ export interface SelectionOptions<T = Record<string, unknown>> {
   /** What selects an item besides its checkbox; a click by default. */
   selectAction?: SelectAction;
   onSelectionChange?: (event: SelectionEvent<T>) => void;
+  /** Where the row of checkboxes stays; on top by default. */
+  position?: SelectionPosition;
 }
 
 export interface ComparisonOptions {
@@ -209,6 +213,7 @@ export interface SelectionWindowRow extends RowBox {
   mode: SelectionMode;
   status: SelectionStatus;
   allowSelectAll: boolean;
+  edge: 'top' | 'bottom';
 }
 
 export interface GroupWindowRow extends RowBox {

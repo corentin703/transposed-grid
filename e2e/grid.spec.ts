@@ -222,6 +222,52 @@ test('keeps the header of the scrolled group in sight', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Group 1' })).toHaveCount(0);
 });
 
+test('still applies a theme written for the 1.x', async ({ page, baseURL }) => {
+  test.skip(!baseURL?.endsWith('4301'), 'Only the web component brings its own style.');
+  // As in an application: in the page before the component inserts its own style sheet.
+  await page.addInitScript(() => {
+    document.addEventListener('readystatechange', () => {
+      const style = document.createElement('style');
+      style.textContent = `
+        :root { --transposed-table-group-bg: rgb(1, 2, 3); --transposed-table-striped-bg: rgb(9, 9, 9);
+                --transposed-grid-striped-background: rgb(4, 5, 6); }
+        .cell_header { background: rgb(7, 8, 9); }`;
+      document.head.prepend(style);
+    }, { once: true });
+  });
+  await page.goto('/');
+  const background = (selector: string) =>
+    page.locator(selector).first().evaluate((element) => getComputedStyle(element).backgroundColor);
+
+  await expect.poll(() => background('.group_header')).toBe('rgb(1, 2, 3)');
+  // The new name wins over the old one.
+  await expect.poll(() => background('.cell-striped')).toBe('rgb(4, 5, 6)');
+  await expect.poll(() => background('.cell_header')).toBe('rgb(7, 8, 9)');
+});
+
+test('keeps the checkboxes in sight, on top and at the bottom', async ({ page }) => {
+  await page.goto('/?demo=comparison');
+  await page.getByRole('combobox', { name: 'Checkboxes' }).selectOption('both');
+  const boxes = page.getByRole('checkbox', { name: 'Select P2', exact: true });
+  await expect(boxes).toHaveCount(2);
+
+  const offsets = async () => {
+    const view = (await grid(page).boundingBox())!;
+    const [top, bottom] = [(await boxes.first().boundingBox())!, (await boxes.last().boundingBox())!];
+    return [Math.round(top.y - view.y), Math.round(view.y + view.height - bottom.y)];
+  };
+  // Something to scroll: the demo fits the page, so the grid is made shorter.
+  await grid(page).evaluate((element) => ((element.style.height = '250px'), (element.style.flex = 'none')));
+  const before = await offsets();
+  await grid(page).evaluate((element) => (element.scrollTop = 150));
+  await expect.poll(offsets).toEqual(before);
+  await boxes.last().check();
+  await expect(boxes.first()).toBeChecked();
+
+  await page.getByRole('combobox', { name: 'Checkboxes' }).selectOption('bottom');
+  await expect(boxes).toHaveCount(1);
+});
+
 test('keeps the keyboard in place while scrolling', async ({ page }) => {
   const toggle = page.getByRole('button', { name: 'Group 1' });
   await toggle.focus();

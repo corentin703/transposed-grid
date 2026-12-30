@@ -6,6 +6,7 @@ import type {
   Row,
   SortOrder,
   Group,
+  SelectionPosition,
   SelectionWindowRow,
   WindowColumn,
   WindowRow,
@@ -39,7 +40,10 @@ export interface LayoutInput<T extends object> {
   reference?: { key: RecordKey; item: T };
   /** Given to show only these fields. */
   differing?: ReadonlySet<string>;
-  selection?: Pick<SelectionWindowRow, 'mode' | 'status' | 'allowSelectAll'> & { keys: ReadonlySet<string> };
+  selection?: Pick<SelectionWindowRow, 'mode' | 'status' | 'allowSelectAll'> & {
+    keys: ReadonlySet<string>;
+    position: SelectionPosition;
+  };
 }
 
 type Unplaced<R> = R extends WindowRow ? Omit<R, 'top' | 'index' | 'pinned' | 'stuckAt'> : never;
@@ -73,11 +77,13 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
   };
 
   const placed: PlacedRow[] = [];
-  if (selection) {
+  const checkboxes = (edge: 'top' | 'bottom'): PlacedRow[] => {
+    if (!selection || (selection.position !== edge && selection.position !== 'both')) return [];
     const { mode, status, allowSelectAll } = selection;
-    const height = heightOf();
-    placed.push({ kind: 'selection', id: 'selection', caption: 'Selection', height, mode, status, allowSelectAll });
-  }
+    const id = edge === 'top' ? 'selection' : 'selection:bottom';
+    return [{ kind: 'selection', id, edge, caption: 'Selection', height: heightOf(), mode, status, allowSelectAll }];
+  };
+  placed.push(...checkboxes('top'));
   const toolRows = placed.length;
   let pinnedCount = toolRows;
   for (const section of arrangeRows(rows, options.groups ?? [], options.fixedGroups ?? [])) {
@@ -114,6 +120,9 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
     }
     if (section.fixed) pinnedCount = placed.length;
   }
+
+  const bottomRows = checkboxes('bottom');
+  placed.push(...bottomRows);
 
   // Pinned rows taking more than half of the area would leave nothing to scroll.
   const fixedHeight = placed.slice(0, pinnedCount).reduce((sum, row) => sum + row.height, 0);
@@ -156,7 +165,9 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
   // Scroll positions are clamped: items may have shrunk since the last scroll.
   const scrollTop = clamp(viewport.scrollTop, 0, Math.max(0, totalHeight - height));
   const pinned = all.slice(0, pinnedCount);
-  const scrolling = all.slice(pinnedCount);
+  // The bottom row sticks on its own: it is not part of what scrolls.
+  const bottom = all.slice(all.length - bottomRows.length);
+  const scrolling = all.slice(pinnedCount, all.length - bottomRows.length);
   const pinnedHeight = pinned.reduce((sum, row) => sum + row.height, 0);
   const firstInView = scrolling.findIndex((row) => row.top + row.height > scrollTop + pinnedHeight);
   const firstBelow = scrolling.findIndex((row) => row.top >= scrollTop + height);
@@ -206,5 +217,5 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
     visible.splice(at === -1 ? visible.length : at, replaced, { ...header, stuckAt: pinnedHeight });
   }
 
-  return { rows: [...pinned, ...visible], columns, ...empty };
+  return { rows: [...pinned, ...visible, ...bottom], columns, ...empty };
 }

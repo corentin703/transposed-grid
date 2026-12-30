@@ -2,7 +2,7 @@ import { Component, provideZonelessChangeDetection, signal } from '@angular/core
 import { bootstrapApplication } from '@angular/platform-browser';
 import type { EditingOptions } from 'transposed-grid-core';
 import { injectTransposedGrid, TransposedGridDirectives } from 'transposed-grid-angular';
-import { getComparison, selection, shownItems, subscribeComparison } from '../shared/comparison';
+import { getComparison, getSelection, shownItems, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
 import { editing, editingControls } from '../shared/editing';
 import '../shared/grid.css';
@@ -96,12 +96,13 @@ class PumpComparison {
   protected readonly theme = demo.theme ?? '';
   private readonly comparison = signal(getComparison());
   private readonly items = signal(shownItems(pumps));
+  private readonly selection = signal(getSelection());
   protected readonly grid = injectTransposedGrid<Pump>(() => ({
     rows: demo.rows,
     groups: demo.groups,
     fixedGroups: demo.fixedGroups,
     items: this.items(),
-    selection: demo.compares ? selection : undefined,
+    selection: demo.compares ? this.selection() : undefined,
     editing: demo.edits ? (editing as EditingOptions<Pump>) : undefined,
     comparison: demo.compares ? this.comparison() : undefined,
     primaryKey: 'ref',
@@ -116,6 +117,7 @@ class PumpComparison {
     subscribeComparison(() => {
       this.comparison.set(getComparison());
       this.items.set(shownItems(pumps));
+      this.selection.set(getSelection());
     });
   }
 

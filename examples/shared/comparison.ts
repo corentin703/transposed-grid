@@ -1,4 +1,4 @@
-import type { ComparisonOptions, SelectionOptions } from 'transposed-grid-core';
+import type { ComparisonOptions, SelectionOptions, SelectionPosition } from 'transposed-grid-core';
 
 let comparison: ComparisonOptions = { reference: 'P1', onlyDifferences: false };
 const listeners = new Set<() => void>();
@@ -28,10 +28,14 @@ export function select(items: readonly { ref?: unknown }[]) {
   notify();
 }
 
-export const selection: SelectionOptions<{ ref: string }> = {
+let selection: SelectionOptions<{ ref: string }> = {
   mode: 'multiple',
+  position: 'top',
   onSelectionChange: (event) => select(event.selectedItems),
 };
+
+/** The same object until a control changes it. */
+export const getSelection = () => selection;
 
 /** The selected items when asked for them alone, all of them otherwise. The same array until that changes. */
 export function shownItems<T extends { ref: string }>(all: readonly T[]): readonly T[] {
@@ -63,8 +67,15 @@ export function comparisonControls(references: { value: string; text: string }[]
     notify();
   });
 
+  const position = document.createElement('select');
+  position.append(new Option('Top', 'top'), new Option('Bottom', 'bottom'), new Option('Both', 'both'));
+  position.addEventListener('change', () => {
+    selection = { ...selection, position: position.value as SelectionPosition };
+    notify();
+  });
+
   const controls = document.createElement('div');
   controls.className = 'controls';
-  controls.append(labelled('Reference', select), labelled('Only differences', checkbox, true), labelled('Selected only', only, true));
+  controls.append(labelled('Reference', select), labelled('Only differences', checkbox, true), labelled('Selected only', only, true), labelled('Checkboxes', position));
   return controls;
 }

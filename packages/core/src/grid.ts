@@ -148,6 +148,7 @@ export function createTransposedGrid<T extends object>(initial: GridOptions<T>):
             status: currentSelection().status,
             allowSelectAll: mode === 'multiple' && (options.selection?.allowSelectAll ?? true),
             keys: selected,
+            position: options.selection?.position ?? 'top',
           };
     const reference = findReference();
     const cell = editing.current();

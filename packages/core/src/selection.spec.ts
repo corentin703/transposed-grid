@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   cellAttributes,
   createTransposedGrid,
+  rowAttributes,
+  canvasAttributes,
   viewportAttributes,
   type GridOptions,
   type SelectionOptions,
@@ -125,5 +127,32 @@ describe('selection', () => {
     expect(viewportAttributes(grid.getWindow())['aria-multiselectable']).toBe(true);
     expect(cellAttributes(row, first!)).toMatchObject({ 'aria-selected': true, className: 'cell cell_record cell-selected' });
     expect(cellAttributes(row, second!)).toMatchObject({ 'aria-selected': false });
+  });
+  it('puts the checkboxes on top, at the bottom, or both', () => {
+    const at = (position?: 'top' | 'bottom' | 'both') =>
+      open({ mode: 'multiple', position }).getWindow().rows.map((row) => row.id);
+
+    expect(at()).toEqual(['selection', 'field:power']);
+    expect(at('bottom')).toEqual(['field:power', 'selection:bottom']);
+    expect(at('both')).toEqual(['selection', 'field:power', 'selection:bottom']);
+  });
+
+  it('keeps the bottom checkboxes stuck to the bottom of the area', () => {
+    const many = Array.from({ length: 50 }, (_, i) => ({ dataField: `f${i}` }));
+    const grid = open({ mode: 'multiple', position: 'both' }, { rows: many });
+    grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 300 });
+    const window = grid.getWindow();
+    const bottom = window.rows.at(-1)!;
+
+    expect(window.rowCount).toBe(52);
+    expect(bottom).toMatchObject({ id: 'selection:bottom', index: 51 });
+    expect(rowAttributes(window, bottom)).toMatchObject({
+      'data-selection': 'bottom',
+      style: { position: 'sticky', bottom: '0px', marginTop: 'auto' },
+    });
+    expect(canvasAttributes(window).style).toMatchObject({ display: 'flex', flexDirection: 'column' });
+    grid.setViewport({ scrollLeft: 0, scrollTop: 900, width: 800, height: 300 });
+    expect(grid.getWindow().rows.at(-1)!.id).toBe('selection:bottom');
+    expect(grid.navigate({ row: 'field:f0', column: 'A' }, 'last')).toEqual({ row: 'selection:bottom', column: 'C' });
   });
 });

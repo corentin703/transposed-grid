@@ -2,7 +2,7 @@ import type { EditingOptions } from 'transposed-grid-core';
 import { useTransposedGrid } from 'transposed-grid-react';
 import { useEffect, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getComparison, selection, shownItems, subscribeComparison } from '../shared/comparison';
+import { getComparison, getSelection, shownItems, subscribeComparison } from '../shared/comparison';
 import { currentDemo } from '../shared/demos';
 import { editing, editingControls } from '../shared/editing';
 import '../shared/grid.css';
@@ -38,6 +38,7 @@ function CellContent({ field, pump }: { field: string; pump: Pump }) {
 function PumpComparison() {
   const comparison = useSyncExternalStore(subscribeComparison, getComparison);
   const items = useSyncExternalStore(subscribeComparison, () => shownItems(pumps));
+  const selection = useSyncExternalStore(subscribeComparison, getSelection);
   const grid = useTransposedGrid<Pump>({
     rows: demo.rows,
     groups: demo.groups,

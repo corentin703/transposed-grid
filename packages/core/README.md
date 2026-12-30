@@ -29,7 +29,8 @@ grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
   épinglée `kind: 'selection'` ; les colonnes portent `selected`. Méthodes `getSelection`, `toggleSelection`,
   `selectAll`, `activate(key, 'click' | 'doubleClick')` ; `event.canceled = true` refuse le changement. Les items
   retirés quittent la sélection. Types `SelectionOptions`, `SelectionState`, `SelectionEvent`, `SelectionMode`,
-  `SelectAction`, `SelectionStatus`, `SelectionWindowRow`. `isControl` (`core/dom`) reconnaît un clic sur un
+  `SelectAction`, `SelectionStatus`, `SelectionWindowRow`. `position: 'top' | 'bottom' | 'both'` (type
+  `SelectionPosition`, `top` par défaut) dit où la ligne reste collée. `isControl` (`core/dom`) reconnaît un clic sur un
   contrôle placé dans une cellule.
 - Édition : `editing: { allowUpdating, startEditAction?, optionRowName?, onValidate?, onStart?, onEnd?, onSave?,
   onCancel? }`, droits affinés par `row.editing` puis `item[optionRowName]`. Les items fournis ne sont jamais

@@ -23,25 +23,36 @@ export function viewportAttributes<T>(window: GridWindow<T>): ElementAttributes 
   };
 }
 
+const isBottom = (row: WindowRow) => row.kind === 'selection' && row.edge === 'bottom';
+
 export function canvasAttributes<T>(window: GridWindow<T>): ElementAttributes {
+  // A column lets the bottom row be pushed to the end, where it can stick.
+  const stacked = window.rows.some(isBottom);
   return {
     className: 'table-content-container',
-    style: { position: 'relative', width: px(window.totalWidth), height: px(window.totalHeight) },
+    style: {
+      position: 'relative',
+      width: px(window.totalWidth),
+      height: px(window.totalHeight),
+      display: stacked ? 'flex' : 'block',
+      flexDirection: 'column',
+    },
   };
 }
 
 export function rowAttributes<T>(window: GridWindow<T>, row: WindowRow): ElementAttributes {
   // Pinned rows, then the stuck header, come first and stay in the flow, which is what lets them stick.
   const at = row.stuckAt ?? (row.pinned ? row.top : undefined);
-  const style: Record<string, string> = at !== undefined
-    ? { position: 'sticky', top: px(at), zIndex: '2' }
-    : { position: 'absolute', top: px(row.top), left: '0px' };
+  let style: Record<string, string> = { position: 'absolute', top: px(row.top), left: '0px' };
+  if (at !== undefined) style = { position: 'sticky', top: px(at), zIndex: '2' };
+  if (isBottom(row)) style = { position: 'sticky', bottom: '0px', marginTop: 'auto', flexShrink: '0', zIndex: '2' };
 
   return {
     role: 'row',
     'aria-rowindex': row.index + 1,
     className: row.kind === 'field' ? 'grid_row' : `grid_row ${row.kind}`,
     ...(row.kind === 'group' ? { 'data-group-name': row.group } : { 'data-data-field': row.dataField }),
+    'data-selection': row.kind === 'selection' ? row.edge : undefined,
     style: { ...style, width: px(window.totalWidth), height: px(row.height) },
   };
 }
