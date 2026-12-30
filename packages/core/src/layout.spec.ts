@@ -69,7 +69,9 @@ describe('rows', () => {
   });
 
   it('follows the vertical scroll', () => {
-    const { rows } = windowOf({}, { scrollTop: 3200 });
+    // The header of the group being scrolled comes first: it stays in sight.
+    const [header, ...rows] = windowOf({}, { scrollTop: 3200 }).rows;
+    expect(header).toMatchObject({ kind: 'group', stuckAt: 0 });
 
     expect([rows[0]?.index, rows.at(-1)?.index, rows[0]?.top]).toEqual([97, 112, 97 * 32]);
   });

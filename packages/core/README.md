@@ -48,6 +48,8 @@ grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
   `headerDimensions.allowResize`, en-têtes de ligne), bornes `minPixelWidth` (40 par défaut) et `maxPixelWidth`.
   `setColumnWidth(item | undefined, largeur)` ; la fenêtre porte `resizable` et `headerResizable`.
   `observeViewport` gère le glisser du bord droit et `Alt` + flèches gauche/droite.
+- Groupes au défilement : l'en-tête du groupe en cours reste sous les lignes épinglées (`row.stuckAt`,
+  appliqué par `rowAttributes`), tant qu'il reste la moitié de la zone pour défiler.
 - `GridError` : `code` vaut `missing-primary-key`, `invalid-record-key`, `duplicate-record-key` ou
   `duplicate-data-field`. Une clé est une chaîne non vide ou un nombre fini ; `1` et `'1'` sont la même clé.
 - Pour les moteurs de rendu : `viewportAttributes`, `canvasAttributes`, `rowAttributes`, `headerAttributes`,

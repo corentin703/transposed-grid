@@ -1,5 +1,5 @@
 import { stepWidth, type ResizeGrid } from './resize.js';
-import type { CellPosition, GridMove, TransposedGrid } from './types.js';
+import type { CellPosition, GridMove, TransposedGrid, WindowRow } from './types.js';
 
 export type KeyboardGrid = Pick<
   TransposedGrid<object>,
@@ -66,8 +66,9 @@ export function handleKeyboard(element: HTMLElement, grid: KeyboardGrid & Partia
       if (box.left < left) element.scrollLeft -= left - box.left;
       else if (box.right > view.right) element.scrollLeft += box.right - view.right;
     }
-    if (grid.getWindow().rows.some((row) => row.pinned && row.id === rowId(cell))) return;
-    const top = view.top + grid.getWindow().rows.reduce((sum, row) => sum + (row.pinned ? row.height : 0), 0);
+    const stays = (row: WindowRow) => row.pinned || row.stuckAt !== undefined;
+    if (grid.getWindow().rows.some((row) => stays(row) && row.id === rowId(cell))) return;
+    const top = view.top + grid.getWindow().rows.reduce((sum, row) => sum + (stays(row) ? row.height : 0), 0);
     if (box.top < top) element.scrollTop -= top - box.top;
     else if (box.bottom > view.bottom) element.scrollTop += box.bottom - view.bottom;
   };

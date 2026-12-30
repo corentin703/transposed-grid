@@ -31,9 +31,10 @@ export function canvasAttributes<T>(window: GridWindow<T>): ElementAttributes {
 }
 
 export function rowAttributes<T>(window: GridWindow<T>, row: WindowRow): ElementAttributes {
-  // Pinned rows come first and stay in the flow, which is what lets them stick.
-  const style: Record<string, string> = row.pinned
-    ? { position: 'sticky', top: px(row.top), zIndex: '2' }
+  // Pinned rows, then the stuck header, come first and stay in the flow, which is what lets them stick.
+  const at = row.stuckAt ?? (row.pinned ? row.top : undefined);
+  const style: Record<string, string> = at !== undefined
+    ? { position: 'sticky', top: px(at), zIndex: '2' }
     : { position: 'absolute', top: px(row.top), left: '0px' };
 
   return {

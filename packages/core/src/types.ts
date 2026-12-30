@@ -177,6 +177,8 @@ interface RowBox {
   /** Position among all rows, rendered or not. */
   index: number;
   pinned: boolean;
+  /** Set on the group header kept in sight: where it sticks, from the top. */
+  stuckAt?: number;
 }
 
 export interface FieldWindowRow extends RowBox {

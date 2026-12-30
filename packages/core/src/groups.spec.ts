@@ -98,8 +98,9 @@ describe('pinned rows', () => {
     grid.setViewport({ ...HUGE, height: 320, scrollTop: 1600 });
     const { rows: shown } = grid.getWindow();
 
-    // rows under the pinned one start at scrollTop + 32: index 51
-    expect([shown[0]?.id, shown[1]?.index]).toEqual(['field:name', 48]);
+    // Then the header of the group, kept in sight; rows under them start at scrollTop + 32: index 51
+    expect([shown[0]?.id, shown[1]?.id, shown[2]?.index]).toEqual(['field:name', 'group:tech', 48]);
+    expect(shown[1]?.stuckAt).toBe(32);
   });
 
   it('scrolls 200 ungrouped rows instead of pinning them', () => {

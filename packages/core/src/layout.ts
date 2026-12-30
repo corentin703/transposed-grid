@@ -42,7 +42,7 @@ export interface LayoutInput<T extends object> {
   selection?: Pick<SelectionWindowRow, 'mode' | 'status' | 'allowSelectAll'> & { keys: ReadonlySet<string> };
 }
 
-type Unplaced<R> = R extends WindowRow ? Omit<R, 'top' | 'index' | 'pinned'> : never;
+type Unplaced<R> = R extends WindowRow ? Omit<R, 'top' | 'index' | 'pinned' | 'stuckAt'> : never;
 type PlacedRow = Unplaced<WindowRow>;
 
 const clamp = (value: number, min = 0, max = Infinity) => Math.min(Math.max(value, min), max);
@@ -195,6 +195,16 @@ export function computeWindow<T extends object>(input: LayoutInput<T>): GridWind
     .sort((a, b) => a - b);
   visible.unshift(...outside.filter((at) => at < rowStart).map((at) => scrolling[at] as WindowRow));
   visible.push(...outside.filter((at) => at >= rowEnd).map((at) => scrolling[at] as WindowRow));
+
+  // The header of the group being scrolled stays under the pinned rows, unless that leaves too little room.
+  // It keeps its place among the rows: moving its element would take the focus it may hold.
+  const edge = scrollTop + pinnedHeight;
+  const header = scrolling.filter((row) => row.kind === 'group' && row.top < edge).at(-1);
+  if (header && pinnedHeight + header.height <= height / 2) {
+    const at = visible.findIndex((row) => row.index >= header.index);
+    const replaced = visible[at]?.id === header.id ? 1 : 0;
+    visible.splice(at === -1 ? visible.length : at, replaced, { ...header, stuckAt: pinnedHeight });
+  }
 
   return { rows: [...pinned, ...visible], columns, ...empty };
 }

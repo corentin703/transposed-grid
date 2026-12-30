@@ -203,6 +203,25 @@ test('resizes a column with the pointer and the keyboard', async ({ page }) => {
   await expect.poll(width).toBe(before + 44);
 });
 
+test('keeps the header of the scrolled group in sight', async ({ page }) => {
+  const scrollTo = (top: number) => grid(page).evaluate((element, value) => (element.scrollTop = value), top);
+  const offset = async (name: string) => {
+    const header = (await page.getByRole('button', { name }).boundingBox())!;
+    return header.y - (await grid(page).boundingBox())!.y;
+  };
+
+  await scrollTo(400);
+  await expect.poll(() => offset('Group 1')).toBeLessThan(100);
+  const stuck = await offset('Group 1');
+  await scrollTo(500);
+  await expect.poll(() => offset('Group 1')).toBeCloseTo(stuck, 0);
+
+  // Each group holds 20 fields: the second one takes over.
+  await scrollTo(1100);
+  await expect.poll(() => offset('Group 2')).toBeCloseTo(stuck, 0);
+  await expect(page.getByRole('button', { name: 'Group 1' })).toHaveCount(0);
+});
+
 test('keeps the keyboard in place while scrolling', async ({ page }) => {
   const toggle = page.getByRole('button', { name: 'Group 1' });
   await toggle.focus();
