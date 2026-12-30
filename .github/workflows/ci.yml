@@ -17,4 +17,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
       - run: nix profile install nixpkgs#devenv
+      # Nix binaries look for graphics drivers in /run/opengl-driver, which only NixOS provides. Without them the
+      # WebKit of Playwright closes as soon as it opens a page. Same nixpkgs revision as the development shell.
+      - name: Graphics drivers for the Nix browsers
+        run: |
+          rev=$(jq -r '.nodes[.nodes.root.inputs.nixpkgs].locked | "\(.owner)/\(.repo)/\(.rev)"' devenv.lock)
+          sudo ln -s "$(nix build --no-link --print-out-paths "github:$rev#mesa")" /run/opengl-driver
       - run: devenv shell -- bash scripts/ci.sh
+        env:
+          # A browser that fails to start says why.
+          DEBUG: pw:browser
