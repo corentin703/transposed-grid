@@ -1,122 +1,121 @@
-# Conception — cœur headless virtualisé
+# Design — virtualized headless core
 
-Date : 2026-12-29. Statut : **approuvé**. « `dev` » désigne ici l’ancien code, au commit `97d8c06`.
-« (mon choix) » signale une décision que je propose et qui n'a pas été discutée.
+Date: 2026-12-29. Status: **approved**. "`dev`" here means the old code, at commit `97d8c06`.
+"(my choice)" marks a decision I propose that was not discussed.
 
-## 1. Intention
+## 1. Intent
 
-Vitrine de compétences, à partir d'un besoin réel : comparer des données techniques dans un MES, avec des
-milliers d'enregistrements. La bibliothèque doit être **utilisable en production** dans des projets réels.
+A showcase of skills, from a real need: comparing technical data in an MES, with thousands of records. The library
+must be **usable in production** in real projects.
 
-## 2. Objectifs et limites
+## 2. Goals and limits
 
-**Objectifs**
-- Grille verticale (un enregistrement par colonne, un champ par ligne), virtualisée sur les deux axes.
-- Cœur sans DOM ; web component indépendant de tout framework ; adaptateurs headless React et Angular.
-- API `<transposed-grid>` à peu près rétrocompatible avec `dev`, avec guide de migration.
-- Tout est testé ; démo agréable à lire et à utiliser.
+**Goals**
+- Vertical grid (one record per column, one field per row), virtualized on both axes.
+- Core without a DOM; web component independent of any framework; headless React and Angular adapters.
+- `<transposed-grid>` API roughly backward compatible with `dev`, with a migration guide.
+- Everything is tested; a demo pleasant to read and to use.
 
-**Hors périmètre** : serveur et pagination distante (tout est en mémoire), ajout et suppression d'enregistrements,
-filtre d'en-tête (déclaré dans `dev`, jamais réalisé), autres frameworks.
+**Out of scope**: server and remote pagination (everything is in memory), adding and deleting records, header filtering
+(declared in `dev`, never implemented), other frameworks.
 
-**Ce qui serait un échec** : un rendu qui ralentit avec le nombre d'enregistrements ; un adaptateur qui impose
-son HTML ou son style ; une rupture d'API absente du guide de migration.
+**What would be a failure**: rendering that slows down with the number of records; an adapter imposing its HTML or
+style; an API break missing from the migration guide.
 
-## 3. Approches
+## 3. Approaches
 
-| Approche | Pour | Contre |
+| Approach | For | Against |
 |---|---|---|
-| Hybride : garder le composant Stencil, extraire la logique, envelopper | Rétrocompatibilité presque gratuite | Virtualiser impose de réécrire le rendu ; rien de headless pour React et Angular |
-| Cœur neuf, React et Angular enveloppent le web component | Un seul rendu | Plus de headless |
-| **Cœur neuf, web component et adaptateurs posés dessus (retenue)** | Virtualisation écrite une fois ; vraiment headless ; composant autonome | Trois affichages à tenir à parité |
+| Hybrid: keep the Stencil component, extract the logic, wrap | Backward compatibility almost free | Virtualizing means rewriting the rendering; nothing headless for React and Angular |
+| New core, React and Angular wrap the web component | A single rendering | No longer headless |
+| **New core, web component and adapters on top (chosen)** | Virtualization written once; truly headless; standalone component | Three renderings to keep at parity |
 
 ## 4. Architecture
 
 ```
-core ── element   <transposed-grid>, Stencil, runtime inclus, prêt à l'emploi
-     ├─ react     hook, l'utilisateur écrit le HTML
-     └─ angular   fonction d'injection et directives, l'utilisateur écrit le HTML
+core ── element   <transposed-grid>, Stencil, runtime included, ready to use
+     ├─ react     hook, the user writes the HTML
+     └─ angular   injection function and directives, the user writes the HTML
 ```
 
-| Paquet | Fait | Ne fait pas |
+| Package | Does | Does not |
 |---|---|---|
-| `core` | données, tri, groupes, sélection, édition, dimensions, fenêtre visible | DOM, style, framework |
-| `element` | affichage, recyclage des cellules, templates, barre d'outils, style par défaut | logique métier |
-| `react`, `angular` | lien avec le framework, mesure de la zone, attributs d'accessibilité et géométrie | HTML imposé, style décoratif |
+| `core` | data, sorting, groups, selection, editing, dimensions, visible window | DOM, style, framework |
+| `element` | display, cell recycling, templates, toolbar, default style | business logic |
+| `react`, `angular` | framework binding, area measurement, accessibility attributes and geometry | imposed HTML, decorative style |
 
-## 5. Cœur
+## 5. Core
 
-### Vocabulaire
-Celui de `dev` partout : `rows` (champs), `items` (enregistrements), `primaryKey`, `dataField`, `caption`,
-`groups`, `fixedGroups`.
+### Vocabulary
+That of `dev` everywhere: `rows` (fields), `items` (records), `primaryKey`, `dataField`, `caption`, `groups`,
+`fixedGroups`.
 
-### Contrat
-`createTransposedGrid(options)` renvoie un contrôleur :
-- `setOptions`, `subscribe` ;
-- `setViewport({ scrollLeft, scrollTop, width, height })` ;
-- `getWindow()` : lignes visibles (champ ou en-tête de groupe, position, hauteur, épinglée ou non), colonnes
-  visibles (`key`, `item`, position, largeur, rang), dimensions totales ;
-- actions : tri, sélection, édition (commencer, modifier, valider, annuler), repli d'un groupe, largeur de colonne ;
-- évènements annulables, mêmes charges utiles que dans `dev`.
+### Contract
+`createTransposedGrid(options)` returns a controller:
+- `setOptions`, `subscribe`;
+- `setViewport({ scrollLeft, scrollTop, width, height })`;
+- `getWindow()`: visible rows (field or group header, position, height, pinned or not), visible columns (`key`, `item`,
+  position, width, rank), total dimensions;
+- actions: sorting, selection, editing (start, change, validate, cancel), collapsing a group, column width;
+- cancellable events, same payloads as in `dev`.
 
-Le cœur ne construit **jamais** toutes les cellules : une cellule n'existe que dans la fenêtre visible.
-`createGrid`, écrit en J1-B1, fait l'inverse (2 millions de cellules pour 10 000 × 200) et utilise un autre
-vocabulaire : **il est à remplacer**. Ses règles sur les clés (absentes, invalides, en double) et leurs tests restent.
+The core **never** builds every cell: a cell only exists within the visible window.
+`createGrid`, written in J1-B1, does the opposite (2 million cells for 10,000 × 200) and uses another vocabulary: **it
+is to be replaced**. Its rules on keys (missing, invalid, duplicate) and their tests stay.
 
-### Virtualisation et dimensions
-- Tailles **déclarées**, jamais mesurées dans le contenu. Valeurs par défaut (mon choix) : colonne 150 px,
-  ligne 32 px, colonne d'en-têtes 200 px ; surchargées par `defaultDimensions`, `headerDimensions` et
-  `row.dimensions`, bornées par les min et max.
-- Redimensionnement de colonne conservé (`allowResize`).
-- Marge de rendu autour de la fenêtre (mon choix) : 3 lignes et 3 colonnes.
-- Comme dans `dev`, les lignes sans groupe puis les groupes fixes restent en haut. (mon choix) S'ils dépassent la
-  moitié de la hauteur disponible, ils défilent avec le reste, sinon une grille sans groupes ne défilerait pas.
-- La cellule en cours d'édition reste affichée, même hors de la fenêtre.
-- La zone de défilement doit avoir une hauteur (`height` pour l'élément, CSS pour les adaptateurs).
+### Virtualization and dimensions
+- **Declared** sizes, never measured from the content. Defaults (my choice): column 150 px, row 32 px, header column
+  200 px; overridden by `defaultDimensions`, `headerDimensions` and `row.dimensions`, bounded by the min and max.
+- Column resizing kept (`allowResize`).
+- Rendering margin around the window (my choice): 3 rows and 3 columns.
+- As in `dev`, ungrouped rows then fixed groups stay on top. (my choice) If they exceed half of the available height,
+  they scroll with the rest, otherwise a grid without groups would not scroll.
+- The cell being edited stays rendered, even outside the window.
+- The scrolling area needs a height (`height` for the element, CSS for the adapters).
 
-### Comportements repris de `dev`
-- Tri par clic sur l'en-tête, alternance croissant puis décroissant, selon `allowSorting`. Avec des `rows`
-  explicites, `allowSorting` se déclare par ligne. (mon choix) Les valeurs vides vont à la fin.
-- Sélection `none`, `single`, `multiple`, « tout sélectionner », `selectAction`.
-- Édition au clic ou double clic, `Tab`, `Entrée`, `Échap`, validation, `optionRowName`.
-- Sans `rows`, les champs sont déduits du premier enregistrement.
-- Erreurs : clé primaire absente ou en double, avec un code stable.
+### Behaviours kept from `dev`
+- Sorting by clicking the header, alternating ascending then descending, according to `allowSorting`. With explicit
+  `rows`, `allowSorting` is declared per row. (my choice) Empty values go last.
+- Selection `none`, `single`, `multiple`, "select all", `selectAction`.
+- Editing on click or double click, `Tab`, `Enter`, `Escape`, validation, `optionRowName`.
+- Without `rows`, fields are inferred from the first record.
+- Errors: missing or duplicate primary key, with a stable code.
 
-### Défauts corrigés, non reproduits
-- La valeur d'origine d'une modification vient du bon enregistrement.
-- Les libellés d'édition fournis ne sont plus écrasés par l'anglais.
-- Le bouton de suppression factice disparaît.
+### Defects fixed, not reproduced
+- The original value of a change comes from the right record.
+- Provided edit captions are no longer overwritten with English.
+- The dummy delete button is gone.
 
-## 6. Web component `<transposed-grid>`
+## 6. `<transposed-grid>` web component
 
-- **Propriétés** : `rows`, `items`, `primaryKey`, `groups`, `fixedGroups`, `editing`, `selection`, `height`,
-  `toolbar`, `toolbarTemplate`, `checkboxTemplate`, `allowSorting`, `allowHeaderFiltering` (accepté, sans effet),
-  `striped`, `defaultDimensions`, `headerDimensions`, `tableClass`, `focusedRowPrimaryKeyValue` (accepté, sans
-  effet comme dans `dev`).
-- **Évènements** : `itemClick`, `itemDoubleClick`, `itemHovering`, `itemContextMenu`, `headerClick`,
-  `headerContextMenu`, `editionStarted`, `editionValidation`, `editionEnded`, `save`, `cancel`,
-  `itemSelectionChange`, `groupToggled`, `contentRendered`.
-- **Méthodes** : `saveEdit`, `cancelEdit`, `redraw` (elles renvoient une promesse).
-- **Enregistrement** : `defineCustomElements()`.
-- **Templates** : mêmes signatures, avec `constructor`, `destructor`, `focus`. Ils sont appelés à chaque entrée
-  d'une cellule dans la fenêtre, donc plus souvent qu'avant.
-- **Écrit avec Stencil** (décidé le 2026-12-29, pour la lisibilité du code).
-- **Style** : pas de Shadow DOM ; balise `<style>` insérée par Stencil. Une politique de sécurité de contenu
-  stricte demande un nonce (`setNonce` ou `<meta name="csp-nonce">`). Les variables
-  `--transposed-table-*` et les classes principales (`.cell_header`, `.cell-selected`, `.cell-striped`,
-  `.cell-updated`, `.group_header`, `.table_container`) sont conservées.
+- **Properties**: `rows`, `items`, `primaryKey`, `groups`, `fixedGroups`, `editing`, `selection`, `height`, `toolbar`,
+  `toolbarTemplate`, `checkboxTemplate`, `allowSorting`, `allowHeaderFiltering` (accepted, no effect), `striped`,
+  `defaultDimensions`, `headerDimensions`, `tableClass`, `focusedRowPrimaryKeyValue` (accepted, no effect, as in
+  `dev`).
+- **Events**: `itemClick`, `itemDoubleClick`, `itemHovering`, `itemContextMenu`, `headerClick`, `headerContextMenu`,
+  `editionStarted`, `editionValidation`, `editionEnded`, `save`, `cancel`, `itemSelectionChange`, `groupToggled`,
+  `contentRendered`.
+- **Methods**: `saveEdit`, `cancelEdit`, `redraw` (they return a promise).
+- **Registration**: `defineCustomElements()`.
+- **Templates**: same signatures, with `constructor`, `destructor`, `focus`. They are called each time a cell enters
+  the window, so more often than before.
+- **Written with Stencil** (decided on 2026-12-29, for readable code).
+- **Style**: no Shadow DOM; a `<style>` element inserted by Stencil. A strict Content Security Policy needs a nonce
+  (`setNonce` or `<meta name="csp-nonce">`). Theme variables are `--transposed-grid-*`, the 1.x
+  `--transposed-table-*` names still working, and the main classes (`.cell_header`, `.cell-selected`,
+  `.cell-striped`, `.cell-updated`, `.group_header`, `.table_container`) are kept.
 
-### Ruptures prévues (guide de migration, `docs/migration.md`)
-- Plus de dimensionnement automatique selon le contenu.
-- La structure `table` / `tr` / `td` disparaît : les sélecteurs CSS qui en dépendent sont à revoir.
-- Les éléments internes (`item-cell`, `default-cell-template`, `grid-toolbar`…) ne sont plus publiés.
-- Appels de templates plus fréquents : ils ne doivent pas garder d'état.
+### Expected breaks (migration guide, `docs/migration.md`)
+- No more automatic sizing from the content.
+- The `table` / `tr` / `td` structure goes: CSS selectors relying on it need review.
+- Internal elements (`item-cell`, `default-cell-template`, `grid-toolbar`…) are no longer published.
+- Templates are called more often: they must keep no state.
 
-Le guide est complété dans le même commit que toute rupture découverte ensuite.
+The guide is completed in the same commit as any break discovered later.
 
-## 7. Adaptateurs
+## 7. Adapters
 
-Forme validée le 2026-12-29 :
+Shape approved on 2026-12-29:
 
 ```tsx
 const grid = useTransposedGrid({ rows, items, primaryKey: 'ref' });
@@ -129,54 +128,53 @@ protected readonly grid = injectTransposedGrid(() => ({ rows, items: this.items(
 // <div [tgViewport]="grid"> <div tgCanvas> <div [tgRow]="row"> <div tgHeader> <div [tgCell]="column">
 ```
 
-Les options changent de façon réactive. Les évènements sont des fonctions dans les options (`onSave`, etc.). (mon choix)
+Options change reactively. Events are functions in the options (`onSave`, etc.). (my choice)
 
-## 8. Accessibilité
+## 8. Accessibility
 
-`role="grid"`, `aria-rowcount`, `aria-colcount` et rangs réels malgré la virtualisation ; focus visible et conservé
-au défilement ; contrôle axe-core. La navigation aux flèches vient en J2.
+`role="grid"`, `aria-rowcount`, `aria-colcount` and real ranks despite virtualization; visible focus, kept while
+scrolling; axe-core check. Arrow key navigation comes in J2.
 
-## 9. Performance (mon choix, chiffres à valider)
+## 9. Performance (my choice, figures to approve)
 
-Jeu de référence : 10 000 enregistrements × 200 champs en 10 groupes, fenêtre 1280 × 720.
+Reference set: 10,000 records × 200 fields in 10 groups, 1280 × 720 window.
 
-| Mesure | Seuil | Vérification |
+| Measure | Threshold | Check |
 |---|---|---|
-| Cellules dans le DOM | 1 000 au plus | navigateur, dans `make check` |
-| Initialisation du cœur | < 200 ms | test unitaire |
-| Calcul de la fenêtre au défilement | < 4 ms | test unitaire |
-| Tri d'un champ | < 100 ms | test unitaire |
-| Défilement | pas de tâche > 50 ms | mesure locale, notée dans `STATUS.md` |
+| Cells in the DOM | 1,000 at most | browser, in `make check` |
+| Core initialization | < 200 ms | unit test |
+| Window computation while scrolling | < 4 ms | unit test |
+| Sorting a field | < 100 ms | unit test |
+| Scrolling | no task over 50 ms | local measurement, noted in `STATUS.md` |
 
-Les seuils de durée en CI sont multipliés par 3, pour éviter les échecs dus à la machine.
+Duration thresholds are multiplied by 3 in CI, to avoid failures due to the machine.
 
-## 10. Exigences de production (mon choix)
+## 10. Production requirements (my choice)
 
-| Exigence | Vérification |
+| Requirement | Check |
 |---|---|
-| Versionnage sémantique et journal des changements | `CHANGELOG.md`, contrôlé à la publication |
-| Le paquet publié s'installe et fonctionne | test qui installe l'archive (`npm pack`) dans un projet vierge |
-| Versions des frameworks encore maintenues, pas seulement la dernière | même test sur la plus ancienne annoncée |
-| Aucune donnée interprétée comme du HTML | test avec des valeurs contenant du balisage |
-| Pas de fuite mémoire : templates détruits, écouteurs retirés | test après défilement et retrait de l'élément |
-| Import possible sans DOM (rendu serveur) | test d'import sous Node |
-| Navigateurs : deux dernières versions de Chrome, Edge, Firefox et Safari | scénario navigateur sur Chromium, Firefox et WebKit |
-| Un template qui échoue ne casse pas la grille | test ; l'erreur est signalée dans la console |
+| Semantic versioning and changelog | `CHANGELOG.md`, checked on publication |
+| The published package installs and works | a test installing the archive (`npm pack`) in a blank project |
+| Framework versions still maintained, not only the latest | the same test on the oldest announced |
+| No data interpreted as HTML | test with values containing markup |
+| No memory leak: templates destroyed, listeners removed | test after scrolling and removing the element |
+| Importable without a DOM (server rendering) | import test under Node |
+| Browsers: last two versions of Chrome, Edge, Firefox and Safari | browser scenario on Chromium, Firefox and WebKit |
+| A failing template does not break the grid | test; the error is reported in the console |
 
-Les seuils de performance (§9) et l'accessibilité (§8) en font partie. La publication n'a lieu qu'une fois ces
-contrôles verts.
+The performance thresholds (§9) and accessibility (§8) are part of them. Publication only happens once these checks
+are green.
 
 ## 11. Tests
 
-Unitaires sur le cœur ; intégration de `element`, `react` et `angular` dans un DOM simulé ; un même scénario
-Playwright et axe-core sur les trois exemples ; une vérification de types de la surface publique reprise de `dev`.
+Unit tests on the core; integration of `element`, `react` and `angular` in a simulated DOM; one Playwright and
+axe-core scenario on the three examples; a type check of the public surface taken from `dev`.
 
-## 12. Laissé au réalisateur
+## 12. Left to the implementer
 
-Découpage interne des fichiers, structure de l'état, stratégie de recyclage, noms des classes nouvelles,
-outils de l'exemple Angular.
+Internal file layout, state structure, recycling strategy, names of new classes, tooling of the Angular example.
 
-## 13. Ouvert, sans bloquer le jalon 1
+## 13. Open, not blocking milestone 1
 
-Noms de publication npm. Proposition : l'élément reste `transposed-grid` en version 2. Le site de démo et la mise en
-évidence des écarts relèvent du jalon 3.
+npm publication names. Proposal: the element stays `transposed-grid`, at version 2. The demo site and the highlighting
+of differences belong to milestone 3.

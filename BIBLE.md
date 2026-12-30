@@ -1,39 +1,39 @@
-# Cahier des charges — transposed-grid
+# Requirements — transposed-grid
 
 ## 1. Vision
 
-Vitrine de compétences : partir d'un besoin concret (comparer des données techniques dans un MES) et en faire
-un composant réellement utilisable.
+A showcase of skills: start from a concrete need (comparing technical data in an MES) and turn it into a component
+that is really usable.
 
-C'est une vitrine **et** une bibliothèque utilisable en production dans des projets réels.
+It is a showcase **and** a library usable in production in real projects.
 
-## 2. Décisions validées
+## 2. Approved decisions
 
-- Grille **verticale** : un enregistrement par colonne, un champ par ligne (dans l'esprit de la VerticalGrid de DevExpress WebForms).
-- **Headless**, 100 % front.
-- **Cœur maison** en TypeScript, conçu pour la verticale (pas de TanStack Table).
-- Adaptateurs **React** et **Angular**, plus un exemple d'utilisation en **JavaScript sans framework**.
-- **Site de démo** agréable à lire et à utiliser.
-- **Tout est testé.**
-- L'API JavaScript sans framework reste **à peu près rétrocompatible** avec l'existant ; tout changement cassant
-  est décrit dans un **guide de migration**.
-- **Parité** : une fonction n'est terminée que si elle marche dans les trois exemples (React, Angular, JS), vérifiée par le même scénario navigateur.
+- **Vertical** grid: one record per column, one field per row (in the spirit of the DevExpress WebForms VerticalGrid).
+- **Headless**, front-end only.
+- **Own core** in TypeScript, designed for the vertical layout (no TanStack Table).
+- **React** and **Angular** adapters, plus an example of use in **JavaScript without a framework**.
+- A **demo site** pleasant to read and to use.
+- **Everything is tested.**
+- The framework-free JavaScript API stays **roughly backward compatible** with the existing one; every breaking change
+  is described in a **migration guide**.
+- **Parity**: a feature is done only when it works in the three examples (React, Angular, JS), checked by the same
+  browser scenario.
 
-## 3. Fonctions de référence (issues de l'ancien composant, commit `97d8c06`)
+## 3. Reference features (from the previous component, commit `97d8c06`)
 
-Tri des enregistrements, groupes de champs repliables ou fixes, sélection, édition en cellule avec validation,
-rendu personnalisé des cellules et des cases à cocher, barre d'outils,
-redimensionnement des colonnes, en-têtes fixes.
+Record sorting, collapsible or fixed field groups, selection, cell editing with validation, custom rendering of cells
+and checkboxes, toolbar, column resizing, fixed headers.
 
-## 4. Proposé, à valider
+## 4. Proposed, to be approved
 
-- Rétrocompatibilité : un élément `<transposed-grid>` reconstruit sur le cœur, reprenant propriétés, évènements et
-  méthodes. La référence est l'ancien code, au commit `97d8c06` (décidé le 2026-12-29).
-- Site en Astro Starlight ; chaque exemple est une petite application autonome, affichée dans la page à côté de son code.
-  Les trois frameworks y sont traités à égalité.
-- Démo en ligne : comparaison de fiches techniques, écarts mis en évidence, filtre « uniquement les différences ».
-- Web component Stencil et ancien wrapper : supprimés (2026-12-29).
+- Backward compatibility: a `<transposed-grid>` element rebuilt on the core, with the same properties, events and
+  methods. The reference is the old code, at commit `97d8c06` (decided on 2026-12-29).
+- Astro Starlight site; each example is a small standalone application, shown in the page next to its code. The three
+  frameworks are treated equally.
+- Online demo: data sheet comparison, highlighted differences, "only differences" filter.
+- Stencil web component and old wrapper: removed (2026-12-29).
 
-## 5. Hors périmètre pour l'instant
+## 5. Out of scope for now
 
-Backend, adaptateurs autres que React et Angular.
+Back end, adapters other than React and Angular.

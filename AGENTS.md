@@ -1,67 +1,68 @@
-# transposed-grid — protocole de développement
+# transposed-grid — development protocol
 
-> **Seule source du protocole agent.** `CLAUDE.md` est un lien symbolique vers ce fichier.
-> Instructions courtes, vérifiables par commande, zéro ambiguïté.
+> **The only source of the agent protocol.** `CLAUDE.md` is a symbolic link to this file.
+> Short instructions, checkable by a command, no ambiguity.
 
-Grille transposée (verticale) **headless**, 100 % front : un enregistrement par colonne, un champ par ligne.
-Cœur en TypeScript pur, adaptateurs React et Angular, démo de comparaison de données techniques. Cahier des charges : **`BIBLE.md`**.
+**Headless** transposed (vertical) grid, front-end only: one record per column, one field per row.
+Pure TypeScript core, React and Angular adapters, a technical data comparison demo. Requirements: **`BIBLE.md`**.
 
-## Démarrage — contexte minimal (dans cet ordre, rien de plus)
+## Start — minimal context (in this order, nothing more)
 
-1. Lire `STATUS.md` : où en est le projet, quel plan est actif.
-2. Lire le plan actif (`plans/`).
-3. Lire la section de `BIBLE.md` concernée (`grep -n '^#' BIBLE.md`).
-4. Localiser le code par `grep` ciblé.
-5. Accusé : `PROTOCOLE CHARGÉ [STATUS ✓ | PLAN ✓]. Mode: LOCKED.`
-6. Attendre l'instruction, sauf case du plan actif déjà validée.
+1. Read `STATUS.md`: where the project stands, which plan is active.
+2. Read the active plan (`plans/`).
+3. Read the relevant section of `BIBLE.md` (`grep -n '^#' BIBLE.md`).
+4. Locate the code with a targeted `grep`.
+5. Acknowledge: `PROTOCOL LOADED [STATUS ✓ | PLAN ✓]. Mode: LOCKED.`
+6. Wait for the instruction, unless a box of the active plan is already approved.
 
-Hiérarchie : `BIBLE.md` > `plans/*` > code > messages de commit. Un commit n'est pas une preuve d'avancement.
+Precedence: `BIBLE.md` > `plans/*` > code > commit messages. A commit is not proof of progress.
 
-## Méthode
+## Method
 
-- **Une tâche = une case du plan actif.** Objectif en une ligne, 5 étapes au plus.
-- Autonomie sur une case validée ; s'arrêter si bloqué, ambigu, en écart avec la BIBLE ou avant une décision irréversible.
-- Refactor, nouvelle dépendance, élargissement du périmètre : demande explicite.
-- Un commit = une intention, dès qu'une étape est verte. Format `<Plan>-<Tâche>: <résumé>`, en français, qui dit le pourquoi.
-- Travail sur la branche `dev`.
-- **Aucun push sans demande** (dépôt public).
-- Dire ce qui est testé et ce qui ne l'est pas. Jamais de succès non vérifié.
-- Sous-agents : travail borné et vérifiable seulement ; fichiers disjoints ; jamais de commit ; relecture obligatoire.
-- **Mode Architecte** (`Mode Architecte` | `Critique X` | `Propose X`) : analyse, 2-3 alternatives, attente de validation.
+- **One task = one box of the active plan.** Goal in one line, 5 steps at most.
+- Autonomy on an approved box; stop when blocked, when ambiguous, when diverging from the BIBLE or before an
+  irreversible decision.
+- Refactoring, a new dependency, a wider scope: only on explicit request.
+- One commit = one intent, as soon as a step is green. Format `<Plan>-<Task>: <summary>`, in French, saying why.
+- Work on the `dev` branch.
+- **No push without being asked** (public repository).
+- Say what is tested and what is not. Never claim an unverified success.
+- Subagents: bounded, checkable work only; disjoint files; never a commit; review is mandatory.
+- **Architect mode** (`Mode Architecte` | `Critique X` | `Propose X`): analysis, 2-3 alternatives, wait for approval.
 
 ## Definition of Done
 
-| # | Gate | Preuve |
-|---|------|--------|
-| 1 | Compile, sans avertissement | sortie de `make build` |
-| 2 | Lint et types | sortie de `make check` |
-| 3 | Tests (voir *Tests*) | sortie de `make check` ; bug corrigé = test de non-régression |
-| 4 | Branchement réel | le code est appelé par la bibliothèque ou la démo, pas seulement par ses tests |
-| 5 | Zéro placeholder | aucun stub ; sinon case `[ ]` + `(BLOCKED: raison)` |
-| 6 | Zéro doublon | `grep` montrant qu'aucun mécanisme équivalent n'existait |
-| 7 | API publique documentée | tout export nouveau ou modifié figure dans le README du paquet |
-| 8 | Plan coché et commit | `- [x]` avec preuve `fichier:ligne`, dans le même commit |
+| # | Gate | Proof |
+|---|------|-------|
+| 1 | Builds without warnings | output of `make build` |
+| 2 | Lint and types | output of `make check` |
+| 3 | Tests (see *Tests*) | output of `make check`; a fixed bug = a regression test |
+| 4 | Really wired | the code is called by the library or the demo, not only by its tests |
+| 5 | No placeholder | no stub; otherwise box `[ ]` + `(BLOCKED: reason)` |
+| 6 | No duplicate | a `grep` showing no equivalent mechanism existed |
+| 7 | Public API documented | every new or changed export is in the package README |
+| 8 | Plan ticked and committed | `- [x]` with proof `file:line`, in the same commit |
 
-## Tests — triptyque obligatoire
+## Tests — all three required
 
-| Niveau | Périmètre | Outil |
-|--------|-----------|-------|
-| Unitaire | cœur, sans DOM ; au moins un cas nominal et un cas limite | Vitest |
-| Intégration | chaque adaptateur avec son framework réel, dans un DOM simulé | Vitest |
-| E2E | même scénario sur les exemples React, Angular et JS, accessibilité comprise | Playwright, axe-core |
+| Level | Scope | Tool |
+|-------|-------|------|
+| Unit | core, without a DOM; at least one nominal and one limit case | Vitest |
+| Integration | each adapter with its real framework, in a simulated DOM | Vitest |
+| E2E | the same scenario on the React, Angular and JS examples, accessibility included | Playwright, axe-core |
 
-## Règles de code
+## Code rules
 
-- **Langues** : français pour la documentation projet et les messages de commit ; anglais pour les identifiants,
-  commentaires, tests et l'API publique.
-- **Le cœur ne connaît ni le DOM ni React** : il calcule un modèle et gère l'état. Aucun style dans le cœur ni l'adaptateur.
-- **Vertical d'abord** : champs, groupes de champs et enregistrements en colonnes sont les notions de base.
-- TypeScript strict, pas de `any` dans l'API publique.
-- Dépendances : licences libres, légères, justifiées.
-- Démo : CSS natif et jetons (propriétés personnalisées), pas de framework CSS ; accessibilité WCAG 2.1 AA.
-- **Données fictives uniquement** : aucun nom, donnée ou capture d'un employeur ou d'un client.
-- Pas de `rm -rf` dans les scripts ; ne jamais tuer de processus par motif large.
+- **Language**: English for documentation, code, comments, tests and the public API. Commit messages in French.
+- **The core knows neither the DOM nor React**: it computes a model and holds the state. No style in the core or the
+  adapters.
+- **Vertical first**: fields, field groups and records as columns are the basic notions.
+- Strict TypeScript, no `any` in the public API.
+- Dependencies: free licences, lightweight, justified.
+- Demo: native CSS and tokens (custom properties), no CSS framework; WCAG 2.1 AA accessibility.
+- **Made-up data only**: no name, data or screenshot from an employer or a customer.
+- No `rm -rf` in scripts; never kill processes by a broad pattern.
 
-## Commandes
+## Commands
 
-Tout passe par devenv (`direnv allow` ou `devenv shell`). `make help` liste les cibles.
+Everything goes through devenv (`direnv allow` or `devenv shell`). `make help` lists the targets.

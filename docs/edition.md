@@ -1,40 +1,39 @@
-# J2-C : édition (déroulé validé le 2026-12-29)
+# J2-C: editing (flow approved on 2026-12-29)
 
-## Repris de l'ancien composant
-- `editing: { allowUpdating, startEditAction, optionRowName, texts }` : rien n'est modifiable par défaut ; réglage
-  global, puis par ligne (`row.editing`), puis par item (`item[optionRowName]`).
-- Ouverture au clic (défaut) ou au double-clic ; ouvrir un éditeur ne sélectionne pas l'item.
-- `Entrée` valide la cellule. `Tab` valide et passe au champ modifiable suivant **vers le bas**, puis à l'item
-  suivant. `Ctrl+Z` rend la valeur d'origine.
-- Les modifications restent en attente jusqu'à `saveEdit()` ou `cancelEdit()` ; les cellules changées portent
-  `cell-updated`.
-- Évènements `editionStarted`, `editionValidation`, `editionEnded`, `save`, `cancel` (annulable), avec les mêmes
-  charges utiles (`updated`, `data`, `original`).
-- Éditeur personnalisé par ligne : `editionCellTemplate`, avec `onValueChange` et `focus`.
+## Kept from the previous component
+- `editing: { allowUpdating, startEditAction, optionRowName, texts }`: nothing is editable by default; global setting,
+  then per row (`row.editing`), then per item (`item[optionRowName]`).
+- Opens on click (default) or double click; opening an editor does not select the item.
+- `Enter` validates the cell. `Tab` validates and goes to the next editable field **down**, then to the next item.
+  `Ctrl+Z` restores the original value.
+- Changes stay pending until `saveEdit()` or `cancelEdit()`; changed cells carry `cell-updated`.
+- Events `editionStarted`, `editionValidation`, `editionEnded`, `save`, `cancel` (cancellable), with the same payloads
+  (`updated`, `data`, `original`).
+- Custom editor per row: `editionCellTemplate`, with `onValueChange` and `focus`.
 
-## Ce qui changerait (à valider)
-1. **`Échap` abandonne la saisie en cours** et revient à la valeur d'avant l'ouverture. Avant, il validait comme
-   `Entrée`.
-2. **Le type est conservé** : un nombre reste un nombre (champ numérique), un booléen devient une case à cocher.
-   Avant, tout devenait du texte.
-3. **Validation avec message** : l'application peut fournir un texte, affiché et annoncé. Une saisie refusée garde
-   l'éditeur ouvert.
-4. **Les données reçues ne sont jamais modifiées.** La grille garde un brouillon par clé ; si l'application fournit de
-   nouveaux items, les modifications en attente des items encore présents sont conservées.
-5. **Rien ne bouge pendant la saisie** : pas de nouveau tri avant enregistrement, et la ligne en cours reste visible
-   même avec « uniquement les différences ». La mise en évidence des écarts suit les valeurs saisies.
+## What changes
+1. **`Escape` discards the input in progress** and returns to the value found when opening. It used to validate, like
+   `Enter`.
+2. **The type is kept**: a number stays a number (number field), a boolean becomes a checkbox. Everything used to
+   become text.
+3. **Validation with a message**: the application may provide a text, shown and announced. A refused input keeps the
+   editor open.
+4. **Received data is never modified.** The grid keeps a draft per key; if the application provides new items, pending
+   changes of the items still there are kept.
+5. **Nothing moves while typing**: no re-sort before saving, and the row in progress stays visible even with "only
+   differences". Highlighting of differences follows the typed values.
 
-## Découpage
-- Cœur : droits, brouillon, cellule en cours, validation, ordre de `Tab`, enregistrement et abandon.
-- Web component, React, Angular : éditeur par défaut et branchement clavier.
-- Démo : un onglet « Édition » avec boutons « Enregistrer » et « Abandonner » propres à la page.
+## Split
+- Core: rights, draft, current cell, validation, `Tab` order, saving and discarding.
+- Web component, React, Angular: default editor and keyboard wiring.
+- Demo: an "Editing" tab with "Save" and "Cancel" buttons.
 
-## Hors de cette case
-- Boutons intégrés à la grille : barre d'outils (J2-F).
-- Ouvrir un éditeur sans souris : il faut des cellules atteignables au clavier (J2-E).
-- Ajout et suppression d'items : absents aussi de l'ancien composant.
+## Out of this box
+- Buttons built into the grid: toolbar (J2-F).
+- Opening an editor without a mouse: cells reachable with the keyboard are needed (J2-E).
+- Adding and deleting items: absent from the previous component too.
 
-## Où vivent les modifications en attente
-- **Dans la grille (proposé)** : comme avant ; l'application ne reçoit que le résultat à l'enregistrement.
-- Dans l'application : chaque frappe lui est signalée et elle renvoie les items à jour. Plus souple, mais chaque
-  intégration doit réécrire brouillon, abandon et valeurs d'origine, et la compatibilité serait rompue.
+## Where pending changes live
+- **In the grid (chosen)**: as before; the application only receives the result on saving.
+- In the application: every keystroke is reported and it returns updated items. More flexible, but each integration
+  would have to rewrite drafts, discarding and original values, and compatibility would break.

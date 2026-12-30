@@ -1,11 +1,11 @@
-# J2 — Interactions (grandes lignes, à détailler à l'ouverture)
+# J2 — Interactions
 
-Chaque case : cœur, puis les deux adaptateurs, les trois exemples et le scénario commun (parité).
+Each box: core, then the two adapters, the three examples and the shared scenario (parity).
 
-- [x] J2-A : tri des enregistrements — preuve : `packages/core/src/sort.ts`, `sort.spec.ts`, `e2e/grid.spec.ts`
-- [x] J2-B : sélection, cases à cocher personnalisables comprises — preuve : `packages/core/src/selection.ts`, `selection.spec.ts`, `e2e/grid.spec.ts`
-- [x] J2-C : édition en cellule et validation (déroulé : `docs/edition.md`) — preuve : `packages/core/src/editing.ts`, `editing.spec.ts`, `e2e/grid.spec.ts`
-- [x] J2-D : rendu personnalisé des cellules — preuve : `packages/element/src/components/transposed-grid/cell-templates.ts`, `e2e/grid.spec.ts`
-- [x] J2-E : clavier et accessibilité — preuve : `packages/core/src/keyboard.ts`, `navigation.spec.ts`, `e2e/grid.spec.ts`
-- [x] J2-F : barre d'outils (web component ; en React et Angular, l'application écrit la sienne) — preuve : `transposed-grid.tsx`, `transposed-grid.spec.ts`, `e2e/grid.spec.ts`
-- [x] J2-G : redimensionnement des colonnes — preuve : `packages/core/src/resize.ts`, `resize.spec.ts`, `e2e/grid.spec.ts`
+- [x] J2-A: record sorting — proof: `packages/core/src/sort.ts`, `sort.spec.ts`, `e2e/grid.spec.ts`
+- [x] J2-B: selection, custom checkboxes included — proof: `packages/core/src/selection.ts`, `selection.spec.ts`, `e2e/grid.spec.ts`
+- [x] J2-C: cell editing and validation (flow: `docs/edition.md`) — proof: `packages/core/src/editing.ts`, `editing.spec.ts`, `e2e/grid.spec.ts`
+- [x] J2-D: custom cell rendering — proof: `packages/element/src/components/transposed-grid/cell-templates.ts`, `e2e/grid.spec.ts`
+- [x] J2-E: keyboard and accessibility — proof: `packages/core/src/keyboard.ts`, `navigation.spec.ts`, `e2e/grid.spec.ts`
+- [x] J2-F: toolbar (web component; in React and Angular, the application writes its own) — proof: `transposed-grid.tsx`, `transposed-grid.spec.ts`, `e2e/grid.spec.ts`
+- [x] J2-G: column resizing — proof: `packages/core/src/resize.ts`, `resize.spec.ts`, `e2e/grid.spec.ts`
