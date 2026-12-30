@@ -40,3 +40,7 @@ plans/      milestones
 ```
 
 Requirements: [`BIBLE.md`](BIBLE.md). Progress: [`STATUS.md`](STATUS.md).
+
+## Licence
+
+[MIT](LICENSE)

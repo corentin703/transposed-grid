@@ -11,7 +11,10 @@ cd "$root"
 version="$(node -p "require('./packages/core/package.json').version")"
 grep -q "^## $version" CHANGELOG.md || { echo "CHANGELOG.md does not describe version $version"; exit 1; }
 for package in packages/core packages/element packages/react packages/angular/dist; do
-  npm pack "./$package" --pack-destination "$project" >/dev/null
+  archive="$(npm pack "./$package" --pack-destination "$project" 2>/dev/null | tail -1)"
+  # Listed first: stopping a pipe early would count as a failure under pipefail.
+  listed="$(tar -tzf "$project/$archive")"
+  grep -qx 'package/LICENSE' <<<"$listed" || { echo "$archive has no LICENSE"; exit 1; }
 done
 
 cp scripts/release-check/{server.mjs,browser.mjs,types.ts,tsconfig.json} "$project/"

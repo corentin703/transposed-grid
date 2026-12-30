@@ -12,7 +12,7 @@
 - Milestone 3: comparison, site (`site/`, `make site`), site publication and production requirements done. Only npm
   is left (after development is finished).
 - Site online: https://corentin703.github.io/transposed-grid/ (published with `scripts/publish-site.sh --push`).
-- **To decide**: `LICENSE` is LGPL-3.0, the four `package.json` and the previous npm release say MIT.
+- Licence: MIT (decided on 2026-12-30).
 - Not verified: a real screen reader, touch resizing.
 - Web component types: `bundler` resolution required (the files Stencil generates have no extensions).
 - `npm audit`: 7 alerts in the site tooling (svgo, through Astro); none in the published packages.
