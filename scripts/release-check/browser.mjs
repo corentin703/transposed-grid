@@ -23,7 +23,7 @@ const verify = async (label, host) => {
   await until(() => texts().length === 2);
   assert.deepEqual(texts(), expected, label);
   assert.equal(host.querySelector('img'), null, `${label}: data read as markup`);
-  console.log(`${label} : ok`);
+  console.log(`${label}: ok`);
 };
 const host = () => document.body.appendChild(document.createElement('div'));
 

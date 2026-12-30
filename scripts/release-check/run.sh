@@ -9,7 +9,7 @@ project="$(mktemp -d)"
 cd "$root"
 # The changelog must describe the version about to be published.
 version="$(node -p "require('./packages/core/package.json').version")"
-grep -q "^## $version" CHANGELOG.md || { echo "CHANGELOG.md ne décrit pas la version $version"; exit 1; }
+grep -q "^## $version" CHANGELOG.md || { echo "CHANGELOG.md does not describe version $version"; exit 1; }
 for package in packages/core packages/element packages/react packages/angular/dist; do
   npm pack "./$package" --pack-destination "$project" >/dev/null
 done
@@ -25,4 +25,4 @@ npm install --no-audit --no-fund ./*.tgz \
 node server.mjs
 npx tsc -p tsconfig.json
 node browser.mjs
-echo "Paquets vérifiés dans $project"
+echo "Packages checked in $project"

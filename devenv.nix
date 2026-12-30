@@ -9,7 +9,7 @@
 
   git-hooks.hooks.alejandra.enable = true;
 
-  # Navigateurs du parcours e2e : @playwright/test doit être à la version de playwright-driver.
+  # Browsers of the e2e scenarios: @playwright/test must match the version of playwright-driver.
   env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
   env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
   env.PLAYWRIGHT_VERSION = pkgs.playwright-driver.version;
@@ -28,6 +28,6 @@
 
   enterShell = ''
     echo "node $(node --version) | npm $(npm --version)"
-    echo "make setup : installer ; make dev : exemples sur les ports 5301 à 5303"
+    echo "make setup: install; make dev: examples on ports 5301 to 5303"
   '';
 }

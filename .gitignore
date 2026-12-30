@@ -1,4 +1,4 @@
-# Dépendances et sorties
+# Dependencies and outputs
 node_modules/
 dist/
 *.tsbuildinfo
@@ -24,7 +24,7 @@ devenv.local.yaml
 .direnv
 .pre-commit-config.yaml
 
-# Outils et éditeurs
+# Tools and editors
 .superpowers/
 .idea/
 .vscode/

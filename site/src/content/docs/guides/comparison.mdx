@@ -1,0 +1,16 @@
+---
+title: Comparing
+description: Highlight what sets records apart.
+---
+
+```ts
+grid.comparison = { reference: 'P1', onlyDifferences: true };
+```
+
+- The **reference** is the first given item unless you name one. Sorting does not change it.
+- A differing cell gets `cell-different`, with a bar and a heavier weight on top of the colour.
+- `onlyDifferences` hides the fields that are identical everywhere, and the groups left empty.
+- `comparable: false` on a row (a name, a reference): never marked, never hidden.
+- Empties (`null`, `undefined`, `''`) are equal to each other; dates, arrays and plain objects are compared by content.
+
+In React and Angular, `comparison` is an option like the others.

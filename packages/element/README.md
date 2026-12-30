@@ -1,6 +1,6 @@
 # transposed-grid
 
-Web component `<transposed-grid>`, écrit avec Stencil (runtime inclus : rien d'autre à installer). Lecture seule pour l'instant (J1).
+`<transposed-grid>` web component, written with Stencil (runtime included: nothing else to install).
 
 ```js
 import { defineCustomElements } from 'transposed-grid';
@@ -9,48 +9,47 @@ defineCustomElements();
 const grid = document.querySelector('transposed-grid');
 grid.primaryKey = 'ref';
 grid.items = [{ ref: 'A', flow: 12 }];
-grid.rows = [{ dataField: 'flow', caption: 'Débit' }];
+grid.rows = [{ dataField: 'flow', caption: 'Flow' }];
 ```
 
-- Exports : `defineCustomElements()`, `setNonce()`, types `Components`, `JSX`, `Row`, `CellTemplateProps`, `CellTemplateResult`, `Group`, `GroupToggledEvent`,
-  `DimensionSettings`, `ComparisonOptions`.
-- Propriétés : `rows`, `items`, `primaryKey`, `groups`, `fixedGroups`, `height` (400 px par défaut), `striped`,
+- **Properties**: `rows`, `items`, `primaryKey`, `groups`, `fixedGroups`, `height` (400 px by default), `striped`,
+  `allowSorting`, `comparison`, `selection`, `editing`, `toolbar`, `toolbarTemplate`, `checkboxTemplate`,
   `defaultDimensions`, `headerDimensions`, `tableClass`.
-- Attributs : `primary-key`, `height`, `striped`, `table-class`, `allow-sorting`, `aria-label`, `aria-labelledby` (les deux derniers
-  nomment la grille).
-- Un tableau `items` modifié sur place n'est pas détecté : en affecter un nouveau.
-- Comparaison : `grid.comparison = { reference: 'A', onlyDifferences: true }` (un nouvel objet à chaque
-  changement). `row.comparable: false` exclut un champ d'identité. Couleurs : `--transposed-table-reference-bg`, `--transposed-table-difference-bg`,
-  `--transposed-table-difference-color`.
-- Sélection : `grid.selection = { mode: 'multiple' }` ; `selectAction` vaut `click` (défaut), `doubleClick` ou
-  `checkboxOnly`. `checkboxTemplate` (types `CheckBoxTemplate`, `CheckBoxTemplateProps`) dessine vos cases ;
-  variables `--transposed-table-selected-bg` et `-color`. Types `SelectionOptions`, `SelectionState`.
-  Évènements `itemSelectionChange` (annulable), `itemClick` (annulable : empêche la sélection), `itemDoubleClick`.
-- Édition : `grid.editing = { allowUpdating: true }` ; `Entrée`, `Échap`, `Tab`, `Ctrl+Z`. Éditeur propre à une
-  ligne : `editionCellTemplate` (type `EditCellTemplateProps`). Méthodes `saveEdit()`, `cancelEdit()` ;
-  évènements `editionStarted`, `editionValidation`, `editionEnded`, `save`, `cancel` (annulable). Types
-  `EditingOptions`, `EditionResult`, `EditionValidationEvent`, `EditionCancelEvent`.
-- Barre d'outils : `grid.toolbar = { left, center, right }` (boutons `{ caption, onClick }`) ; « Save » et « Cancel »
-  s'ajoutent quand l'édition est permise, libellés par `editing.texts`. `toolbarTemplate` la dessine à votre place.
-  Types `ToolbarOptions`, `ToolbarButtonOptions`, `ToolbarTemplate`.
-- TypeScript : `moduleResolution: "bundler"` (les types générés par Stencil n'ont pas d'extensions).
-- Un template renvoie un élément ou un `CellTemplateContent` (`element`, `destructor?`, `focus?`), avec au besoin
-  un `constructor(cellule)`.
-- Détail des évènements d'item : type `ItemEvent`.
-- Évènements de pointeur : `itemHovering`, `itemContextMenu` et `headerContextMenu` (annuler ferme le menu du
-  navigateur).
-- Redimensionnement : `grid.defaultDimensions = { allowResize: true }` ; bord droit à la souris, `Alt+←/→` au
-  clavier.
-- Clavier : `Tab` entre et sort de la grille, les flèches parcourent les cellules, `Entrée`/`F2` agit, `Espace`
-  sélectionne. Couleur du contour : `--transposed-table-focus-color`.
-- Tri : `allowSorting` (lignes déduites) ou `row.allowSorting`, ordre initial par `row.orderedBy`.
-- Évènements : `groupToggled` (annulable), `headerClick` (annulable : empêche le tri), `contentRendered`. Méthode : `redraw()`.
-- Le rendu est asynchrone : `await grid.redraw()` avant de lire le DOM.
-- Des données invalides sont signalées par `console.error` ; la grille garde son dernier état valide.
+- **Attributes**: `primary-key`, `height`, `striped`, `table-class`, `allow-sorting`, `aria-label`, `aria-labelledby`
+  (the last two name the grid).
+- **Methods**: `redraw()`, `saveEdit()`, `cancelEdit()`.
+- **Events**: `groupToggled`*, `headerClick`*, `headerContextMenu`*, `itemClick`*, `itemDoubleClick`,
+  `itemHovering`, `itemContextMenu`*, `itemSelectionChange`*, `editionStarted`, `editionValidation`, `editionEnded`,
+  `save`, `cancel`*, `contentRendered`. Starred events can be cancelled.
+- **Exports**: `defineCustomElements()`, `setNonce()`, types `Components`, `JSX`, `Row`, `CellTemplateProps`,
+  `CellTemplateContent`, `CellTemplateResult`, `EditCellTemplateProps`, `CheckBoxTemplate`, `CheckBoxTemplateProps`,
+  `ToolbarOptions`, `ToolbarButtonOptions`, `ToolbarTemplate`, `ItemEvent`, `Group`, `GroupToggledEvent`,
+  `DimensionSettings`, `ComparisonOptions`, `SelectionOptions`, `SelectionState`, `EditingOptions`, `EditionResult`,
+  `EditionValidationEvent`, `EditionCancelEvent`.
+- TypeScript: use `moduleResolution: "bundler"` (the types generated by Stencil have no file extensions).
 
-## Afficher autre chose que du texte
+An `items` array modified in place is not detected: assign a new one. Rendering is asynchronous:
+`await grid.redraw()` before reading the DOM. Invalid data is reported with `console.error` and the grid keeps its
+last valid state.
 
-`row.cellTemplate` remplit la cellule comme on veut : image, bouton, jauge… Même signature que l'ancien composant.
+## Features
+
+- **Sorting**: `allowSorting` (inferred rows) or `row.allowSorting`, initial order with `row.orderedBy`.
+- **Comparison**: `grid.comparison = { reference: 'A', onlyDifferences: true }` (a new object at each change).
+  `row.comparable: false` leaves an identity field out.
+- **Selection**: `grid.selection = { mode: 'multiple', position: 'both' }`. `selectAction` is `click` (default),
+  `doubleClick` or `checkboxOnly`; `position` is `top` (default), `bottom` or `both`. `checkboxTemplate` draws your
+  own checkboxes.
+- **Editing**: `grid.editing = { allowUpdating: true }`; `Enter`, `Escape`, `Tab`, `Ctrl+Z`. A row can bring its
+  editor with `editionCellTemplate`.
+- **Toolbar**: `grid.toolbar = { left, center, right }` (buttons `{ caption, onClick }`). "Save" and "Cancel" join
+  them when editing is allowed, named by `editing.texts`. `toolbarTemplate` draws it instead.
+- **Column resizing**: `grid.defaultDimensions = { allowResize: true }`; drag the right edge, or `Alt` + left/right.
+- **Keyboard**: `Tab` enters and leaves the grid, arrows move between cells, `Enter`/`F2` acts, `Space` selects.
+
+## Rendering something else than text
+
+`row.cellTemplate` fills the cell with anything: image, button, gauge…
 
 ```js
 grid.rows = [
@@ -62,23 +61,44 @@ grid.rows = [
 ];
 ```
 
-- Reçoit `value`, `originalValue`, `data` (l'item), `row`, `group`, `primaryKey`.
-- Renvoie un élément, `{ element, constructor?, destructor?, focus? }`, ou `undefined` pour garder le texte.
-  `constructor(cellule)` est appelé une fois l'élément en place, `destructor()` quand la cellule quitte l'écran.
-- Appelé quand une cellule entre à l'écran, puis quand son item change ou sur `redraw()` : ne pas y garder d'état.
-- La hauteur ne s'adapte pas au contenu : la fixer avec `dimensions.pixelHeight`.
-- La grille n'interprète jamais de chaîne comme du HTML ; construire les éléments avec le DOM.
-- Une exception dans un template est signalée par `console.error` et la cellule affiche le texte.
+- Receives `value`, `originalValue`, `data` (the item), `row`, `group`, `primaryKey`.
+- Returns an element, a `CellTemplateContent` (`element`, `destructor?`, `focus?`, plus `constructor(cell)` if
+  needed), or `undefined` to keep the text.
+- Called when a cell comes on screen, then when its item changes or on `redraw()`: keep no state in it.
+- Heights do not adapt to the content: set `dimensions.pixelHeight`.
+- The grid never reads a string as HTML; build elements with the DOM.
+- An exception in a template is reported with `console.error` and the cell shows the text.
 
-## Politique de sécurité du contenu (CSP)
+## Theming
 
-La feuille de style est insérée dans une balise `<style>`. Avec un `style-src` strict, fournir un nonce, sinon la
-grille s'affiche sans style : `<meta name="csp-nonce" content="…">` dans la page, ou `setNonce('…')`, exporté par le
-paquet. Le même nonce figure dans la directive `style-src`.
+Set `--transposed-grid-<part>-<property>` variables:
 
-## Développement
+| Part | Variables (without the `--transposed-grid-` prefix) |
+|---|---|
+| Grid | `font-family`, `font-size`, `color`, `background`, `border-color`, `cell-padding`, `focus-color`, `error-color` |
+| Row headers | `header-background`, `header-border-color`, `header-font-family`, `header-font-size`, `header-font-weight`, `header-line-height`, `header-letter-spacing`, `header-text-decoration`, `header-text-transform` |
+| Group rows | `group-background`, `group-color`, `group-padding`, `group-font-family`, `group-font-size`, `group-focus-color` |
+| Cell states | `striped-background`, `striped-color`, `hover-background`, `hover-color`, `selected-background`, `selected-color`, `updated-background`, `updated-color`, `reference-background`, `different-background`, `different-accent-color` |
 
-Source : `src/components/transposed-grid/` (`.tsx` et `.css`). Les tests portent sur le paquet construit :
-`npm run build` avant `npm test`.
+```css
+transposed-grid {
+  --transposed-grid-header-background: #e3f2fd;
+  --transposed-grid-group-background: #0d47a1;
+}
+```
 
-Migration depuis `transposed-grid` 1.x : `docs/migration.md`.
+The component styles sit in a `@layer transposed-grid` cascade layer: **any rule of your application wins**, whatever
+its specificity. A global reset written outside a layer therefore applies to the grid too.
+
+## Content Security Policy
+
+The style sheet is inserted in a `<style>` element. With a strict `style-src`, provide a nonce, or the grid shows
+unstyled: `<meta name="csp-nonce" content="…">` in the page, or `setNonce('…')`, exported by the package. The same
+nonce goes in the `style-src` directive.
+
+## Development
+
+Sources are in `src/components/transposed-grid/` (`.tsx` and `.css`). Tests run against the built package:
+`npm run build` before `npm test`.
+
+Coming from `transposed-grid` 1.x: see the [migration guide](https://corentin703.github.io/transposed-grid/guides/migration/).

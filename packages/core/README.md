@@ -1,10 +1,10 @@
 # transposed-grid-core
 
-Cœur headless de la grille transposée : un item par colonne, un champ par ligne. Aucun DOM sur l'entrée principale.
+Headless core of the transposed grid: one item per column, one field per row. The main entry never touches the DOM.
 
 ```ts
 const grid = createTransposedGrid({
-  rows: [{ dataField: 'flow', caption: 'Débit' }],
+  rows: [{ dataField: 'flow', caption: 'Flow' }],
   items: [{ ref: 'A', flow: 12 }],
   primaryKey: 'ref',
 });
@@ -12,51 +12,62 @@ grid.subscribe(() => render(grid.getWindow()));
 grid.setViewport({ scrollLeft: 0, scrollTop: 0, width: 800, height: 600 });
 ```
 
-## Exports
+## Grid
 
-- `createTransposedGrid(options)` : `setOptions`, `setViewport`, `getWindow`, `toggleGroup`, `keepRow`, `toggleSort`, `subscribe`.
-  `getWindow` renvoie la même référence tant que rien de visible ne change. Un item modifié sur place n'est pas
-  détecté : passer un nouvel objet, dans un nouveau tableau.
-- Tri : `row.allowSorting` (ou `allowSorting` global pour des lignes déduites), `row.orderedBy` pour l'ordre
-  initial, `toggleSort(dataField)` (croissant puis alternance, un seul champ). Les valeurs vides restent à la fin ;
-  le tableau fourni n'est pas modifié. La ligne de fenêtre porte `sortable` et `sort`. Type `SortOrder`.
-- Comparaison : `comparison: { reference?, onlyDifferences? }`. Les cellules portent `cell-reference` ou
-  `cell-different` et une `aria-description` ; une ligne `comparable: false` (champ d'identité) n'est jamais
-  marquée différente ni masquée ; la référence est le premier item fourni par défaut. `sameValue(a, b)`
-  dit si deux valeurs sont tenues pour égales (vides, dates, tableaux et objets simples par contenu ; `Map`,
-  `Set` et instances de classes seulement à elles-mêmes). Type `ComparisonOptions`.
-- Sélection : `selection: { mode, allowSelectAll?, selectAction?, onSelectionChange? }` ajoute une ligne
-  épinglée `kind: 'selection'` ; les colonnes portent `selected`. Méthodes `getSelection`, `toggleSelection`,
-  `selectAll`, `activate(key, 'click' | 'doubleClick')` ; `event.canceled = true` refuse le changement. Les items
-  retirés quittent la sélection. Types `SelectionOptions`, `SelectionState`, `SelectionEvent`, `SelectionMode`,
-  `SelectAction`, `SelectionStatus`, `SelectionWindowRow`. `position: 'top' | 'bottom' | 'both'` (type
-  `SelectionPosition`, `top` par défaut) dit où la ligne reste collée. `isControl` (`core/dom`) reconnaît un clic sur un
-  contrôle placé dans une cellule.
-- Édition : `editing: { allowUpdating, startEditAction?, optionRowName?, onValidate?, onStart?, onEnd?, onSave?,
-  onCancel? }`, droits affinés par `row.editing` puis `item[optionRowName]`. Les items fournis ne sont jamais
-  modifiés ; les colonnes portent `item` (avec les changements), `original`, `draft` et `editing`. Méthodes
-  `startEdit`, `setEditValue`, `commitEdit`, `revertEdit`, `undoEdit`, `editNext`, `getChanges`, `saveEdit`,
-  `cancelEdit`. `editorAttributes` et, dans `core/dom`, `fillEditor`, `readEditor`, `handleEditorKey` branchent un
-  champ (type `EditorActions`). `editing.texts` nomme les boutons qu'un rendu ajoute. Types `EditingOptions`, `StartEditAction`, `EditorType`, `CellEdit`, `EditEvent`,
-  `EditionResult`, `EditionValidationEvent`, `EditionCancelEvent`. Après enregistrement, les valeurs restent
-  affichées jusqu'à ce que l'application fournisse un nouveau tableau d'items.
-- Clavier : `observeViewport` (`core/dom`) applique le motif « grid » d'ARIA sans rien demander au rendu : une seule
-  étape de tabulation, flèches, `Début`/`Fin` (`Ctrl` : première et dernière cellule), `Page préc./suiv.`,
-  `Entrée`/`F2` (éditeur, sinon contrôle de la cellule ; en-tête : tri ou repli), `Espace` (sélection), `Échap`
-  (revenir à la cellule). Les contrôles dans les cellules sortent de l'ordre de tabulation. `navigate(position,
-  déplacement, page?)` et `keepRow(ligne, item?)` le servent. Types `CellPosition`, `GridMove`.
-- Redimensionnement : `defaultDimensions.allowResize` (colonnes et, sauf avis contraire de
-  `headerDimensions.allowResize`, en-têtes de ligne), bornes `minPixelWidth` (40 par défaut) et `maxPixelWidth`.
-  `setColumnWidth(item | undefined, largeur)` ; la fenêtre porte `resizable` et `headerResizable`.
-  `observeViewport` gère le glisser du bord droit et `Alt` + flèches gauche/droite.
-- Groupes au défilement : l'en-tête du groupe en cours reste sous les lignes épinglées (`row.stuckAt`,
-  appliqué par `rowAttributes`), tant qu'il reste la moitié de la zone pour défiler.
-- `GridError` : `code` vaut `missing-primary-key`, `invalid-record-key`, `duplicate-record-key` ou
-  `duplicate-data-field`. Une clé est une chaîne non vide ou un nombre fini ; `1` et `'1'` sont la même clé.
-- Pour les moteurs de rendu : `viewportAttributes`, `canvasAttributes`, `rowAttributes`, `headerAttributes`,
-  `cellAttributes` (rôles ARIA, classes, géométrie), type `ElementAttributes`.
-- Entrée `transposed-grid-core/dom` : `applyAttributes(element, attributs)` (conserve les classes et styles de la
-  page) et `observeViewport(element, grid)` (taille, défilement, ligne qui a le focus ; renvoie la fonction d'arrêt).
-- Types : `RecordKey`, `GridOptions`, `GridViewport`, `GridWindow`, `WindowRow` (union selon `kind` :
-  `FieldWindowRow`, `GroupWindowRow`), `WindowColumn`, `Row`, `Group`, `GroupToggledEvent`, `DimensionSettings`,
-  `RowDimensionSettings`, `ColumnDimensionSettings`, `TransposedGrid`.
+`createTransposedGrid(options)` returns `setOptions`, `setViewport`, `getWindow`, `toggleGroup`, `keepRow`,
+`toggleSort`, `subscribe` and the methods listed below. `getWindow` returns the same reference for as long as nothing
+visible changes. An item modified in place is not detected: pass a new object, in a new array.
+
+A key is a non-empty string or a finite number; `1` and `'1'` are the same key. `GridError` has a `code`:
+`missing-primary-key`, `invalid-record-key`, `duplicate-record-key` or `duplicate-data-field`.
+
+## Features
+
+- **Sorting**: `row.allowSorting` (or the grid-wide `allowSorting` for inferred rows), `row.orderedBy` for the
+  initial order, `toggleSort(dataField)` (ascending, then alternating, one field at a time). Empty values stay last;
+  the given array is not modified. Window rows carry `sortable` and `sort`. Type `SortOrder`.
+- **Comparison**: `comparison: { reference?, onlyDifferences? }`. Cells get `cell-reference` or `cell-different` and
+  an `aria-description`. A `comparable: false` row (an identity field) is never marked nor hidden. The reference is
+  the first given item by default. `sameValue(a, b)` tells whether two values are considered equal (empties, dates,
+  arrays and plain objects by content; `Map`, `Set` and class instances only to themselves). Type
+  `ComparisonOptions`.
+- **Selection**: `selection: { mode, allowSelectAll?, selectAction?, position?, onSelectionChange? }` adds rows of
+  `kind: 'selection'`; columns carry `selected`. `position` is `top` (default), `bottom` or `both`: the checkboxes stay
+  in sight there. Methods `getSelection`, `toggleSelection`, `selectAll`, `activate(key, 'click' | 'doubleClick')`;
+  `event.canceled = true` refuses a change. Removed items leave the selection. Types `SelectionOptions`,
+  `SelectionPosition`, `SelectionState`, `SelectionEvent`, `SelectionMode`, `SelectAction`, `SelectionStatus`,
+  `SelectionWindowRow`.
+- **Editing**: `editing: { allowUpdating, startEditAction?, optionRowName?, texts?, onValidate?, onStart?, onEnd?,
+  onSave?, onCancel? }`, rights refined by `row.editing` then `item[optionRowName]`. Given items are never modified;
+  columns carry `item` (with pending changes), `original`, `draft` and `editing`. Methods `startEdit`,
+  `setEditValue`, `commitEdit`, `revertEdit`, `undoEdit`, `editNext`, `getChanges`, `saveEdit`, `cancelEdit`. After
+  saving, the new values stay on screen until the application provides a new array of items. Types `EditingOptions`,
+  `StartEditAction`, `EditorType`, `CellEdit`, `EditEvent`, `EditionResult`, `EditionValidationEvent`,
+  `EditionCancelEvent`.
+- **Column resizing**: `defaultDimensions.allowResize` (columns and, unless `headerDimensions.allowResize` says
+  otherwise, row headers), within `minPixelWidth` (40 by default) and `maxPixelWidth`.
+  `setColumnWidth(key | undefined, width)`; the window carries `resizable` and `headerResizable`.
+- **Groups while scrolling**: the header of the group in view stays under the pinned rows (`row.stuckAt`, applied by
+  `rowAttributes`), as long as half of the area is left to scroll.
+
+## For renderers
+
+- `viewportAttributes`, `canvasAttributes`, `rowAttributes`, `headerAttributes`, `cellAttributes`,
+  `editorAttributes`: ARIA roles, class names, geometry. Type `ElementAttributes`.
+- `transposed-grid-core/dom`:
+  - `observeViewport(element, grid)` follows size and scroll, and handles the keyboard and column resizing; returns
+    how to stop.
+  - `applyAttributes(element, attributes)` keeps the classes and styles of the host page.
+  - `fillEditor`, `readEditor`, `handleEditorKey` wire an editor input (type `EditorActions`).
+  - `isControl` recognizes a click on a control placed inside a cell.
+- **Keyboard** (nothing to render differently): the ARIA grid pattern, one tab stop, arrows, `Home`/`End` (`Ctrl`:
+  first and last cell), `Page Up`/`Page Down`, `Enter`/`F2` (editor, else the control of the cell; header: sort or
+  collapse), `Space` (select), `Escape` (back to the cell), `Alt` + left/right (resize). Controls inside cells leave
+  the tab order. Served by `navigate(position, move, page?)` and `keepRow(row, item?)`. Types `CellPosition`,
+  `GridMove`.
+
+## Types
+
+`RecordKey`, `GridOptions`, `GridViewport`, `GridWindow`, `WindowRow` (union on `kind`: `FieldWindowRow`,
+`GroupWindowRow`, `SelectionWindowRow`), `WindowColumn`, `Row`, `Group`, `GroupToggledEvent`, `DimensionSettings`,
+`RowDimensionSettings`, `ColumnDimensionSettings`, `TransposedGrid`.

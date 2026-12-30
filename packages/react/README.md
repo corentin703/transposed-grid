@@ -1,7 +1,7 @@
 # transposed-grid-react
 
-Adaptateur React headless : tu écris le HTML et le CSS, le hook fournit la fenêtre visible, les rôles ARIA et la
-géométrie nécessaire à la virtualisation. Lecture seule pour l'instant (J1).
+Headless React adapter: you write the HTML and CSS, the hook provides the visible window, the ARIA roles and the
+geometry virtualization needs.
 
 ```tsx
 const grid = useTransposedGrid({ rows, items, primaryKey: 'ref' });
@@ -21,31 +21,25 @@ const grid = useTransposedGrid({ rows, items, primaryKey: 'ref' });
 </div>
 ```
 
-La zone de défilement doit avoir une hauteur (CSS). Un en-tête de groupe a `kind: 'group'` ; `toggleGroup(row.group)`
-le replie.
+The scrolling area needs a height (CSS). A group header has `kind: 'group'`; `toggleGroup(row.group)` collapses it.
 
-Redimensionnement : `defaultDimensions: { allowResize: true }`, rien d'autre à écrire.
+- **Sorting**: on a `sortable` row, call `grid.toggleSort(row.dataField)`; `row.sort` is `asc` or `desc`.
+- **Selection**: pass `selection`, draw the rows of `kind: 'selection'` with your checkboxes (`column.selected`,
+  `row.status`), then call `toggleSelection(key, checked)` and `selectAll(checked)`. Clicking a cell is already wired
+  (controls excluded).
+- **Editing**: pass `editing`; when `column.editing?.dataField === row.dataField`, render
+  `<input {...grid.editorProps(row, column)} />` and `column.editing.error`. Then `grid.saveEdit()` or
+  `grid.cancelEdit()`; also `grid.startEdit(key, field)` and `grid.getChanges()`.
+- **Comparison**: pass `comparison`; `cellProps` sets `cell-reference` and `cell-different`, for you to style.
+- **Column resizing**: `defaultDimensions: { allowResize: true }`, nothing else to write.
+- **Keyboard**: nothing to do, it works as soon as the scrolling area is wired; style
+  `[role='gridcell']:focus-visible`.
 
-Clavier : rien à faire, il est géré dès que la zone de défilement est branchée ; stylez
-`[role='gridcell']:focus-visible`.
-
-Édition : passer l'option `editing` ; quand `column.editing?.dataField === row.dataField`, rendre
-`<input {...grid.editorProps(row, column)} />` et `column.editing.error`. Puis `grid.saveEdit()` ou
-`grid.cancelEdit()` ; aussi `grid.startEdit(clé, champ)` et `grid.getChanges()`.
-
-Sélection : passer l'option `selection`, dessiner la ligne `row.kind === 'selection'` avec vos cases
-(`column.selected`, `row.status`), puis appeler `toggleSelection(key, coché)` et `selectAll(coché)`. Le clic sur une
-cellule est déjà branché (contrôles exclus).
-
-Comparaison : passer l'option `comparison` ; `cellProps` / `tgCell` posent les classes `cell-reference` et
-`cell-different`, à styler.
-
-Tri : sur une ligne `sortable`, appeler `grid.toggleSort(row.dataField)` ; `row.sort` vaut `asc` ou `desc`.
-
-Options : celles du cœur, dont `onGroupToggled`, plus `striped`. Elles sont relues à chaque rendu ; construire les
-items à la volée fonctionne mais refait la lecture des clés (et le tri), mieux vaut un tableau stable (`useMemo`). Des données
-invalides lèvent une `GridError` pendant le rendu (à intercepter par une *error boundary*).
+Options are those of the core, including `onGroupToggled`, plus `striped`. They are read at each render: building
+items on the fly works but reads the keys (and sorts) again, so prefer a stable array (`useMemo`). Invalid data
+throws a `GridError` during rendering (catch it with an error boundary).
 
 ## Exports
 
-`useTransposedGrid`, types `UseTransposedGridOptions`, `ReactTransposedGrid`, `GridElementProps`, `Row`, `Group`, `WindowRow`, `WindowColumn`.
+`useTransposedGrid`, types `UseTransposedGridOptions`, `ReactTransposedGrid`, `GridElementProps`, `Row`, `Group`,
+`WindowRow`, `WindowColumn`.

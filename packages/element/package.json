@@ -2,7 +2,7 @@
   "name": "transposed-grid",
   "version": "2.0.0",
   "private": true,
-  "description": "Web component de la grille transposée.",
+  "description": "Transposed (vertical) grid web component.",
   "license": "MIT",
   "type": "module",
   "exports": {

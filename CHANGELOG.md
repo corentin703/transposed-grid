@@ -1,14 +1,16 @@
-# Journal des changements
+# Changelog
 
-Versionnage sémantique. Les quatre paquets partagent la même version.
+Semantic versioning. The four packages share their version.
 
-## 2.0.0 (non publiée)
+## 2.0.0 (not published)
 
-Réécriture complète. Voir [`docs/migration.md`](docs/migration.md) pour les changements cassants.
+Complete rewrite. See [`docs/migration.md`](docs/migration.md) for the breaking changes.
 
-- Cœur headless sans framework (`transposed-grid-core`), virtualisé sur les deux axes.
-- Web component `transposed-grid` (Stencil 4) ; `transposed-grid-react` devient un hook headless ; nouvel
-  adaptateur `transposed-grid-angular`.
-- Tri, sélection, édition avec validation, barre d'outils, cellules au rendu libre, groupes repliables et épinglés.
-- Comparaison à une référence et « uniquement les différences ».
-- Clavier complet (une seule étape de tabulation) et redimensionnement des colonnes.
+- Headless core with no framework (`transposed-grid-core`), virtualized on both axes.
+- `transposed-grid` web component (Stencil 4); `transposed-grid-react` becomes a headless hook; new
+  `transposed-grid-angular` adapter.
+- Sorting, selection, editing with validation, toolbar, free cell rendering, collapsible and pinned groups.
+- Comparison against a reference and "only differences".
+- Full keyboard support (one tab stop) and column resizing.
+- Group headers and checkboxes (top, bottom or both) stay in sight while scrolling.
+- Theme variables renamed to `--transposed-grid-*`; the 1.x names still work.

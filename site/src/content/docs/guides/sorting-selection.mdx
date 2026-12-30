@@ -1,0 +1,24 @@
+---
+title: Sorting and selecting
+description: Sort from the header, select with checkboxes.
+---
+
+## Sorting
+
+```ts
+grid.rows = [{ dataField: 'power', allowSorting: true, orderedBy: 'desc' }];
+```
+
+A click on the header alternates ascending and descending. Text follows the natural order ("P2" before "P10") and
+empty values go last. Without `rows`, the `allowSorting` option applies to the whole grid.
+
+## Selection
+
+```ts
+grid.selection = { mode: 'multiple', selectAction: 'click', position: 'both' };
+grid.addEventListener('itemSelectionChange', (event) => console.log(event.detail.selectedItems));
+```
+
+Modes `single` and `multiple`; `selectAction` is `click`, `doubleClick` or `checkboxOnly`; the checkboxes stay in view
+at the `top`, the `bottom` or `both`. Cancelling the event refuses the change. In React and Angular, use
+`selection.onSelectionChange`, with `event.canceled = true` to refuse.

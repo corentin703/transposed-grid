@@ -2,7 +2,7 @@
   "name": "transposed-grid-react",
   "version": "2.0.0",
   "private": true,
-  "description": "Adaptateur React de la grille transposée.",
+  "description": "Headless React adapter for the transposed grid.",
   "license": "MIT",
   "type": "module",
   "exports": {

@@ -7,7 +7,7 @@
   color-scheme: light;
 }
 
-/* The search button is named « Rechercher »: the shortcut printed inside it is not part of that name. */
+/* The search button is named "Search": the shortcut printed inside it is not part of that name. */
 button[data-open-modal] kbd {
   display: none;
 }

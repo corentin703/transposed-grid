@@ -2,7 +2,7 @@
   "name": "transposed-grid-core",
   "version": "2.0.0",
   "private": true,
-  "description": "Cœur headless de la grille transposée.",
+  "description": "Headless core of the transposed grid.",
   "license": "MIT",
   "type": "module",
   "exports": {

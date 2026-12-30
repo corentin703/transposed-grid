@@ -1,0 +1,20 @@
+---
+title: Keyboard and accessibility
+description: Use the grid without a mouse.
+---
+
+| Key | Effect |
+|---|---|
+| `Tab`, `Shift+Tab` | enter the grid, leave it |
+| Arrows | neighbouring cell |
+| `Home`, `End` | first, last item (`Ctrl`: first, last cell) |
+| `Page Up`, `Page Down` | one page of fields |
+| `Enter`, `F2` | edit, activate the control of the cell, sort, collapse a group |
+| `Space` | select the item |
+| `Escape` | discard the input, return to the cell |
+| `Alt+←`, `Alt+→` | narrow, widen the column |
+
+The grid follows the ARIA "grid" pattern and announces real ranks despite virtualization. Comparison differences are
+shown by more than colour.
+
+**Known limits**: no test with a real screen reader yet, and touch resizing has not been checked.

@@ -1,38 +1,42 @@
 # transposed-grid
 
-Grille transposée **headless** et virtualisée : un enregistrement par colonne, un champ par ligne. Pensée pour
-comparer des données techniques.
+A **headless**, virtualized transposed grid: one record per column, one field per row. Made to compare technical data.
 
-Documentation et démos : `make site` (en ligne après publication).
+**[Documentation and live demos](https://corentin703.github.io/transposed-grid/)**
 
-État : défilement, tri, sélection, édition avec validation, groupes repliables, lignes épinglées, cellules au rendu libre, comparaison à une référence, clavier, barre d'outils, redimensionnement des colonnes.
+Sorting, selection, cell editing with validation, collapsible and pinned groups, free cell rendering, comparison
+against a reference, keyboard support, toolbar and column resizing.
 
-| Paquet | Contenu |
+| Package | Content |
 |---|---|
-| [`core`](packages/core/README.md) | modèle et état, sans framework |
-| [`element`](packages/element/README.md) | web component `<transposed-grid>` |
-| [`react`](packages/react/README.md) | hook `useTransposedGrid` |
-| [`angular`](packages/angular/README.md) | `injectTransposedGrid` et directives |
+| [`transposed-grid-core`](packages/core/README.md) | model and state, no framework |
+| [`transposed-grid`](packages/element/README.md) | `<transposed-grid>` web component |
+| [`transposed-grid-react`](packages/react/README.md) | `useTransposedGrid` hook |
+| [`transposed-grid-angular`](packages/angular/README.md) | `injectTransposedGrid` and directives |
 
-## Essayer
+Version 2.0 is not on npm yet.
 
-Avec [devenv](https://devenv.sh) :
+## Try it
+
+With [devenv](https://devenv.sh):
 
 ```sh
-make setup   # installe et compile
-make dev     # JavaScript : 5301, React : 5302, Angular : 5303 (onglets en haut de page)
+make setup   # install and build
+make dev     # JavaScript: 5301, React: 5302, Angular: 5303 (tabs at the top of the page)
 make stop
-make check   # la même vérification que la CI
+make site    # the documentation site, locally
+make check   # the same checks as CI
 ```
 
-## Organisation
+## Layout
 
 ```
-packages/   la bibliothèque
-examples/   une application par intégration, sur les mêmes données fictives
-e2e/        le scénario navigateur commun aux trois exemples
-docs/       conception et guide de migration
-plans/      jalons
+packages/   the library
+examples/   one application per integration, on the same made-up data
+site/       the documentation site
+e2e/        browser scenarios, shared by the three examples
+docs/       design and migration guide
+plans/      milestones
 ```
 
-Cahier des charges : [`BIBLE.md`](BIBLE.md). Avancement : [`STATUS.md`](STATUS.md).
+Requirements: [`BIBLE.md`](BIBLE.md). Progress: [`STATUS.md`](STATUS.md).

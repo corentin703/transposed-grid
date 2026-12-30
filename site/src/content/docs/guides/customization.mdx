@@ -1,0 +1,42 @@
+---
+title: Customizing
+description: Cells, toolbar and colours.
+---
+
+## Cells
+
+With the web component, a row can draw its cells:
+
+```ts
+grid.rows = [
+  {
+    dataField: 'photo',
+    cellTemplate: ({ value }) => Object.assign(document.createElement('img'), { src: value, alt: '' }),
+  },
+];
+```
+
+In React and Angular, you write the content of the cell directly.
+
+## Toolbar (web component)
+
+```ts
+grid.toolbar = { left: [{ caption: 'Export', onClick: exportData }] };
+```
+
+## Colours
+
+The web component reads `--transposed-grid-<part>-<property>` variables (full list in the
+[reference](../../reference/element/)):
+
+```css
+transposed-grid {
+  --transposed-grid-header-background: #e3f2fd;
+  --transposed-grid-group-background: #0d47a1;
+  --transposed-grid-different-background: #fff3cd;
+  --transposed-grid-selected-background: #dbe7fb;
+}
+```
+
+Any rule of your application wins over the component's. With a strict Content Security Policy, declare a nonce:
+`<meta name="csp-nonce" content="…">`.

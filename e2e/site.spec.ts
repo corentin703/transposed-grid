@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test';
 
 const pages = [
   '',
-  'demarrage/',
-  ...['comparaison', 'edition', 'volume', 'cellules', 'epingles'].map((name) => `demos/${name}/`),
-  ...['comparaison', 'tri-selection', 'edition', 'personnalisation', 'accessibilite', 'migration'].map(
+  'getting-started/',
+  ...['comparison', 'editing', 'large-volume', 'rich-cells', 'pinned-groups'].map((name) => `demos/${name}/`),
+  ...['comparison', 'sorting-selection', 'editing', 'customization', 'accessibility', 'migration'].map(
     (name) => `guides/${name}/`,
   ),
   ...['element', 'react', 'angular', 'core'].map((name) => `reference/${name}/`),
@@ -33,13 +33,13 @@ test('every page opens without error and every internal link leads somewhere', a
 
 for (const framework of ['JavaScript', 'React', 'Angular']) {
   test(`shows the live ${framework} demo next to its code`, async ({ page }) => {
-    await page.goto('demos/comparaison/');
+    await page.goto('demos/comparison/');
     await page.getByRole('tab', { name: framework }).click();
-    const demo = page.frameLocator(`iframe[title="Comparaison (${framework})"]`);
+    const demo = page.frameLocator(`iframe[title="Comparison (${framework})"]`);
 
     await expect(demo.getByRole('grid', { name: 'Pumps' })).toBeVisible();
     await expect(demo.getByRole('navigation')).toHaveCount(0);
-    await page.getByText(`Code de l’exemple ${framework}`).click();
+    await page.getByText(`${framework} example code`).click();
     await expect(page.getByRole('tabpanel').locator('pre')).toBeVisible();
   });
 }

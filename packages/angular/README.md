@@ -1,7 +1,7 @@
 # transposed-grid-angular
 
-Adaptateur Angular headless : tu écris le HTML et le CSS, la bibliothèque fournit la fenêtre visible, les rôles ARIA
-et la géométrie nécessaire à la virtualisation. Lecture seule pour l'instant (J1).
+Headless Angular adapter: you write the HTML and CSS, the library provides the visible window, the ARIA roles and the
+geometry virtualization needs.
 
 ```ts
 protected readonly grid = injectTransposedGrid<Pump>(() => ({ rows, items: this.pumps(), primaryKey: 'ref' }));
@@ -24,30 +24,25 @@ protected readonly grid = injectTransposedGrid<Pump>(() => ({ rows, items: this.
 </div>
 ```
 
-La zone de défilement doit avoir une hauteur (CSS). Vos classes et vos styles sont conservés. Options propres à
-l'adaptateur : `striped` (une colonne sur deux porte `cell-striped`), `onGroupToggled`.
+The scrolling area needs a height (CSS). Your classes and styles are kept. Options of the adapter: `striped` (every
+other column gets `cell-striped`), `onGroupToggled`.
 
-Redimensionnement : `defaultDimensions: { allowResize: true }`, rien d'autre à écrire.
-
-Clavier : rien à faire, il est géré dès que la zone de défilement est branchée ; stylez
-`[role='gridcell']:focus-visible`.
-
-Édition : passer l'option `editing` ; quand `column.editing?.dataField === row.dataField`, placer
-`<input tgEditor />` dans la cellule et afficher `column.editing.error`. Puis `grid.saveEdit()` ou
-`grid.cancelEdit()` ; aussi `grid.startEdit(clé, champ)` et `grid.getChanges()`. Export `TgEditor`.
-
-Sélection : passer l'option `selection`, dessiner la ligne `row.kind === 'selection'` avec vos cases
-(`column.selected`, `row.status`), puis appeler `toggleSelection(key, coché)` et `selectAll(coché)`. Le clic sur une
-cellule est déjà branché (contrôles exclus).
-
-Comparaison : passer l'option `comparison` ; `cellProps` / `tgCell` posent les classes `cell-reference` et
-`cell-different`, à styler.
-
-Tri : sur une ligne `sortable`, appeler `grid.toggleSort(row.dataField)` ; `row.sort` vaut `asc` ou `desc`.
+- **Sorting**: on a `sortable` row, call `grid.toggleSort(row.dataField)`; `row.sort` is `asc` or `desc`.
+- **Selection**: pass `selection`, draw the rows of `kind: 'selection'` with your checkboxes (`column.selected`,
+  `row.status`), then call `toggleSelection(key, checked)` and `selectAll(checked)`. Clicking a cell is already wired
+  (controls excluded).
+- **Editing**: pass `editing`; when `column.editing?.dataField === row.dataField`, put `<input tgEditor />` in the cell
+  and show `column.editing.error`. Then `grid.saveEdit()` or `grid.cancelEdit()`; also `grid.startEdit(key, field)`
+  and `grid.getChanges()`.
+- **Comparison**: pass `comparison`; `tgCell` sets `cell-reference` and `cell-different`, for you to style.
+- **Column resizing**: `defaultDimensions: { allowResize: true }`, nothing else to write.
+- **Keyboard**: nothing to do, it works as soon as the scrolling area is wired; style
+  `[role='gridcell']:focus-visible`.
 
 ## Exports
 
-`injectTransposedGrid`, `TransposedGridDirectives` (`TgViewport`, `TgCanvas`, `TgRow`, `TgHeader`, `TgCell`), types
-`AngularTransposedGrid`, `GridHandle`, `InjectTransposedGridOptions`, `Row`, `Group`, `WindowRow`, `WindowColumn`.
+`injectTransposedGrid`, `TransposedGridDirectives` (`TgViewport`, `TgCanvas`, `TgRow`, `TgHeader`, `TgCell`,
+`TgEditor`), types `AngularTransposedGrid`, `GridHandle`, `InjectTransposedGridOptions`, `Row`, `Group`, `WindowRow`,
+`WindowColumn`.
 
-Le paquet publiable est `dist/` ; `exports` désigne la source, comme l'attend `@angular/build:library`.
+The publishable package is `dist/`; `exports` points to the source, as `@angular/build:library` expects.

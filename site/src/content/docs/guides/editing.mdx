@@ -1,0 +1,22 @@
+---
+title: Editing
+description: Edit in cells, with validation.
+---
+
+```ts
+grid.editing = { allowUpdating: true };
+grid.addEventListener('editionValidation', ({ detail }) => {
+  if (detail.dataField === 'power' && !(detail.value > 0)) {
+    detail.isValid = false;
+    detail.message = 'Power must be positive';
+  }
+});
+grid.addEventListener('save', ({ detail }) => send(detail.updated));
+```
+
+- Your data is **never modified**: the grid holds the changes until `saveEdit()` or `cancelEdit()`.
+- The type is kept: a number stays a number, a boolean is a checkbox, a date a date field.
+- Rights are set for the grid, then per row (`row.editing`), then per item (`optionRowName`).
+- After saving, the new values stay on screen until you provide new items.
+
+In React and Angular, these events are functions of the `editing` option: `onValidate`, `onSave`, `onCancel`.

@@ -29,12 +29,12 @@ fi
 index="$(mktemp -u)"
 GIT_INDEX_FILE="$index" git --work-tree="$out" add -A -f .
 tree="$(GIT_INDEX_FILE="$index" git write-tree)"
-commit="$(git commit-tree "$tree" -p "$base" -m "Site de documentation, depuis $(git rev-parse --short HEAD)")"
+commit="$(git commit-tree "$tree" -p "$base" -m "Documentation site, from $(git rev-parse --short HEAD)")"
 git update-ref refs/heads/gh-pages "$commit"
-echo "Branche gh-pages prête ($(git rev-parse --short gh-pages)). Contenu : $out"
+echo "gh-pages branch ready ($(git rev-parse --short gh-pages)). Content: $out"
 
 if [[ "${1:-}" == "--push" ]]; then
   git push origin gh-pages
 else
-  echo "Rien n'a été poussé. Pour publier : bash scripts/publish-site.sh --push"
+  echo "Nothing was pushed. To publish: bash scripts/publish-site.sh --push"
 fi

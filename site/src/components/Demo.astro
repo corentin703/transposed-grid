@@ -27,11 +27,11 @@ const frameworks = [
       <TabItem label={label}>
         <iframe class="demo-frame" loading="lazy" title={`${title} (${label})`} src={`${base}/demos/${folder}/index.html?demo=${id}&embed`} />
         <p>
-          <a href={`${base}/demos/${folder}/index.html?demo=${id}`}>Ouvrir en pleine page</a>
+          <a href={`${base}/demos/${folder}/index.html?demo=${id}`}>Open full page</a>
         </p>
         {code && (
           <details>
-            <summary>Code de l’exemple {label}</summary>
+            <summary>{label} example code</summary>
             <Code code={source} lang={lang} />
           </details>
         )}
