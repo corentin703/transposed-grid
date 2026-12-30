@@ -7,6 +7,12 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # A hung download must not hold a runner for hours.
+    timeout-minutes: 40
+    env:
+      # devenv fetches nixpkgs from the GitHub API, which throttles anonymous downloads.
+      NIX_CONFIG: access-tokens = github.com=${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
