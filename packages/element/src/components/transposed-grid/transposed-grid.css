@@ -1,173 +1,178 @@
-/* Default look. Every colour and font can be overridden with the --transposed-table-* variables. */
+/*
+ * Default look, themed with the --transposed-grid-<part>-<property> variables. The 1.x names
+ * (--transposed-table-*) still work when the new one is not set.
+ *
+ * Everything sits in a cascade layer: any rule of the application wins, whatever its specificity or position.
+ */
+@layer transposed-grid {
+  :where(transposed-grid) {
+    height: 400px;
+  }
 
-:where(transposed-grid) {
-  display: block;
-  height: 400px;
-}
+  transposed-grid {
+    font-family: var(--transposed-grid-font-family, var(--transposed-table-font-family, 'Roboto', Arial, sans-serif));
+    font-size: var(--transposed-grid-font-size, var(--transposed-table-font-size, 0.875rem));
+    color: var(--transposed-grid-color, var(--transposed-table-color, #222));
+  }
 
-transposed-grid {
-  font-family: var(--transposed-table-font-family, 'Roboto', Arial, sans-serif);
-  font-size: var(--transposed-table-font-size, 0.875rem);
-  color: var(--transposed-table-color, #222);
-}
+  transposed-grid .table_container {
+    height: 100%;
+    background: var(--transposed-grid-background, var(--transposed-table-bg, #fff));
+  }
 
-transposed-grid .table_container {
-  height: 100%;
-  background: var(--transposed-table-bg, #fff);
-}
+  transposed-grid .cell_header,
+  transposed-grid .cell_record,
+  transposed-grid .cell_selection,
+  transposed-grid .group_header {
+    padding: var(--transposed-grid-cell-padding, 0 8px);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    align-content: center;
+    border-bottom: 1px solid var(--transposed-grid-border-color, var(--transposed-table-border-color, #c7c7c7));
+    border-right: 1px solid var(--transposed-grid-border-color, var(--transposed-table-border-color, #c7c7c7));
+    background: var(--transposed-grid-background, var(--transposed-table-bg, #fff));
+  }
 
-transposed-grid .cell_header,
-transposed-grid .cell_record,
-transposed-grid .cell_selection,
-transposed-grid .group_header {
-  padding: 0 8px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  align-content: center;
-  border-bottom: 1px solid var(--transposed-table-border-color, #c7c7c7);
-  border-right: 1px solid var(--transposed-table-border-color, #c7c7c7);
-  background: var(--transposed-table-bg, #fff);
-}
+  transposed-grid .cell_header {
+    background: var(--transposed-grid-header-background, var(--transposed-table-header-bg, #f5f5f5));
+    border-right-color: var(--transposed-grid-header-border-color, var(--transposed-table-header-border-color, #c7c7c7));
+    font-family: var(--transposed-grid-header-font-family, var(--transposed-table-header-font-family, var(--transposed-grid-font-family, var(--transposed-table-font-family, 'Roboto', Arial, sans-serif))));
+    font-size: var(--transposed-grid-header-font-size, var(--transposed-table-header-font-size, 1.1em));
+    line-height: var(--transposed-grid-header-line-height, var(--transposed-table-header-line-height, 1.375rem));
+    font-weight: var(--transposed-grid-header-font-weight, var(--transposed-table-header-font-weight, 500));
+    letter-spacing: var(--transposed-grid-header-letter-spacing, var(--transposed-table-header-letter-spacing, 0.0071428571em));
+    text-decoration: var(--transposed-grid-header-text-decoration, var(--transposed-table-header-text-decoration, inherit));
+    text-transform: var(--transposed-grid-header-text-transform, var(--transposed-table-header-text-transform, inherit));
+  }
 
-transposed-grid .cell_header {
-  background: var(--transposed-table-header-bg, #f5f5f5);
-  border-right-color: var(--transposed-table-header-border-color, #c7c7c7);
-  font-family: var(--transposed-table-header-font-family, var(--transposed-table-font-family, 'Roboto', Arial, sans-serif));
-  font-size: var(--transposed-table-header-font-size, 1.1em);
-  line-height: var(--transposed-table-header-line-height, 1.375rem);
-  font-weight: var(--transposed-table-header-font-weight, 500);
-  letter-spacing: var(--transposed-table-header-letter-spacing, 0.0071428571em);
-  text-decoration: var(--transposed-table-header-text-decoration, inherit);
-  text-transform: var(--transposed-table-header-text-transform, inherit);
-}
+  transposed-grid .cell_record > img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+  }
 
-transposed-grid .cell_record > img {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-}
+  transposed-grid .cell-striped {
+    color: var(--transposed-grid-striped-color, var(--transposed-table-striped-color, var(--transposed-grid-color, var(--transposed-table-color, #222))));
+    background: var(--transposed-grid-striped-background, var(--transposed-table-striped-bg, #f5f5f5));
+  }
 
-transposed-grid .cell-striped {
-  color: var(--transposed-table-striped-color, var(--transposed-table-color, #222));
-  background: var(--transposed-table-striped-bg, #f5f5f5);
-}
+  transposed-grid .cell_record:hover {
+    color: var(--transposed-grid-hover-color, var(--transposed-table-hover-color, var(--transposed-grid-color, var(--transposed-table-color, #222))));
+    background: var(--transposed-grid-hover-background, var(--transposed-table-hover-bg, #eee));
+  }
 
-transposed-grid .cell_record:hover {
-  color: var(--transposed-table-hover-color, var(--transposed-table-color, #222));
-  background: var(--transposed-table-hover-bg, #eee);
-}
+  transposed-grid .selection .cell_selection,
+  transposed-grid .selection_header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
 
-transposed-grid .selection .cell_selection,
-transposed-grid .selection_header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
+  transposed-grid .cell.cell-selected {
+    background: var(--transposed-grid-selected-background, var(--transposed-table-selected-bg, #dbe7fb));
+    color: var(--transposed-grid-selected-color, var(--transposed-table-selected-color, inherit));
+  }
 
-transposed-grid .cell.cell-selected {
-  background: var(--transposed-table-selected-bg, #dbe7fb);
-  color: var(--transposed-table-selected-color, inherit);
-}
+  transposed-grid .cell_record.cell-reference {
+    background: var(--transposed-grid-reference-background, #e8eaf6);
+  }
 
-transposed-grid .cell_record.cell-reference {
-  background: var(--transposed-table-reference-bg, #e8eaf6);
-}
+  /* A bar and a heavier weight: the colour alone would not be seen by everyone. */
+  transposed-grid .cell_record.cell-different {
+    background: var(--transposed-grid-different-background, #fff3cd);
+    box-shadow: inset 3px 0 0 var(--transposed-grid-different-accent-color, #8a5300);
+    font-weight: 600;
+  }
 
-/* A bar and a heavier weight: the colour alone would not be seen by everyone. */
-transposed-grid .cell_record.cell-different {
-  background: var(--transposed-table-difference-bg, #fff3cd);
-  box-shadow: inset 3px 0 0 var(--transposed-table-difference-color, #8a5300);
-  font-weight: 600;
-}
+  transposed-grid .cell.cell-updated {
+    background: var(--transposed-grid-updated-background, var(--transposed-table-cell-updated-bg, #d7efec));
+    color: var(--transposed-grid-updated-color, var(--transposed-table-cell-updated-color, inherit));
+  }
 
-transposed-grid .cell.cell-updated {
-  background: var(--transposed-table-cell-updated-bg, #d7efec);
-  color: var(--transposed-table-cell-updated-color, inherit);
-}
+  transposed-grid .cell.cell-editing {
+    overflow: visible;
+    z-index: 1;
+  }
 
-transposed-grid .cell.cell-editing {
-  overflow: visible;
-  z-index: 1;
-}
+  transposed-grid .cell_editor:not([type='checkbox']) {
+    box-sizing: border-box;
+    width: 100%;
+    font: inherit;
+  }
 
-transposed-grid .cell_editor:not([type='checkbox']) {
-  box-sizing: border-box;
-  width: 100%;
-  font: inherit;
-}
+  transposed-grid .cell_editor[aria-invalid] {
+    outline: 2px solid var(--transposed-grid-error-color, #b3261e);
+  }
 
-transposed-grid .cell_editor[aria-invalid] {
-  outline: 2px solid #b3261e;
-}
+  transposed-grid .cell_error {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    padding: 2px 8px;
+    color: #fff;
+    background: var(--transposed-grid-error-color, #b3261e);
+    white-space: nowrap;
+  }
 
-transposed-grid .cell_error {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  padding: 2px 8px;
-  color: #fff;
-  background: #b3261e;
-  white-space: nowrap;
-}
+  transposed-grid .group,
+  transposed-grid .group_header {
+    color: var(--transposed-grid-group-color, var(--transposed-table-group-color, #fff));
+    background: var(--transposed-grid-group-background, var(--transposed-table-group-bg, #455a64));
+  }
 
-transposed-grid .group,
-transposed-grid .group_header {
-  color: var(--transposed-table-group-color, #fff);
-  background: var(--transposed-table-group-bg, #455a64);
-}
+  transposed-grid .group_header button {
+    all: unset;
+    display: block;
+    width: 100%;
+    cursor: pointer;
+    padding: var(--transposed-grid-group-padding, var(--transposed-table-group-header-padding, 0));
+    font-family: var(--transposed-grid-group-font-family, var(--transposed-table-group-header-font-family, inherit));
+    font-size: var(--transposed-grid-group-font-size, var(--transposed-table-group-header-font-size, 1.1em));
+  }
 
-transposed-grid .group_header button {
-  all: unset;
-  display: block;
-  width: 100%;
-  cursor: pointer;
-  padding: var(--transposed-table-group-header-padding, 0);
-  font-family: var(--transposed-table-group-header-font-family, inherit);
-  font-size: var(--transposed-table-group-header-font-size, 1.1em);
-}
+  transposed-grid .cell_header button {
+    all: unset;
+    display: block;
+    width: 100%;
+    cursor: pointer;
+  }
 
-transposed-grid .cell_header button {
-  all: unset;
-  display: block;
-  width: 100%;
-  cursor: pointer;
-}
+  transposed-grid .cell_header button:focus-visible,
+  transposed-grid .group_header button:focus-visible {
+    outline: 2px solid currentColor;
+  }
 
-transposed-grid .cell_header button:focus-visible,
-transposed-grid .group_header button:focus-visible {
-  outline: 2px solid currentColor;
-}
+  transposed-grid [role='gridcell']:focus-visible,
+  transposed-grid [role='rowheader']:focus-visible {
+    outline: 2px solid var(--transposed-grid-focus-color, #0d47a1);
+    outline-offset: -2px;
+  }
 
-transposed-grid [role='gridcell']:focus-visible,
-transposed-grid [role='rowheader']:focus-visible {
-  outline: 2px solid var(--transposed-table-focus-color, #0d47a1);
-  outline-offset: -2px;
-}
+  transposed-grid {
+    display: flex;
+    flex-direction: column;
+  }
 
-transposed-grid {
-  display: flex;
-  flex-direction: column;
-}
+  transposed-grid > .table_container {
+    flex: 1;
+    min-height: 0;
+  }
 
-transposed-grid > .table_container {
-  flex: 1;
-  min-height: 0;
-}
+  transposed-grid .toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem;
+  }
 
-transposed-grid .toolbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.25rem;
-}
+  transposed-grid .toolbar__part {
+    display: flex;
+    gap: 0.5rem;
+  }
 
-transposed-grid .toolbar__part {
-  display: flex;
-  gap: 0.5rem;
-}
-
-/* The focus colour would not show on the dark group rows. */
-transposed-grid .group_header[role='rowheader']:focus-visible {
-  outline-color: var(--transposed-table-group-focus-color, #fff);
+  /* The focus colour would not show on the dark group rows. */
+  transposed-grid .group_header[role='rowheader']:focus-visible {
+    outline-color: var(--transposed-grid-group-focus-color, #fff);
+  }
 }

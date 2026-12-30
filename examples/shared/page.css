@@ -12,10 +12,10 @@ h1 { font-size: 1.25rem; margin: 0; padding: 0.75rem 0 0; }
 .pumps { flex: 1; min-height: 0; height: auto; border: 1px solid #c7c7c7; }
 
 .theme-ocean {
-  --transposed-table-header-bg: #e3f2fd;
-  --transposed-table-striped-bg: #f4f9fe;
-  --transposed-table-group-bg: #0d47a1;
-  --transposed-table-border-color: #bbdefb;
+  --transposed-grid-header-background: #e3f2fd;
+  --transposed-grid-striped-background: #f4f9fe;
+  --transposed-grid-group-background: #0d47a1;
+  --transposed-grid-border-color: #bbdefb;
 }
 
 /* What the cells of the demos are made of. */
